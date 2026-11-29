@@ -53,6 +53,8 @@ def english_enough(source, recent, english, other_languages, *, reviewed=False):
     """
     if reviewed or source.coverage in TRUSTED_COVERAGE:
         return True
+    if getattr(source, "require_english", False) and source.kind in LANGUAGE_FROM_REVIEW_KINDS:
+        return english * 5 >= recent * 4 and other_languages == 0
     if not detection_is_reliable(source):
         return other_languages * 5 <= recent  # At most 20% confidently non-English.
     return english * 5 >= recent * 3 and other_languages * 10 <= recent
@@ -70,7 +72,8 @@ def feed_status(state, recent):
 
 
 def requires_english(row):
-    return row.get("coverage") not in LANGUAGE_FROM_REVIEW and row.get("kind") not in LANGUAGE_FROM_REVIEW_KINDS
+    return row.get("require_english") or (row.get("coverage") not in LANGUAGE_FROM_REVIEW
+                                       and row.get("kind") not in LANGUAGE_FROM_REVIEW_KINDS)
 
 
 def main():

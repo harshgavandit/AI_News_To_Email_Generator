@@ -4,6 +4,10 @@ For the read-only Streamable HTTP endpoint at `/mcp`, see the [MCP connector gui
 
 The running app exposes OpenAPI at `/openapi.json`. Swagger UI at `/api/docs` is available in local and preview deployments; production serves it only when `API_DOCS_ENABLED=1`, because the UI loads third-party scripts with inline code. Public read routes that reach the database have per-client request budgets. IPv6 clients share one budget per /64 prefix. JSON errors include a `detail` field. API responses include an `X-Request-ID` for log correlation. A `429` may include `Retry-After`.
 
+## Technology archive
+
+`GET /api/news?hours=0` searches every retained date, including the eligible engineering, research, video, and podcast back catalog. Existing `kind`, `topic`, `subject`, `publisher`, `language`, and `q` filters compose with that window. Use `sort=featured` for technical highlights, `sort=relevance` for the closest query matches, or `sort=oldest` to browse from the earliest result. Pagination uses the same anchored cursor as daily views. Media responses can include `duration_seconds` supplied by the publisher. The same window is available to recommendations via `POST /api/recommendations` with `{"scope":{"hours":0}}`.
+
 ## Research and intelligence
 
 `POST /api/ask/deep` accepts `{"question":"How did chip export licensing change?","topic":"all","days":30}`. The question is at most 320 characters, `topic` is optional, and `days` is 1–90. The response contains `status` (`answered`, `insufficient`, `refused`, or `limited`), `summary`, `sections` (heading, text, citation numbers), `timeline` (ISO publication date, event, citation numbers), `citations` (n, id, title, publisher, Informa story URL, published_at), `steps_used`, `stories_read`, and `cached`. Each reported sentence carries its citation marker. The `checks` object is present on a checked report. For unavailability, the status is `insufficient` with `reason: "unavailable"`.

@@ -20,6 +20,7 @@ from app.sources import DEFAULT_SOURCES, Source
 from app.sanitation import sanitize_story_excerpt, sanitize_text
 from app.article_metadata import metadata_for, extract_technical_terms
 from app.community import GENERAL_DEV_FEEDS, dev_article_in_scope
+from app.media_metadata import MEDIA_KINDS, MEDIA_PROMOTION, PODCAST_FEED_ENTRIES, duration_seconds, youtube_video_url
 
 # Compatibility for the original read_feed helper and tests.
 ALLOWED_DOMAINS = {s.group: set(s.hosts) for s in DEFAULT_SOURCES}
@@ -27,6 +28,7 @@ _cache = {}
 _lock = threading.Lock()
 _refreshed = 0
 MAX_BYTES = 5_000_000
+HISTORICAL_RSS_REVISION = 1
 # Discussion feeds whose items point at external articles; the reviewed comments page is kept.
 DISCUSSION_LINKS = frozenset({"hacker-news", "lobsters"})
 FEED_WORKERS = 14
@@ -120,7 +122,8 @@ def canonical_url(url, *, medium=False):
     query = urlencode(sorted((k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True, max_num_fields=64)
                              if not k.lower().startswith("utm_") and k.lower() not in TRACKERS
                              and not (medium and (k.lower() == "sk" or k.lower() == "source" and v.startswith("rss-")))))
-    return urlunsplit(("https", parts.hostname.lower(), parts.path.rstrip("/") or "/", query, ""))
+    canonical = urlunsplit(("https", parts.hostname.lower(), parts.path.rstrip("/") or "/", query, ""))
+    return youtube_video_url(canonical) or canonical
 
 
 def plain_text(value):
@@ -249,7 +252,8 @@ def read_feed(task, *, validators=None, known_urls=()):
                 return [], dict(status, available=True, unchanged=True)
             content = feed.body
             if feed.etag or feed.last_modified:
-                status["validators"] = {"resource_url": feed.url, "etag": feed.etag, "last_modified": feed.last_modified}
+                status["validators"] = {"resource_url": feed.url, "etag": feed.etag, "last_modified": feed.last_modified,
+                                        "parser_revision": HISTORICAL_RSS_REVISION}
         elif isinstance(task, Source):
             content = fetch_bytes(s.url)
         else:
@@ -268,7 +272,9 @@ def read_feed(task, *, validators=None, known_urls=()):
         medium = s.group == "medium"
         allowed_hosts = {domain.removeprefix("www.") for domain in s.hosts}
         now = datetime.now(timezone.utc)
-        for entry in parsed.entries[:200]:
+        podcast = s.kind == "podcast"
+        entries = parsed.entries[:PODCAST_FEED_ENTRIES if podcast else 200]
+        for entry in entries:
             try:
                 # HN and Lobsters link to arbitrary external sites; retain the reviewed discussion URL.
                 raw_link = entry.get("comments", "") if s.id in DISCUSSION_LINKS else entry.get("link", "")
@@ -282,7 +288,7 @@ def read_feed(task, *, validators=None, known_urls=()):
                 parts = urlsplit(url)
                 host = parts.hostname.removeprefix("www.")
                 allowed_link = host in allowed_hosts or (medium and host.endswith(".medium.com"))
-                if not allowed_link or "/shorts/" in parts.path:
+                if not allowed_link:
                     continue
                 date = entry.get("published_parsed") or entry.get("updated_parsed")
                 if not date:
@@ -297,6 +303,9 @@ def read_feed(task, *, validators=None, known_urls=()):
                 if not title:
                     continue
                 has_valid_entry = True
+                if ("/shorts/" in parts.path or (s.group == "youtube" and not youtube_video_url(url))
+                        or (s.kind in MEDIA_KINDS and MEDIA_PROMOTION.match(title))):
+                    continue
                 # Daily alpha, beta, nightly and release-candidate builds crowd out real releases.
                 if s.coverage == "release" and PRERELEASE.search(title):
                     continue
@@ -325,6 +334,7 @@ def read_feed(task, *, validators=None, known_urls=()):
                         for link in BeautifulSoup(raw_desc[:50000], "html.parser").select("a[href]")[:8]],
                     "author_url": s.author_url if not entry.get("author") or entry.get("author") == s.author_name else None,
                     "author": entry.get("author") or s.author_name,
+                    "duration_seconds": duration_seconds(entry.get("itunes_duration")) if podcast else None,
                     "thumbnail_url": image, "original_url": entry.get("link") if s.id == "hacker-news" else None,
                     "discussion_url": url if s.id == "hacker-news" else None}))
                 if s.id in GENERAL_DEV_FEEDS and not dev_article_in_scope(story_record):
@@ -335,7 +345,7 @@ def read_feed(task, *, validators=None, known_urls=()):
         if parsed.entries and not has_valid_entry:
             return [], dict(status, error="no_eligible_entries")
         return list(articles.values()), dict(status, available=True, count=len(articles),
-            observed_entries=len(parsed.entries), rejected_entries=min(200, len(parsed.entries)) - len(articles),
+            observed_entries=len(parsed.entries), rejected_entries=len(entries) - len(articles),
             latest_published_at=max((article["published_at"] for article in articles.values()), default=None))
     except httpx.HTTPStatusError as error:
         return [], {**status, **http_failure(error)}

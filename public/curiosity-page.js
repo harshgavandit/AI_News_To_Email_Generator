@@ -77,6 +77,66 @@ function fill(select, entries, value) {
   select.value = entries.some(([id]) => id === value) ? value : "all";
 }
 
+export function startCuriosityMedia(section, fetcher = fetch) {
+  if (!section) return;
+  const cards = section.querySelector("#curiosity-media-cards");
+  const status = section.querySelector("#curiosity-media-status");
+  const retry = section.querySelector("#curiosity-media-retry");
+  const more = section.querySelector("#curiosity-media-more");
+  const buttons = [...section.querySelectorAll("[data-media-kind]")];
+  let active = "video";
+  let media = null;
+  let visible = 3;
+
+  function render() {
+    const label = active === "video" ? "videos" : "podcasts";
+    more.href = `/?view=feed&kind=${active}&language=en&window=archive#reading-room`;
+    more.textContent = active === "video" ? "Browse video archive ↗" : "Browse podcast archive ↗";
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.mediaKind === active));
+    if (!media) return;
+    const items = Array.isArray(media[active]) ? media[active] : [];
+    renderCuriosityCards(cards, items, {
+      actions: false, filters: false, prefiltered: true, visibleCount: visible, step: 3,
+      message: `No recent ${label} matched the collection.`,
+      onShowMore: () => {
+        const firstNew = visible;
+        visible += 3;
+        render();
+        cards.querySelectorAll(".curiosity-link")[firstNew]?.focus();
+      },
+    });
+    status.textContent = `Showing ${Math.min(visible, items.length)} of ${items.length} ${label}`;
+  }
+
+  async function load() {
+    retry.hidden = true;
+    cards.setAttribute("aria-busy", "true");
+    try {
+      const response = await fetcher("/api/curiosity/media", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      media = payload.media || {};
+      render();
+    } catch {
+      retry.hidden = false;
+      status.textContent = "Could not load media picks.";
+      renderCuriosityCards(cards, [], { message: status.textContent });
+    } finally {
+      cards.setAttribute("aria-busy", "false");
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      active = button.dataset.mediaKind;
+      visible = 3;
+      render();
+    });
+  }
+  retry.addEventListener("click", load);
+  return load();
+}
+
 export function startCuriosityPage({ fetcher = fetch, history = window.history, location = window.location } = {}) {
   // cards: the pages loaded so far for the current filters; facets count the whole collection.
   const state = { ...readCuriosityState(location.search), cards: [], total: 0, nextCursor: null, facets: null,
@@ -102,7 +162,7 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
   let constellation = null;
 
   function persist() {
-    history.replaceState(null, "", `${location.pathname}${writeCuriosityState(state)}`);
+    history.replaceState(null, "", `${location.pathname}${writeCuriosityState(state)}${location.hash || ""}`);
   }
 
   function renderThemes() {
@@ -413,7 +473,8 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
     .then((payload) => renderPopular(Array.isArray(payload?.cards) ? payload.cards : []))
     .catch(() => renderPopular([]));
   const collectionLoaded = loadPage();
-  return Promise.all([collectionLoaded, listsLoaded, popularLoaded]).then(() => {
+  const mediaLoaded = startCuriosityMedia(byId("curiosity-media"), fetcher);
+  return Promise.all([collectionLoaded, listsLoaded, popularLoaded, mediaLoaded]).then(() => {
     if (state.list && !state.collections.some((item) => item.id === state.list)) state.list = "";
     update();
   });

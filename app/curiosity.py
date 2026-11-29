@@ -6,11 +6,13 @@ from datetime import UTC, datetime, timedelta
 import re
 from urllib.parse import urlsplit
 
-from app.article_language import is_english_article
+from app.article_language import is_english_article, is_not_foreign_article
 from app.article_metadata import restore_metadata
 from app.coverage import public_article
 from app.discovery import search_text
-from app.news import canonical_url
+from app.intelligence import SUBJECTS, subjects_for
+from app.news import TECH_HEADLINE, canonical_url
+from app.news_signals import TECH_ENTITIES
 from app.sanitation import sanitize_text
 from app.sources import BY_ID, DEFAULT_SOURCES
 
@@ -2467,6 +2469,48 @@ def build_curiosity_cards(store, *, limit=24, read_only=False):
     if read_only:
         return cards
     return cards + _evergreen_library(store, cards, selected, limit - len(cards))
+
+
+def build_curiosity_media(store):
+    """Curate recent English video and podcast entries from the existing archive."""
+    shelf = {"video": [], "podcast": []}
+    if not store:
+        return shelf
+    seen = []
+    for kind, cards in shelf.items():
+        sources = [source.id for source in DEFAULT_SOURCES
+                   if source.enabled and source.kind == kind and source.language == "en"]
+        counts: dict[str, int] = {}
+        for row in store.curiosity_candidates(sources, hours=30 * 24, limit=360, per_source=6):
+            article = restore_metadata(row)
+            source_id = article["source_id"]
+            if counts.get(source_id, 0) >= 2:
+                continue
+            title = sanitize_text(article.get("title"), 500)
+            excerpt = sanitize_text(article.get("description"), 600)
+            if not title or _promotional.search(title) or not is_not_foreign_article(article):
+                continue
+            # Feed categories can describe the whole publisher. Require a signal in this item.
+            evidence = {"title": title, "description": excerpt}
+            labels = [SUBJECTS[key] for key in subjects_for(evidence)]
+            signals = f"{title} {excerpt}"
+            if not (labels or TECH_HEADLINE.search(signals) or TECH_ENTITIES.search(signals)):
+                continue
+            try:
+                url = canonical_url(article.get("url"))
+            except (TypeError, ValueError):
+                continue
+            if _is_duplicate(article, seen):
+                continue
+            card = _card(article, {})
+            cards.append({**card, "format": kind, "url": url, "tags": labels[:4] or card["tags"],
+                          "duration_seconds": article.get("duration_seconds"),
+                          "description": card["summary"], "read_minutes": None, "read_time_basis": None})
+            counts[source_id] = counts.get(source_id, 0) + 1
+            seen.append(article)
+            if len(cards) >= 12:
+                break
+    return shelf
 
 
 def _evergreen_library(store, cards, selected, room):

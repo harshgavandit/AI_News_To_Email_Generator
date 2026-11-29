@@ -71,7 +71,7 @@ const state = {
   curiosityTotal: 0,
   curiosityPendingScheduledId: "",
 };
-const windows = { 12: "12h", 24: "24h", 168: "7d", 720: "30d", 2160: "90d" };
+const windows = { 0: "archive", 12: "12h", 24: "24h", 168: "7d", 720: "30d", 2160: "90d" };
 const readingViews = ["feed", "for-you", "saved", "briefing", "catchup"];
 const archiveViews = ["feed", "for-you"];
 const defaultSort = (searching) => searching ? "relevance" : "latest";
@@ -535,7 +535,7 @@ function readingFilters() {
 
 function syncURL() {
   reflectSearchLinks();
-  $("archive-search").hidden = !$("search").value.trim() || state.hours === 2160 || state.view === "saved";
+  $("archive-search").hidden = !$("search").value.trim() || state.hours === 0 || state.view === "saved";
   const url = new URL(location.href);
   for (const [key, value] of Object.entries(readingFilters())) {
     if (!value || value === "all") url.searchParams.delete(key);
@@ -601,8 +601,9 @@ function restoreURL() {
   state.publisher = params.get("publisher") || "";
   $("publisher").value = state.publisher;
   const windowValue = params.get("window");
-  state.hours = Number(Object.keys(windows).find((hours) => windows[hours] === windowValue || hours === windowValue)) ||
-    (params.get("view") === "for-you" ? 168 : 24);
+  const selectedWindow = windowValue === "all" ? "0" :
+    Object.keys(windows).find((hours) => windows[hours] === windowValue || hours === windowValue);
+  state.hours = selectedWindow === undefined ? (params.get("view") === "for-you" ? 168 : 24) : Number(selectedWindow);
   state.topic = Object.hasOwn(state.topics, params.get("topic")) ? params.get("topic") : "all";
   $("search").value = (params.get("q") || "").slice(0, 150);
   state.searching = Boolean($("search").value.trim());
@@ -912,7 +913,7 @@ function renderStories() {
       isForYou ? "Try a different search or widen your filters. For You also skips stories you have already opened." :
       query ? `Try a different search for “${query}”, or widen the time window.` :
         "Try a longer time window or a different topic, publisher region, or source."));
-    const nextWindow = Object.keys(windows).map(Number).find((hours) => hours > state.hours);
+    const nextWindow = state.hours ? Object.keys(windows).map(Number).find((hours) => hours > state.hours) ?? 0 : undefined;
     if (isSaved && saved.size) {
       const reset = node("button", "button secondary", "Show all saved");
       reset.type = "button";
@@ -921,7 +922,7 @@ function renderStories() {
         clearSavedSearch();
       });
       empty.append(reset);
-    } else if (isSaved || isBriefing || (isForYou && !nextWindow)) {
+    } else if (isSaved || isBriefing || (isForYou && nextWindow === undefined)) {
       const browse = node("button", "button secondary", "Browse latest stories");
       browse.type = "button";
       browse.addEventListener("click", () => {
@@ -929,8 +930,8 @@ function renderStories() {
         $("view-feed").click();
       });
       empty.append(browse);
-    } else if (nextWindow) {
-      const expand = node("button", "button secondary", `Search the last ${windows[nextWindow]}`);
+    } else if (nextWindow !== undefined) {
+      const expand = node("button", "button secondary", nextWindow ? `Search the last ${windows[nextWindow]}` : "Search the archive");
       expand.type = "button";
       expand.addEventListener("click", () => {
         const windowButton = $("window-controls").querySelector(`[data-hours="${nextWindow}"]`);
@@ -984,7 +985,8 @@ function renderStories() {
         state.topics[topic] || article.topic_label || "Technology",
       ),
       node("span", "meta-pill region-pill", publisherRegion(article)),
-      node("span", "meta-pill read-time-pill", article.reading_access?.mode === "full_text" ? "Full article · permitted" :
+      node("span", "meta-pill read-time-pill", article.duration_seconds ? `${Math.max(1, Math.round(article.duration_seconds / 60))} min` :
+        article.reading_access?.mode === "full_text" ? "Full article · permitted" :
         article.reading_time_basis === "publisher" ? `${readingTime} min read · excerpt` : article.has_excerpt ? "Excerpt" : "Headline & link"),
     );
     top.append(badges, date);
@@ -1157,7 +1159,7 @@ function renderStories() {
     "news-status",
     isBriefing ? "" :
     isSaved ? `${saved.size} ${saved.size === 1 ? "story" : "stories"} saved on this browser` :
-      isForYou ? `${state.recommendations.length} recommendations from ${state.recommendationCandidates.toLocaleString()} matching candidates · Last ${windows[state.hours]}` :
+      isForYou ? `${state.recommendations.length} recommendations from ${state.recommendationCandidates.toLocaleString()} matching candidates · ${state.hours ? `Last ${windows[state.hours]}` : "Archive"}` :
       [`${state.articles.length ? `${state.articles.length} of ` : ""}${state.total.toLocaleString()} ${state.total === 1 ? "story" : "stories"}`, ...context,
         hideRead ? `${allArticles.length - articles.length} read stories hidden on this page` : ""].filter(Boolean).join(" · "),
   );
@@ -1769,7 +1771,7 @@ $("reset-filters").addEventListener("click", () => {
   loadNews();
 });
 $("search").addEventListener("input", () => {
-  $("archive-search").hidden = !$("search").value.trim() || state.hours === 2160 || state.view === "saved";
+  $("archive-search").hidden = !$("search").value.trim() || state.hours === 0 || state.view === "saved";
   clearTimeout(searchTimer);
   $("clear-search").hidden = !$("search").value;
   searchTimer = setTimeout(() => loadNews(), 250);
@@ -1796,7 +1798,7 @@ function applyInterpretation(item) {
   $("search").value = item.terms.slice(0, 150);
   state.searching = Boolean(item.terms);
   if (Object.hasOwn(state.topics, filters.topic)) state.topic = filters.topic;
-  if ([12, 24, 168, 720, 2160].includes(filters.hours)) state.hours = filters.hours;
+  if (Object.hasOwn(windows, filters.hours)) state.hours = filters.hours;
   if (filters.region) selectValue("region", filters.region);
   if (filters.coverage) selectValue("coverage", filters.coverage);
   if (filters.subject) selectValue("subject", filters.subject);
@@ -1840,7 +1842,7 @@ createSearchSuggestions({
 });
 $("show-more").addEventListener("click", () => loadNews(true));
 $("archive-search").addEventListener("click", () => {
-  state.hours = 2160;
+  state.hours = 0;
   reflectFilters();
   loadNews();
 });
@@ -1850,7 +1852,7 @@ $("brief-from-view").addEventListener("click", () => {
   $("digest-language").value = $("language").value;
   $("digest-coverage").value = $("coverage").value;
   $("digest-subject").value = $("subject").value;
-  $("digest-window").value = String(state.hours);
+  $("digest-window").value = String([12, 24, 168, 720].includes(state.hours) ? state.hours : 720);
   const source = state.publisher || (state.source !== "all" ? state.source : "");
   state.digestSources.clear();
   if (source) state.digestSources.add(source);
@@ -2720,7 +2722,7 @@ function reflectTopic() {
   $("outage-links").hidden = state.topic !== "outages";
 }
 function reflectFilters() {
-  $("archive-search").hidden = !$("search").value.trim() || state.hours === 2160 || state.view === "saved";
+  $("archive-search").hidden = !$("search").value.trim() || state.hours === 0 || state.view === "saved";
   reflectTopic();
   reflectWorkspace();
   for (const button of $("window-controls").children)

@@ -22249,5 +22249,208 @@
     "region": "Global",
     "collection": "Technology news podcasts",
     "reviewed_at": "2026-11-28"
+  },
+  {
+    "id": "ship-it-podcast",
+    "group": "ship-it-podcast",
+    "label": "Ship It! Cloud, SRE, Platform Engineering",
+    "url": "https://changelog.com/shipit/feed",
+    "hosts": [
+      "changelog.com"
+    ],
+    "topic": "software",
+    "kind": "podcast",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "cognitive-revolution",
+    "group": "cognitive-revolution",
+    "label": "The Cognitive Revolution",
+    "url": "https://feeds.megaphone.fm/RINTP3108857801",
+    "hosts": [
+      "cognitiverevolution.ai"
+    ],
+    "topic": "ai",
+    "kind": "podcast",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "oxide-and-friends",
+    "group": "oxide-and-friends",
+    "label": "Oxide and Friends",
+    "url": "https://feeds.transistor.fm/oxide-and-friends",
+    "hosts": [
+      "share.transistor.fm"
+    ],
+    "topic": "software",
+    "kind": "podcast",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "this-week-in-tech",
+    "group": "this-week-in-tech",
+    "label": "This Week in Tech (Audio)",
+    "url": "https://feeds.twit.tv/twit.xml",
+    "hosts": [
+      "twit.tv"
+    ],
+    "topic": "industry",
+    "kind": "podcast",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "js-party-podcast",
+    "group": "js-party-podcast",
+    "label": "JS Party: JavaScript, CSS, Web Development",
+    "url": "https://changelog.com/jsparty/feed",
+    "hosts": [
+      "changelog.com"
+    ],
+    "topic": "software",
+    "kind": "podcast",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "devops-docker-talk",
+    "group": "devops-docker-talk",
+    "label": "DevOps and Docker Talk: Cloud Native Interviews and Tooling",
+    "url": "https://feeds.transistor.fm/devops-and-docker-talk",
+    "hosts": [
+      "podcast.bretfisher.com"
+    ],
+    "topic": "software",
+    "kind": "podcast",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "whats-ai-video",
+    "group": "youtube",
+    "label": "What's AI by Louis-François Bouchard",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCUzGQrN-lyyc0BWTYoJM_Sg",
+    "hosts": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "topic": "ai",
+    "kind": "video",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "coding-train",
+    "group": "youtube",
+    "label": "The Coding Train",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCvjgXvBlbQiydffZU7m1_aw",
+    "hosts": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "topic": "software",
+    "kind": "video",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "corey-schafer",
+    "group": "youtube",
+    "label": "Corey Schafer",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCezIgC97PvUuR4_gbFUs5g",
+    "hosts": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "topic": "software",
+    "kind": "video",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "linux-foundation-video",
+    "group": "youtube",
+    "label": "The Linux Foundation",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCfX55Sx5hEFjoC3cNs6mCUQ",
+    "hosts": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "topic": "software",
+    "kind": "video",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
+  },
+  {
+    "id": "rust-lang-video",
+    "group": "youtube",
+    "label": "Rust Programming Language",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCaYhcUwRBNscFNUKTjgPFiA",
+    "hosts": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "topic": "software",
+    "kind": "video",
+    "coverage": "publisher",
+    "language": "en",
+    "region": "Global",
+    "collection": "Technology media",
+    "reviewed_at": "2026-11-29",
+    "require_english": true,
+    "refresh_minutes": 60
   }
 ]

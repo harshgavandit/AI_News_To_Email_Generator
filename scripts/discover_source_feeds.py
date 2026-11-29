@@ -62,11 +62,22 @@ def main():
     parser.add_argument("url", nargs="?")
     parser.add_argument("--seeds", type=Path, help="JSON array of reviewed publisher pages")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--weekly-publisher-sample", action="store_true",
+                        help="Select a rotating sample of up to eight non-YouTube publisher pages")
     args = parser.parse_args()
     if bool(args.url) == bool(args.seeds):
         parser.error("Choose one publisher URL or --seeds")
-    report = (discover_many(json.loads(args.seeds.read_text(encoding="utf-8"))) if args.seeds else
-              {"feeds": discover(args.url), "activated": False})
+    if args.seeds:
+        seeds = json.loads(args.seeds.read_text(encoding="utf-8"))
+        if args.weekly_publisher_sample:
+            seeds = [url for url in seeds if (urlsplit(url).hostname or "").removeprefix("www.") != "youtube.com"]
+            if seeds:
+                week = int(datetime.now(UTC).timestamp() // (7 * 86400))
+                start = week * 8 % len(seeds)
+                seeds = (seeds[start:] + seeds[:start])[:8]
+        report = discover_many(seeds)
+    else:
+        report = {"feeds": discover(args.url), "activated": False}
     encoded = json.dumps(report, indent=2)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

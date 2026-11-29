@@ -9,7 +9,7 @@ from typing import Literal
 from app.coverage import REGIONS, TOPICS, region_id
 from app.sources import BY_ID, LANGUAGES
 
-SortOrder = Literal["latest", "oldest", "relevance"]
+SortOrder = Literal["latest", "oldest", "relevance", "featured"]
 MAX_SEARCH_TERMS = 12
 COVERAGE_TYPES = {
     "reporting": "Independent reporting",
@@ -107,6 +107,13 @@ def relevance_score(article, query, terms):
     for term in terms:
         score += 3 * int(term in title) + int(term in desc) + int(term in publisher)
     return score
+
+
+def featured_score(article):
+    """Prefer technical material with enough publisher context to assess it."""
+    from app.intelligence import subjects_for
+    return (3 * int(article.get("kind") in {"engineering", "research"})
+            + 2 * int(len(article.get("description") or "") >= 100) + int(bool(subjects_for(article))))
 
 
 def page_fingerprint(hours, source, query, kind, publisher, topic, region, sort, coverage="", language="", subject=""):

@@ -72,6 +72,28 @@ jobs:
           args=()
           if [[ "$FEEDS_ONLY" == true ]]; then args+=(--feeds-only); fi
           uv run --no-dev python -m scripts.run_publisher_sweep --run full --budget-minutes 50 "${args[@]}"
+      - name: Discover candidate technology feeds once a week
+        if: github.event.schedule == '30 2,14 * * *'
+        id: media
+        continue-on-error: true
+        env:
+          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
+        shell: bash
+        run: |
+          if [[ $(date -u +%u) != 7 || $(date -u +%H) -lt 14 ]]; then exit 0; fi
+          timeout 180s uv run --no-dev python -m scripts.discover_media_sources --output reports/media-candidates.json
+          timeout 180s uv run --no-dev python -m scripts.check_source_pack reports/media-candidates.json --report reports/media-review.json --promote reports/media-review-pack.json
+          timeout 45s uv run --no-dev python -m scripts.discover_source_feeds --seeds app/discovery_seeds.json --weekly-publisher-sample --report reports/publisher-discovery.json
+          echo "artifact=true" >> "$GITHUB_OUTPUT"
+      - name: Keep the media review pack
+        if: steps.media.outputs.artifact == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: media-source-review
+          path: |
+            reports/media-*.json
+            reports/publisher-discovery.json
+          retention-days: 14
   mail:
     if: github.event.schedule == '23 */3 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.intelligence_only && !inputs.feeds_only && inputs.run != 'priority')
     runs-on: ubuntu-latest

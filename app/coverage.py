@@ -211,7 +211,7 @@ def topic_for(article):
     source = article_source(article)
     default = source.topic if source else "industry"
     kind = article.get("kind") or (source.kind if source else "")
-    if default == "video" or (kind == "video" and not source):
+    if kind == "video" and not source:
         return "video"
     if kind == "status" or default == "outages":
         return "outages"

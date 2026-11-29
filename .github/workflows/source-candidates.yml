@@ -6,6 +6,10 @@ on:
         description: Candidate pack to check (JSON list in the repository)
         type: string
         default: docs/research/source-candidates-2026-11-24-round9-real-world.json
+      discover_media:
+        description: Find new media feeds through Apple and the YouTube Data API
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -26,12 +30,18 @@ jobs:
         run: |
           python -m pip install uv
           uv sync --frozen
+      - name: Discover media candidates
+        if: inputs.discover_media
+        env:
+          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
+        run: uv run python -m scripts.discover_media_sources --output reports/media-candidates.json
       - name: Check every candidate feed
         env:
           PACK: ${{ inputs.pack }}
         run: |
           set -euo pipefail
           case "$PACK" in docs/research/*.json) ;; *) echo '::error::The pack must be a JSON file under docs/research/.'; exit 1 ;; esac
+          if [[ -f reports/media-candidates.json ]]; then PACK=reports/media-candidates.json; fi
           uv run python -m scripts.check_source_pack "$PACK" --report reports/candidates.json --promote reports/promoted.json
       - name: Summarize results
         if: always()
