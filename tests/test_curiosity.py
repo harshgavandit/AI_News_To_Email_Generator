@@ -230,7 +230,7 @@ def test_expanded_seed_collection_is_unique_secure_and_covers_requested_companie
         assert seed["source_id"] is None or seed["source_id"] in BY_ID, seed["id"]
         assert 60 <= len(seed["description"]) <= 400, seed["id"]
         assert 1 <= len(seed["tags"]) <= 5 and 1 <= seed["read_minutes"] <= 45, seed["id"]
-        assert 1990 <= seed["year"] <= 2026, seed["id"]
+        assert 0 < seed["year"] <= datetime.now(UTC).year, seed["id"]
         assert not seed["published_at"] or seed["published_at"].startswith(str(seed["year"])), seed["id"]
         assert not curiosity._promotional.search(f"{seed['title']} {seed['description']}"), seed["id"]
         # Seeds must not collide with each other under the same near-duplicate test used for the archive.
@@ -361,7 +361,7 @@ def test_new_english_curiosity_feeds_reject_non_english_items_at_ingest(tmp_path
 
 
 @pytest.mark.parametrize("ident", ["claude-code-best-practices", "razorpay-kafka-upi", "paloalto-synonym-rag",
-                                   "openai-kubernetes-7500"])
+                                   "openai-kubernetes-7500", "flashattention-original-paper"])
 def test_new_seed_flows_from_brief_builder_into_email_html(monkeypatch, tmp_path, ident):
     from app import server
     from app.web_digest import safe_email_html
@@ -658,6 +658,31 @@ def test_a_whole_reading_list_can_be_pinned_into_a_brief(monkeypatch, tmp_path):
     digest = server.prepare_digest(server.DigestRequest(pinned_ids=card_ids, top_n=10), store, "Reader", "", False, None)
     assert observed["pinned"] == card_ids
     assert [item["url"] for item in digest["articles"]] == [curiosity.SEEDS_BY_ID[ident]["url"] for ident in card_ids]
+
+
+def test_landmark_papers_have_source_notes_and_an_ordered_reading_path():
+    from fastapi.testclient import TestClient
+    from app import server
+
+    client = TestClient(server.app)
+    index = client.get("/api/curiosity/collections").json()["collections"]
+    assert {item["id"] for item in index if item.get("kind") == "papers"} == {
+        "landmark-papers", "transformers-reading-path",
+    }
+    classics = client.get("/api/curiosity/collections/landmark-papers").json()["list"]["cards"]
+    assert len(classics) == 10
+    assert all(card["format"] == "paper" and card["year"] and card["why_read"] for card in classics)
+    assert len({card["url"] for card in classics}) == len(classics)
+    path = client.get("/api/curiosity/collections/transformers-reading-path").json()["list"]["cards"]
+    assert [card["id"] for card in path] == [
+        "attention-is-all-you-need", "bert-original-paper", "flash-attention-eli5", "flashattention-original-paper",
+    ]
+    for card, next_card in zip(path, path[1:]):
+        assert card["related"][0]["id"] == next_card["id"]
+    detail = client.get("/cards/raft-original-paper")
+    assert detail.status_code == 200
+    assert '/?brief-card=raft-original-paper#composer' in detail.text
+    assert 'www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro' in detail.text
 
 
 ROUND_TEN_SEEDS = (

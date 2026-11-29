@@ -29,6 +29,7 @@ PRIORITY_POLL_MINUTES = 15
 # Hosts that serve many reviewed feeds from robust infrastructure. GitHub release
 # Atom feeds (~80 sources) would otherwise drain two at a time and miss the sweep.
 HOST_LIMITS = {"github.com": 6}
+CONDITIONAL_INTEGRATIONS = {"rss", "fosdem-api"}
 
 
 # Publishers that refuse GitHub Actions' network (HTTP 403 from Substack, Cloudflare or
@@ -193,7 +194,7 @@ def refresh_sources(store, only=None, *, source_ids=None, maximum=None, schedule
     state = store.source_state(include_archive=False)
     now = datetime.now(UTC).timestamp()
     active = refresh_plan(state, only=only, source_ids=source_ids, maximum=maximum, now=now)
-    validators = store.current_feed_validators() if any(feed.integration == "rss" for feed in active) else {}
+    validators = store.current_feed_validators() if any(feed.integration in CONDITIONAL_INTEGRATIONS for feed in active) else {}
     host_backoffs = store.feed_host_backoffs(now) if scheduled is not None else {}
 
     def claim(source_id, retry=False):
@@ -229,8 +230,8 @@ def refresh_sources(store, only=None, *, source_ids=None, maximum=None, schedule
                 options = {"claim": (lambda ident: claim(ident, retry=True)) if retry else claim} if scheduled is not None else {}
                 if source.integration == "publisher-metadata":
                     options["known_urls"] = store.source_article_urls(source.id)
-                elif source.integration == "rss":
-                    current = (source.kind not in {"podcast", "video", "engineering", "research"}
+                elif source.integration in CONDITIONAL_INTEGRATIONS:
+                    current = (source.integration != "rss" or source.kind not in {"podcast", "video", "engineering", "research"}
                                or saved.get("parser_revision") == HISTORICAL_RSS_REVISION)
                     # Backfill from the complete available feed on its next due check.
                     # Later sweeps return to conditional GETs.
@@ -271,7 +272,7 @@ def record_check(store, source, items, status):
                        "partial" if status["available"] else "failed", source.id, source.label, status.get("error") or "unknown",
                        status.get("duration_ms"), status.get("retry_after", 0))
     store.ingest(source.id, items, status["available"], status.get("error"),
-                 feed_url=source.url if source.integration == "rss" else None,
+                 feed_url=source.url if source.integration in CONDITIONAL_INTEGRATIONS else None,
                  validators=status.get("validators"), unchanged=status.get("unchanged", False),
                  retry_after=status.get("retry_after", 0),
                  duration_ms=status.get("duration_ms"),

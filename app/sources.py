@@ -608,6 +608,58 @@ if SOURCE_PACK.exists():
         raise ValueError("Source pack IDs overlap the core registry")
     DEFAULT_SOURCES += additions
 
+# Public metadata providers use fixed, reviewed endpoints and publisher link hosts.
+DEFAULT_SOURCES += (
+    *(Source(f"fosdem-{year}", "fosdem", f"FOSDEM {year}", "video",
+        f"https://archive.fosdem.org/{year}/schedule/xml", ("archive.fosdem.org",),
+        topic="software", integration="fosdem-api", collection="Conference recordings")
+      for year in (2025, 2026)),
+    Source("ietf-drafts", "ietf", "IETF Internet-Drafts", "engineering",
+        "https://datatracker.ietf.org/api/v1/doc/document/", ("datatracker.ietf.org",),
+        topic="software", integration="ietf-api", collection="Internet standards"),
+    Source("ietf-rfcs", "ietf", "RFC Editor", "engineering",
+        "https://www.rfc-editor.org/rfcrss.xml", ("rfc-editor.org", "ietf.org", "datatracker.ietf.org"),
+        topic="software", collection="Internet standards"),
+    Source("openalex-computing", "openalex", "OpenAlex Computer Science", "research",
+        "https://api.openalex.org/works", ("doi.org", "openalex.org", "arxiv.org"),
+        topic="research", integration="openalex-api", collection="Research Radar", coverage="journal", headline_only=True),
+    Source("dblp-computing", "dblp", "DBLP Systems Research", "research",
+        "https://sparql.dblp.org/sparql", ("doi.org", "dblp.org", "arxiv.org"),
+        topic="research", integration="dblp-api", collection="Research Radar", coverage="journal", headline_only=True),
+    *(Source(f"hf-{kind}-{owner.casefold()}", "hugging-face-hub", f"Hugging Face · {owner} {kind}",
+        "engineering", f"https://huggingface.co/api/{kind}?author={owner}", ("huggingface.co",),
+        topic="ai", integration="hugging-face-api", collection="AI releases", coverage="release")
+      for kind, owners in (("models", ("Qwen", "google", "meta-llama", "mistralai", "deepseek-ai", "HuggingFaceTB")),
+                           ("datasets", ("HuggingFaceFW", "HuggingFaceTB", "allenai"))) for owner in owners),
+    Source("mcp-registry", "mcp-registry", "Official MCP Registry", "engineering",
+        "https://registry.modelcontextprotocol.io/v0.1/servers", ("registry.modelcontextprotocol.io", "github.com"),
+        topic="ai", integration="mcp-registry-api", collection="Developer tools", coverage="release"),
+    *(Source(f"github-history-{ident}", "github-releases", label, "engineering",
+        f"https://api.github.com/repos/{repo}/releases?per_page=75", ("github.com",),
+        topic="software", integration="github-releases-api", collection="Developer tools", coverage="release",
+        article_paths=(f"/{repo}/releases/tag/",))
+      for ident, label, repo in (("kubernetes", "Kubernetes", "kubernetes/kubernetes"), ("uv", "uv", "astral-sh/uv"),
+        ("react", "React", "facebook/react"), ("node", "Node.js", "nodejs/node"))),
+    *(Source(f"sec-{slug}", "sec-edgar", f"{label} · SEC filings", "news",
+        f"https://data.sec.gov/submissions/CIK{cik}.json", ("sec.gov",),
+        topic="bigtech", integration="sec-api", collection="Official updates", region="North America")
+      for slug, label, cik in (("apple", "Apple", "0000320193"), ("microsoft", "Microsoft", "0000789019"),
+          ("nvidia", "NVIDIA", "0001045810"), ("alphabet", "Alphabet", "0001652044"),
+          ("amazon", "Amazon", "0001018724"))),
+    Source("eu-technology-law", "eur-lex", "EUR-Lex Technology Policy", "news",
+        "https://publications.europa.eu/webapi/rdf/sparql", ("eur-lex.europa.eu",),
+        topic="industry", integration="eur-lex-api", collection="Official updates", region="Europe"),
+    Source("india-pib-technology", "india-pib", "India PIB Technology", "news",
+        "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1", ("pib.gov.in",),
+        topic="industry", collection="Official updates", region="Asia-Pacific", tech_only=True, require_english=True),
+    *(Source(f"stack-{site}", "stack-exchange", label, "engineering",
+        f"https://api.stackexchange.com/2.3/questions?site={site}", (host,),
+        topic="software", integration="stack-exchange-api", collection="Engineering discussions", coverage="discussion", headline_only=True)
+      for site, label, host in (("stackoverflow", "Stack Overflow", "stackoverflow.com"),
+          ("softwareengineering", "Software Engineering Stack Exchange", "softwareengineering.stackexchange.com"),
+          ("devops", "DevOps Stack Exchange", "devops.stackexchange.com"))),
+)
+
 BY_ID = {source.id: source for source in DEFAULT_SOURCES}
 GROUPS = tuple(dict.fromkeys(s.group for s in DEFAULT_SOURCES))
 KINDS = ("all", "news", "research", "engineering", "video", "podcast", "status")

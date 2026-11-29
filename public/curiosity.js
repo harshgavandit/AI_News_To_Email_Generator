@@ -317,6 +317,12 @@ function renderCard(document, card, options, pinnedIds, scheduledIds) {
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   footer.append(link);
+  if (options.briefLink) {
+    const brief = element(document, "a", "text-button", "Add to brief");
+    brief.href = `/?brief-card=${encodeURIComponent(card.id)}#composer`;
+    brief.setAttribute("aria-label", `Add ${card.title} to a brief`);
+    footer.append(brief);
+  }
   if (typeof options.onShare === "function") {
     const share = element(document, "button", "text-button curiosity-share", "Share");
     share.type = "button";

@@ -153,11 +153,11 @@ def feed_category(tags):
     return category or "News"
 
 
-def fetch_bytes(url):
-    return asyncio.run(fetch_with_deadline(url)).body
+def fetch_bytes(url, *, headers=None):
+    return asyncio.run(fetch_with_deadline(url, extra_headers=headers)).body
 
 
-async def fetch_with_deadline(url, validators=None):
+async def fetch_with_deadline(url, validators=None, *, extra_headers=None):
     # The deadline covers DNS, connection, redirects and the response body.
     headers = {"User-Agent": "InformaAI/1.1 (+https://github.com/harshgavandit/AI_News_To_Email_Generator)"}
     async with asyncio.timeout(10):
@@ -165,13 +165,14 @@ async def fetch_with_deadline(url, validators=None):
             for _ in range(3):
                 conditional = (feed_validator_headers(validators.get("etag"), validators.get("last_modified"))
                                if validators and validators.get("resource_url") == url else {})
-                async with client.stream("GET", url, headers={**headers, **conditional}) as response:
+                async with client.stream("GET", url, headers={**headers, **(extra_headers or {}), **conditional}) as response:
                     if response.status_code == 304 and conditional:
                         return FeedResponse(None, url)
                     if response.has_redirect_location:
                         target = str(response.next_request.url)
                         destination, origin = urlsplit(target), urlsplit(url)
-                        if (destination.scheme != "https" or destination.username or destination.password
+                        if (extra_headers and "Authorization" in extra_headers
+                                or destination.scheme != "https" or destination.username or destination.password
                                 or destination.port not in (None, 443)
                                 or (destination.hostname or "").removeprefix("www.") != (origin.hostname or "").removeprefix("www.")):
                             raise ValueError("Unexpected feed redirect")
@@ -189,6 +190,12 @@ async def fetch_with_deadline(url, validators=None):
 
 
 def read_feed(task, *, validators=None, known_urls=()):
+    if isinstance(task, Source) and task.integration in {
+        "fosdem-api", "ietf-api", "openalex-api", "dblp-api", "hugging-face-api",
+        "mcp-registry-api", "sec-api", "eur-lex-api", "stack-exchange-api", "github-releases-api",
+    }:
+        from app.provider_ingestion import read_provider
+        return read_provider(task, fetch_bytes, validators=validators)
     if isinstance(task, Source) and task.integration == "release-notes":
         try:
             from app.release_notes import read_release_notes

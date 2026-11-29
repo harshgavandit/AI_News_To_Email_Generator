@@ -1,5 +1,38 @@
 # Reviewed source network
 
+## Technology collections
+
+`/explore.html` links to filtered views of the shared archive. Readers can search,
+filter and save those records in the Reading Room. Watch & Listen links to the
+historical conference collection. The current 08:00 and 20:00 IST full sweeps
+run the new source adapters through the same ingestion and health checks.
+
+| Integration | Coverage and limits |
+| --- | --- |
+| [FOSDEM](https://archive.fosdem.org/2026/schedule/mobile/) | 2025 and 2026 conference talks with an official recording and an English schedule entry. Includes the speaker, track and scheduled duration. The event page links to the recording. |
+| [IETF Datatracker](https://datatracker.ietf.org/api/) and [RFC Editor](https://www.rfc-editor.org/rfcrss.xml) | Up to 60 changes from the last two weeks and current published RFCs. Draft revisions and published RFCs have separate links. |
+| [OpenAlex](https://help.openalex.org/api/) and [DBLP](https://sparql.dblp.org/) | Recent English computing papers from OpenAlex and a bounded DBLP query for ACM SOSP, USENIX OSDI and USENIX NSDI. Paper records carry bibliographic metadata and a DOI link where available. DBLP year-only records stay in archive views. |
+| [Hugging Face](https://huggingface.co/docs/hub/api) | Releases from reviewed model and dataset publishers. Only public, non-gated repositories qualify. The license is included when declared. |
+| [MCP Registry](https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/api/official-registry-api.md) and [GitHub](https://docs.github.com/en/rest/releases/releases) | Active, latest-version developer tools and stable releases of tracked repositories. Links lead to the publisher or project page. |
+| [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), [EUR-Lex](https://eur-lex.europa.eu/content/help/data-reuse/reuse-contents-eurlex-details.html) and [India PIB](https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=1) | Selected filing types for five technology companies, English EU legal and preparatory documents on digital topics, and the official English technology feed from India. |
+| [Stack Exchange](https://api.stackexchange.com/docs) | Bounded lookups of recent, answered and positively scored questions in Stack Overflow, Software Engineering and DevOps. |
+| [Podcast Index](https://podcastindex-org.github.io/docs-api/) | The existing media discovery workflow runs up to four rotating public directory searches alongside Apple. Discovered feeds enter the existing candidate review process. |
+
+The GitHub refresh job reads `OPENALEX_API_KEY` and `HF_TOKEN` from configured
+repository secrets when present. It uses its read-only workflow token for GitHub
+releases. Stack Exchange and Podcast Index use bounded public queries. All calls
+use reviewed endpoints, and records link to original sources. The archive keeps
+bounded historical collections alongside recent dated stories. No separate import
+job or database migration is needed.
+
+On November 29, 2026, DBLP's public SPARQL service supplied research metadata
+after its search API challenged the test runner. India PIB denied access from
+the test runner. EUR-Lex returned a known legal record for a historical window
+and no eligible documents in the current window. Source health tracks a valid
+empty result separately from a failed request.
+
+## Earlier catalog expansions
+
 Expanded November 17, 2026 from 191 to 477 source integrations. These are feed/API
 integrations, not 477 independent publishers. The catalog currently has 326
 publisher-family keys, seven formats and 18 language codes. Related official
