@@ -96,7 +96,8 @@ const readableTime = (value) =>
     : "Not checked yet";
 const storyAge = new Intl.RelativeTimeFormat(undefined, { numeric: "always" });
 function relativeTime(value, precision) {
-  if (precision === "day") return new Date(value).toLocaleDateString(undefined, {dateStyle: "medium"});
+  if (precision === "year") return String(value || "").slice(0, 4);
+  if (precision === "day") return new Date(value).toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "UTC" });
   const minutes = Math.floor((Date.now() - Date.parse(value)) / 60_000);
   if (!Number.isFinite(minutes) || minutes < 0) return readableTime(value);
   if (minutes === 0) return "Just now";
@@ -343,7 +344,7 @@ async function loadHeadlines() {
         heading.append(externalLink(article.url, article.title));
         const date = node("time", "", relativeTime(article.published_at, article.publication_date_precision));
         date.dateTime = article.published_at;
-        date.title = readableTime(article.published_at);
+        date.title = article.publication_date_precision ? date.textContent : readableTime(article.published_at);
         const attribution = node("p", "muted", `${[article.publisher, publisherRegion(article)].filter(Boolean).join(" · ")} · `);
         attribution.append(date);
         item.append(node("span", "headline-topic", article.topic_label), heading, attribution);
@@ -964,7 +965,7 @@ function renderStories() {
     const timestamp = article.publishedAt || article.published_at;
     const topic = article.category || article.topic;
     const date = node("time", "", relativeTime(timestamp, article.publication_date_precision));
-    date.title = article.publication_date_precision === "day" ? relativeTime(timestamp, "day") : readableTime(timestamp);
+    date.title = article.publication_date_precision ? date.textContent : readableTime(timestamp);
     if (timestamp) date.dateTime = timestamp;
     const storySummary = article.cleanSummary || article.description || article.summary;
     const titleDirection = article.language === "ar" ? "rtl" : "auto";
@@ -2774,27 +2775,31 @@ initSavedViews($("saved-views"), {
   },
 });
 setTab("build");
-// Curiosity Cards reading lists hand off with ?brief-list=<id>#composer: pin the whole list, then open the builder.
-async function addReadingListToBrief(id) {
+// Curiosity Cards hand off a reading list or a single card to the same brief selection.
+async function addCuriosityToBrief(id, isList) {
   const params = new URLSearchParams(location.search);
   params.delete("brief-list");
+  params.delete("brief-card");
   const rest = params.toString();
   history.replaceState(history.state, "", `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`);
-  if (!/^[a-z0-9-]{1,80}$/.test(id)) return;
+  if (!(isList ? /^[a-z0-9-]{1,80}$/ : /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/).test(id)) return;
+  const label = isList ? "reading list" : "Curiosity Card";
   try {
-    let list = null;
+    let selection;
     try {
-      ({ list } = await request(`/api/curiosity/collections/${encodeURIComponent(id)}`));
+      const payload = await request(`/api/curiosity/${isList ? "collections" : "cards"}/${encodeURIComponent(id)}`);
+      selection = isList ? payload.list : payload.card;
     } catch (error) {
-      if (error?.status !== 404) throw error;  // Network and server errors get the retry message below.
+      if (error?.status !== 404) throw error;
     }
-    if (!list) {
-      status("pin-status", "That reading list is no longer available.", true);
+    if (!selection) {
+      status("pin-status", `That ${label} is no longer available.`, true);
       return;
     }
+    const cards = isList ? selection.cards : [selection];
     let added = 0;
     let skipped = 0;
-    for (const card of Array.isArray(list.cards) ? list.cards : []) {
+    for (const card of Array.isArray(cards) ? cards : []) {
       const key = String(card?.id || "");
       if (!key || state.pins.has(key)) continue;
       if (state.pins.size >= 10) { skipped += 1; continue; }
@@ -2807,15 +2812,20 @@ async function addReadingListToBrief(id) {
     renderStories();
     renderCuriosity();
     openBuilder("build", $("nav-builder"));
-    status("pin-status", skipped
-      ? `Added ${added} ${added === 1 ? "story" : "stories"} from “${list.title}”. ${skipped} did not fit: a brief holds up to 10.`
-      : `Added ${added} ${added === 1 ? "story" : "stories"} from “${list.title}” to your brief.`);
+    const message = added
+      ? (isList ? `Added ${added} ${added === 1 ? "story" : "stories"} from “${selection.title}” to your brief.`
+        : `Added “${selection.title}” to your brief.`)
+      : (skipped ? "Your brief is full." : isList ? "This reading list is already in your brief." : "This card is already in your brief.");
+    status("pin-status", skipped ? `${message} ${skipped} ${skipped === 1 ? "story" : "stories"} did not fit. A brief holds up to 10.` : message);
   } catch {
-    status("pin-status", "The reading list could not load. Try again from Curiosity Cards.", true);
+    status("pin-status", `The ${label} could not load. Try again from Curiosity Cards.`, true);
   }
 }
-const briefList = new URLSearchParams(location.search).get("brief-list");
-if (briefList) window.addEventListener("load", () => void addReadingListToBrief(briefList), { once: true });
+const briefParams = new URLSearchParams(location.search);
+const briefList = briefParams.get("brief-list");
+const briefCard = briefParams.get("brief-card");
+if (briefList || briefCard)
+  window.addEventListener("load", () => void addCuriosityToBrief(briefList || briefCard, Boolean(briefList)), { once: true });
 if (location.hash === "#composer")
   window.addEventListener("load", () => openBuilder("build", $("nav-builder")), { once: true });
 loadNews().then(() => openLinkedArticle());
@@ -3090,7 +3100,7 @@ function renderDossier(details) {
   else $("dossier-discussion").removeAttribute("href");
   $("dossier-time").textContent = timestamp ? relativeTime(timestamp, article.publication_date_precision) : "";
   $("dossier-time").dateTime = timestamp || "";
-  $("dossier-time").title = timestamp ? readableTime(timestamp) : "";
+  $("dossier-time").title = article.publication_date_precision ? $("dossier-time").textContent : timestamp ? readableTime(timestamp) : "";
   $("dossier-external-link").hidden = !href;
   if (href) $("dossier-external-link").href = href;
   else $("dossier-external-link").removeAttribute("href");

@@ -154,6 +154,8 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
   const sky = byId("curiosity-constellation");
   const lists = byId("curiosity-lists");
   const listGrid = byId("curiosity-list-grid");
+  const landmarkPapers = byId("curiosity-landmark-papers");
+  const landmarkGrid = byId("curiosity-landmark-grid");
   const banner = byId("curiosity-list-banner");
   const lessons = byId("curiosity-lessons");
   const lessonGrid = byId("curiosity-lesson-grid");
@@ -254,7 +256,8 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
       }
       collection.setAttribute("aria-busy", "false");
       status.textContent = `${number.format(list.cards.length)} stories in reading order`;
-      renderCuriosityCards(collection, list.cards, { filters: false, actions: false, step: PAGE, visibleCount: list.cards.length, onShare });
+      renderCuriosityCards(collection, list.cards, { filters: false, actions: false, briefLink: list.kind === "papers",
+        step: PAGE, visibleCount: list.cards.length, onShare });
       return;
     }
     renderThemes();
@@ -445,8 +448,14 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
       const readingLists = usable(payload?.collections);
       const lessonLists = usable(payload?.lessons).map((list) => ({ ...list, kind: "lesson" }));
       state.collections = [...readingLists, ...lessonLists];
-      renderReadingLists(listGrid, readingLists, openList);
-      lists.hidden = !readingLists.length;
+      const standardLists = readingLists.filter((list) => list.kind !== "papers");
+      const paperLists = readingLists.filter((list) => list.kind === "papers");
+      renderReadingLists(listGrid, standardLists, openList);
+      lists.hidden = !standardLists.length;
+      renderReadingLists(landmarkGrid, paperLists, openList, { action: "Open reading path" });
+      landmarkPapers.hidden = !paperLists.length;
+      if (paperLists.length && !state.list && location.hash === "#curiosity-landmark-papers")
+        landmarkPapers.scrollIntoView?.({ block: "start" });
       if (lessons && lessonGrid) {
         renderReadingLists(lessonGrid, lessonLists, openList, { action: "See the stories" });
         lessons.hidden = !lessonLists.length;

@@ -7,6 +7,7 @@ the story itself without running JavaScript. Every value is HTML-escaped; nothin
 from html import escape
 import json
 from typing import Annotated
+from urllib.parse import quote
 
 from fastapi import APIRouter, Path, Request
 from fastapi.responses import HTMLResponse, Response
@@ -121,6 +122,8 @@ def render_card_page(card):
     date = str(card.get("published_at") or card.get("year") or "")[:10]
     read_link = (f'<a class="button primary" href="{escape(source, quote=True)}" target="_blank" rel="noopener noreferrer" '
                  f'data-card-source>Read at {escape(card.get("publisher") or "the original source")} ↗</a>') if source else ""
+    brief_link = (f'<a class="button secondary" href="/?brief-card={escape(quote(ident, safe=""), quote=True)}#composer">'
+                  'Add to brief</a>') if card.get("seed") and card.get("format") == "paper" else ""
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -142,7 +145,7 @@ def render_card_page(card):
         {related_block}
         <div class="curiosity-card-footer">
           {f'<span class="curiosity-reading-time">{minutes} min read</span>' if minutes else ''}
-          <div class="curiosity-card-share">{read_link}<button type="button" class="button secondary" data-card-share hidden>Share</button></div>
+          <div class="curiosity-card-share">{read_link}{brief_link}<button type="button" class="button secondary" data-card-share hidden>Share</button></div>
         </div>
         <p class="curiosity-card-status small" role="status" aria-live="polite"></p>
       </article>

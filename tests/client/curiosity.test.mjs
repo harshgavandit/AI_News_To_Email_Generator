@@ -622,31 +622,39 @@ test('reading lists load as a light index and fetch a list\'s cards only when it
   }
 });
 
-test('a shared reading-list link opens before the rest of the collection has loaded', async () => {
+test('a shared landmark-paper path opens before the rest of the collection has loaded', async () => {
   const html = (await import('node:fs')).readFileSync(new URL('../../public/curiosity.html', import.meta.url), 'utf8');
-  const dom = new JSDOM(html, { url: 'https://getinformdaily.com/curiosity.html?list=anatomy' });
+  const dom = new JSDOM(html, { url: 'https://getinformdaily.com/curiosity.html?list=transformers-reading-path' });
   const { window } = dom;
   for (const key of ['document', 'Option', 'Event']) globalThis[key] = window[key];
   let releaseCards;
   try {
     const page = await import(`../../public/curiosity-page.js?early=${Date.now()}`);
-    const index = { collections: [{ id: 'anatomy', title: 'Anatomy', summary: 'x', read_minutes: 5, companies: [], card_count: 1 }], lessons: [] };
+    const paper = { ...rich, id: 'attention-is-all-you-need', title: 'Attention Is All You Need', format: 'paper' };
+    const index = { collections: [{ id: 'transformers-reading-path', title: 'The Transformer reading path',
+      kind: 'papers', summary: 'Start with the original paper.', read_minutes: 15, companies: [], card_count: 1 }], lessons: [] };
     const cardsPending = new Promise((resolve) => { releaseCards = resolve; });
     const started = page.startCuriosityPage({
       fetcher: async (url) => {
         if (url === '/api/curiosity/collections') return { ok: true, status: 200, json: async () => index };
-        if (url === '/api/curiosity/collections/anatomy') return { ok: true, status: 200, json: async () => ({ list: { ...index.collections[0], cards: [rich] } }) };
+        if (url === '/api/curiosity/collections/transformers-reading-path') return { ok: true, status: 200, json: async () => ({ list: { ...index.collections[0], cards: [paper] } }) };
         if (url.startsWith('/api/curiosity/cards')) { await cardsPending; return { ok: true, status: 200, json: async () => cardsApi([rich], url) }; }
         return { ok: true, status: 200, json: async () => ({ cards: [] }) };
       },
       history: { replaceState() {} }, location: window.location,
     });
     await settle();
-    assert.deepEqual([...window.document.querySelectorAll('#curiosity-collection article')].map((node) => node.dataset.curiosityId),
-      ['riot-valorant-netcode'], 'the list shows while the collection is still loading');
+    const doc = window.document;
+    assert.deepEqual([...doc.querySelectorAll('#curiosity-collection article')].map((node) => node.dataset.curiosityId),
+      [paper.id], 'the list shows while the collection is still loading');
+    assert.equal(doc.getElementById('curiosity-landmark-papers').hidden, false);
+    assert.equal(doc.getElementById('curiosity-lists').hidden, true);
+    assert.equal(doc.querySelector('#curiosity-landmark-grid .curiosity-list-brief').getAttribute('href'),
+      '/?brief-list=transformers-reading-path#composer');
+    assert.ok(doc.querySelector('#curiosity-collection a[href="/?brief-card=attention-is-all-you-need#composer"]'));
     releaseCards();
     await started;
-    assert.equal(window.document.getElementById('curiosity-list-name').textContent, 'Anatomy');
+    assert.equal(doc.getElementById('curiosity-list-name').textContent, 'The Transformer reading path');
   } finally {
     releaseCards?.();
     for (const key of ['document', 'Option', 'Event']) delete globalThis[key];

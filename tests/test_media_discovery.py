@@ -6,7 +6,7 @@ from app.media_metadata import PODCAST_FEED_ENTRIES
 from app.news import HISTORICAL_RSS_REVISION, canonical_url, read_feed
 from app.sources import BY_ID
 from scripts.check_source_pack import english_enough
-from scripts.discover_media_sources import APPLE, YOUTUBE, channel_feed, discover
+from scripts.discover_media_sources import APPLE, PODCAST_INDEX, YOUTUBE, channel_feed, discover
 
 
 def test_directory_candidates_use_feed_metadata_and_never_follow_unreviewed_urls():
@@ -25,6 +25,9 @@ def test_directory_candidates_use_feed_metadata_and_never_follow_unreviewed_urls
                     {"feedUrl": podcast},
                 ]
             }
+        if endpoint == PODCAST_INDEX:
+            assert not headers and "term" in params
+            return {"results": [{"feedUrl": podcast}]}
         assert endpoint == YOUTUBE and headers == {"X-Goog-Api-Key": "fixture"}
         assert "key" not in params
         return {
@@ -46,7 +49,7 @@ def test_directory_candidates_use_feed_metadata_and_never_follow_unreviewed_urls
     candidates, errors = discover(72, "fixture", fetch=fetch, search=search)
     assert not errors
     assert fetched == [podcast, channel_feed(channel)]
-    assert len(queried) == 16 and len(set(queried[:8])) == 8
+    assert len(queried) == 20 and len(set(queried[:8])) == 8
     assert [row["label"] for row in candidates] == [
         "A technology podcast",
         "Publisher Atom title",
@@ -66,6 +69,25 @@ def test_youtube_aliases_share_the_canonical_archive_identity():
     ):
         assert canonical_url(link) == canonical
     assert canonical_url("https://notyoutube.com/watch?v=" + video) != canonical
+
+
+def test_podcast_index_adds_a_candidate_when_apple_has_no_matches():
+    podcast = "https://rss.libsyn.com/shows/distributed-systems"
+
+    def search(endpoint, params, headers):
+        assert not headers
+        return {"results": [{"feedUrl": podcast}]} if endpoint == PODCAST_INDEX else {"results": []}
+
+    def fetch(url):
+        assert url == podcast
+        return (b'<rss version="2.0"><channel><title>Distributed Systems Show</title><language>en</language>'
+                b'<item><title>Databases at scale</title><link>https://example.org/episode</link>'
+                b'<enclosure url="https://example.org/episode.mp3" type="audio/mpeg" length="1"/>'
+                b'</item></channel></rss>')
+
+    candidates, errors = discover(72, fetch=fetch, search=search)
+    assert errors == {"video": "not_configured"}
+    assert len(candidates) == 1 and candidates[0]["url"] == podcast
 
 
 def test_podcast_rss_reads_deeper_history_and_extracts_duration(monkeypatch):

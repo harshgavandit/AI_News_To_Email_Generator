@@ -67,7 +67,7 @@
         <h1>Curiosity Cards</h1>
         <p class="curiosity-hero-feed"><a class="feed-link-rss" href="/feeds/curiosity.xml">Follow new cards by RSS</a></p>
         <p class="curiosity-hero-lede">How the world's most impressive software actually works. Netcode and rendering from game studios, the infrastructure behind AI, databases that serve millions of reads a second, and honest postmortems, written by the engineers who built them.</p>
-        <p class="curiosity-hero-feed"><a href="#curiosity-media">Watch &amp; Listen ↓</a></p>
+        <p class="curiosity-hero-feed"><a href="#curiosity-landmark-papers">Landmark Papers ↓</a> · <a href="#curiosity-media">Watch &amp; Listen ↓</a></p>
         <div class="curiosity-constellation" aria-hidden="true" hidden>
           <canvas id="curiosity-constellation"></canvas>
           <p>Themes joined by shared stories · pick a star</p>
@@ -79,11 +79,20 @@
         </dl>
       </header>
 
+      <section id="curiosity-landmark-papers" class="curiosity-lists" aria-labelledby="curiosity-landmark-title" hidden>
+        <div class="curiosity-lists-heading">
+          <h2 id="curiosity-landmark-title">Landmark Papers</h2>
+          <p>Read the original work behind Transformers, Unix, and distributed systems, with a short note on why each paper matters.</p>
+        </div>
+        <div id="curiosity-landmark-grid" class="curiosity-list-grid"></div>
+      </section>
+
       <section id="curiosity-media" class="curiosity-media" aria-labelledby="curiosity-media-title">
         <div class="curiosity-media-heading">
           <div>
             <h2 id="curiosity-media-title">Watch &amp; Listen</h2>
             <p>Recent videos and podcast episodes on tech news, AI agents, and engineering.</p>
+            <a class="text-button" href="/?view=feed&amp;source=fosdem&amp;kind=video&amp;window=archive#reading-room">Explore FOSDEM conference recordings ↗</a>
           </div>
           <a id="curiosity-media-more" class="text-button" href="/?view=feed&amp;kind=video&amp;language=en&amp;window=archive#reading-room">Browse video archive ↗</a>
         </div>

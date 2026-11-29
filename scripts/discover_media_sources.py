@@ -35,6 +35,7 @@ PODCAST_HOSTS = frozenset(
         "feeds.transistor.fm",
         "feeds.buzzsprout.com",
         "feeds.libsyn.com",
+        "rss.libsyn.com",
         "rss.art19.com",
         "feeds.captivate.fm",
         "feed.podbean.com",
@@ -45,6 +46,7 @@ PODCAST_HOSTS = frozenset(
     }
 )
 APPLE = "https://itunes.apple.com/search"
+PODCAST_INDEX = "https://api.podcastindex.org/search"
 YOUTUBE = "https://www.googleapis.com/youtube/v3/search"
 
 
@@ -54,6 +56,11 @@ def channel_feed(channel):
 
 def options(week, provider):
     """Rotate storefronts without repeating the same search or paginating expensive queries."""
+    if provider == "podcast-index":
+        start = week % len(TOPICS)
+        for term, topic in (TOPICS[start:] + TOPICS[:start])[:4]:
+            yield {"term": term}, topic
+        return
     for index, (term, topic) in enumerate(TOPICS):
         country = STOREFRONTS[(week + index) % len(STOREFRONTS)]
         params = (
@@ -156,15 +163,17 @@ def discover(week, youtube_key="", *, fetch=fetch_bytes, search=None, maximum=20
     urls = {source.url for source in DEFAULT_SOURCES}
     candidates: list[dict] = []
     errors: dict[str, str] = {}
-    for kind, endpoint, headers in (
+    for provider, endpoint, headers in (
         ("podcast", APPLE, {}),
+        ("podcast-index", PODCAST_INDEX, {}),
         ("video", YOUTUBE, {"X-Goog-Api-Key": youtube_key}),
     ):
+        kind = "video" if provider == "video" else "podcast"
         if kind == "video" and not youtube_key:
             errors[kind] = "not_configured"
             continue
         discovered: dict[str, str] = {}
-        for params, topic in options(week, kind):
+        for params, topic in options(week, provider):
             try:
                 if search is not None:
                     payload = search(endpoint, params, headers)
@@ -188,7 +197,7 @@ def discover(week, youtube_key="", *, fetch=fetch_bytes, search=None, maximum=20
                         ):  # Reserve slots for different topics and storefronts.
                             break
             except httpx.HTTPStatusError as error:
-                errors[kind] = f"http_{error.response.status_code}"
+                errors[provider] = f"http_{error.response.status_code}"
                 if error.response.status_code in (401, 403, 429):
                     break
             except (
@@ -198,11 +207,12 @@ def discover(week, youtube_key="", *, fetch=fetch_bytes, search=None, maximum=20
                 AttributeError,
                 TypeError,
             ) as error:
-                errors[kind] = type(error).__name__
+                errors[provider] = type(error).__name__
         for url, topic in list(discovered.items())[:maximum]:
             try:
                 if (candidate := feed_candidate(url, topic, kind, fetch)) is not None:
                     candidates.append(candidate)
+                    urls.add(url)
             except (
                 httpx.HTTPError,
                 OSError,

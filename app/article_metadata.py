@@ -56,8 +56,8 @@ def metadata_for(article):
     detected_language = article.get("detected_language")
     if isinstance(detected_language, str) and re.fullmatch(r"und|[a-z]{2}(?:-[A-Z]{2})?", detected_language):
         metadata["detected_language"] = detected_language
-    if article.get("publication_date_precision") == "day":
-        metadata["publication_date_precision"] = "day"
+    if article.get("publication_date_precision") in ("day", "year"):
+        metadata["publication_date_precision"] = article["publication_date_precision"]
     terms = article.get("technical_terms")
     if isinstance(terms, (list, tuple)):
         clean = [term for term in terms[:16] if isinstance(term, str) and len(term) <= 64 and TECHNICAL_TERMS.fullmatch(term)]

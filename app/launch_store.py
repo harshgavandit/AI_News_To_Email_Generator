@@ -66,9 +66,13 @@ source_order = tuple(BY_ID)
 # The news desk keeps its 90-day window. Independently published technical
 # material can be retained without a publication-date floor, within per-feed limits.
 EVERGREEN_LIMITS = {"engineering": 60, "research": 60, "video": 150, "podcast": 400}
+CONFERENCE_SOURCES = tuple(source.id for source in BY_ID.values() if source.integration == "fosdem-api")
+CONFERENCE_LIMIT = 1000
 EVERGREEN_SOURCES = tuple(source.id for source in BY_ID.values() if source.enabled
     and source.kind in EVERGREEN_LIMITS and source.language == "en"
-    and source.coverage not in {"release", "discussion", "status", "advisory"})
+    and (source.coverage not in {"release", "discussion", "status", "advisory"}
+         or source.integration in {"github-releases-api", "hugging-face-api", "mcp-registry-api", "stack-exchange-api"}
+         or source.group == "github-releases"))
 article_indexes = (
     Index("brief_articles_page", articles.c.published_at, articles.c.id),
     Index("brief_articles_source_page", articles.c.source_id, articles.c.published_at, articles.c.id),
@@ -417,12 +421,14 @@ class Store:
                     recent = [a for a in items if a["published_at"] >= live_cutoff]
                     older = sorted((a for a in items if a["published_at"] < live_cutoff),
                                    key=lambda row: (row["published_at"], row["id"]), reverse=True)
-                    retained = [*recent, *older[:EVERGREEN_LIMITS[source.kind]]]
+                    limit = CONFERENCE_LIMIT if source_id in CONFERENCE_SOURCES else EVERGREEN_LIMITS[source.kind]
+                    retained = [*recent, *older[:limit]]
                 stmt = self.insert(articles)
                 values = [{**{k: a[k] for k in ("id", "url", "title", "description", "source", "publisher",
                                                  "category", "published_at")}, "source_id": source_id,
                            "kind": a.get("kind", "news"),
-                           "first_seen": None if archive_source and a["published_at"] < live_cutoff else now,
+                           "first_seen": None if archive_source and (
+                               a["published_at"] < live_cutoff or a.get("publication_date_precision") == "year") else now,
                            "metadata_json": json.dumps(metadata_for(a), ensure_ascii=False)} for a in retained]
                 values.sort(key=lambda row: row["id"])
                 ids = [row["id"] for row in values]
@@ -475,6 +481,8 @@ class Store:
         within_window = articles.c.published_at >= cutoff
         if hours == 0:
             within_window = or_(within_window, articles.c.source_id.in_(EVERGREEN_SOURCES))
+        else:
+            within_window = and_(within_window, articles.c.source_id != "dblp-computing")
         stmt = select(articles).outerjoin(sources, articles.c.source_id == sources.c.id).where(
             within_window, articles.c.published_at <= now.isoformat(),
             articles.c.community_relevant.is_not(False),
@@ -1283,13 +1291,14 @@ class Store:
             # Bound storage for older items independently of the 90-day live archive.
             # Start with the newest qualifying items from each source. This pass is only
             # needed when the scheduled sweep prunes, and it never changes recent content.
-            historical = select(articles.c.id, articles.c.kind, func.row_number().over(
+            historical = select(articles.c.id, articles.c.kind, articles.c.source_id, func.row_number().over(
                 partition_by=articles.c.source_id, order_by=(articles.c.published_at.desc(), articles.c.id.desc())
             ).label("source_rank")).where(articles.c.published_at < cutoff,
                 articles.c.source_id.in_(EVERGREEN_SOURCES), articles.c.source_eligible.is_not(False),
                 articles.c.community_relevant.is_not(False)).subquery()
-            keep = select(historical.c.id).where(historical.c.source_rank <= case(EVERGREEN_LIMITS,
-                value=historical.c.kind, else_=0))
+            cap = case((historical.c.source_id.in_(CONFERENCE_SOURCES), CONFERENCE_LIMIT),
+                       else_=case(EVERGREEN_LIMITS, value=historical.c.kind, else_=0))
+            keep = select(historical.c.id).where(historical.c.source_rank <= cap)
             expired_articles = and_(articles.c.published_at < cutoff, articles.c.id.not_in(keep))
             for table, condition in (
                 (codes, codes.c.expires < now), (previews, previews.c.expires < now),

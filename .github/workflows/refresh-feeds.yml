@@ -62,6 +62,9 @@ jobs:
         # working waits for its lease.
         env:
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          INFORMA_GITHUB_RELEASE_TOKEN: ${{ github.token }}
           FEED_REFRESH_SECRET: ${{ secrets.FEED_REFRESH_SECRET }}
           FEEDS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.feeds_only }}
           # Publishers that refuse GitHub's network are fetched by Vercel (app/ingestion.py).
