@@ -13,6 +13,7 @@ import json
 import logging
 import re
 import threading
+from sqlalchemy.exc import SQLAlchemyError
 from typing import Annotated, Literal
 
 from datetime import UTC, datetime, timedelta
@@ -22,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.cache import Cache
 from app.curiosity import (COLLECTIONS, LESSONS, FORMATS, curiosity_collections, curiosity_lessons, LEVELS, MAX_CURIOSITY_CARDS, ORIGINS, PROBLEM_LABELS, SEEDS_BY_ID, SORTS, THEME_LABELS,
-                           _card, build_curiosity_cards, curiosity_facets, filter_cards, saved_curiosity_article)
+                           _card, build_curiosity_cards, build_curiosity_media, curiosity_facets, filter_cards, saved_curiosity_article)
 from app.launch_store import get_store
 
 logger = logging.getLogger(__name__)
@@ -34,6 +35,7 @@ SHELF_TTL = 1800
 SHELF_STALE = 6 * 3600
 CARD_ID = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$"
 _shelf_cache = Cache("curiosity-shelf-v1")
+_media_cache = Cache("curiosity-media-v2")
 _shelf_lock = threading.Lock()
 
 
@@ -111,6 +113,28 @@ def _conditional(request: Request, response: Response, payload, max_age):
         return Response(status_code=304, headers=headers)
     response.headers.update(headers)
     return payload
+
+
+@router.get("/api/curiosity/media")
+def curiosity_media(request: Request, response: Response):
+    """Serve cached media picks without fetching feeds, transcripts, or media files."""
+    key = "shelf"
+    payload, stale = _media_cache.get(key)
+    if payload is not None and not stale:
+        return _conditional(request, response, payload, max_age=300)
+    with _media_cache.key_lock(key):
+        payload, stale = _media_cache.get(key)
+        if payload is None or stale:
+            try:
+                store = get_store()
+                if store is None:
+                    raise HTTPException(503, "The media archive is temporarily unavailable.")
+                payload = {"media": build_curiosity_media(store)}
+                _media_cache.put(key, payload, ttl=600, stale=3600)
+            except (HTTPException, SQLAlchemyError):
+                if payload is None:
+                    raise HTTPException(503, "The media archive is temporarily unavailable.") from None
+    return _conditional(request, response, payload, max_age=300)
 
 
 @router.get("/api/curiosity/cards")

@@ -108,7 +108,7 @@
           <a class="sidebar-secondary" href="/trackers.html">Trackers ↗</a>
           <a class="sidebar-secondary" href="/recap.html">This week in tech ↗</a>
           <a class="sidebar-secondary" href="/technologies">Technology trackers ↗</a>
-          <a class="sidebar-secondary" href="/?view=feed&amp;kind=video&amp;window=7d#reading-room">Podcasts &amp; videos ↗</a>
+          <a class="sidebar-secondary" href="/curiosity.html#curiosity-media">Podcasts &amp; videos ↗</a>
           <a class="sidebar-secondary" href="/projects.html">Research projects ↗</a>
           <h2>Explore topics</h2>
           <div id="sidebar-topics" class="workspace-links" role="group" aria-label="Explore topics"></div>
@@ -338,14 +338,14 @@
             <div class="reading-discovery">
               <div class="discovery-fields">
                 <form id="story-search" class="reading-search" role="search">
-                  <div class="reading-search-heading"><label for="search">Search technology news</label></div>
+                  <div class="reading-search-heading"><label for="search">Search technology coverage</label></div>
                   <div class="search-wrap">
                     <span class="reading-search-icon" aria-hidden="true"></span>
                     <input id="search" type="search" maxlength="150" placeholder="Topics, authors, companies, or headlines" /><ul id="search-suggestions" class="search-suggestions" aria-label="Search suggestions" hidden></ul>
                     <button id="clear-search" type="button" class="text-button" aria-label="Clear search" hidden>Clear</button>
                   </div>
                   <nav class="search-destinations" aria-label="Search result type">
-                    <span aria-current="page">Articles</span>
+                    <span aria-current="page">Stories &amp; media</span>
                     <a id="search-developments" href="/research.html?mode=developments">Developments</a>
                     <a id="research-search-link" href="/research.html?mode=analyze">Ask with sources</a>
                   </nav>
@@ -368,6 +368,7 @@
                     <button type="button" data-hours="168" aria-label="Last 7 days" aria-pressed="false">7d</button>
                     <button type="button" data-hours="720" aria-label="Last 30 days" aria-pressed="false">30d</button>
                     <button type="button" data-hours="2160" aria-label="Last 90 days" aria-pressed="false">90d</button>
+                    <button type="button" data-hours="0" aria-label="All available dates" aria-pressed="false">Archive</button>
                   </div>
                   <button id="filter-toggle" class="filter-button" type="button" aria-expanded="false" aria-controls="extra-filters">
                     Filters <span id="filter-count" hidden></span>
@@ -493,7 +494,7 @@
           <div class="results-line" id="story-results-line">
             <div class="reading-result-context">
               <p id="news-status" role="status" aria-live="polite">Loading stories…</p>
-              <button id="archive-search" class="text-button" type="button" hidden>Search across all 90 days →</button>
+              <button id="archive-search" class="text-button" type="button" hidden>Search the technology archive →</button>
               <button id="reset-filters" type="button" class="text-button" hidden>Reset filters</button>
               <button id="brief-from-view" type="button" class="text-button" hidden>Build a brief for this view <span aria-hidden="true">↗</span></button>
               <button id="export-saved-md" type="button" class="text-button" hidden>Export Markdown</button>
@@ -504,6 +505,7 @@
               <select id="sort">
                 <option value="latest">Newest first</option>
                 <option value="oldest">Oldest first</option>
+                <option value="featured">Technical highlights</option>
                 <option value="relevance">Most relevant</option>
               </select>
               <div class="segmented layout-controls" role="group" aria-label="Story layout">

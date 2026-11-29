@@ -15,7 +15,8 @@ IMAGE_HOSTS = ("i.ytimg.com", "media.dev.to", "media2.dev.to", "cdn.hashnode.com
                "images.unsplash.com", "techcrunch.com", "theverge.com", "arstechnica.com",
                "cdn.arstechnica.net", "media.wired.com", "cdn.vox-cdn.com", "platform.theverge.com")
 METADATA_FIELDS = ("author", "author_url", "tags", "original_url", "discussion_url", "thumbnail_url", "points", "comments_count",
-                   "reading_time_minutes", "references", "technical_terms", "publication_date_precision", "detected_language")
+                   "reading_time_minutes", "references", "technical_terms", "publication_date_precision", "detected_language",
+                   "duration_seconds")
 TECHNICAL_TERMS = re.compile(r"\b(?:CVE-\d{4}-\d{4,}|GHSA-[a-z0-9-]{14}|[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+)\b", re.I)
 
 
@@ -93,6 +94,9 @@ def metadata_for(article):
         count = article.get(field)
         if type(count) is int and 0 <= count <= 10_000_000:
             metadata[field] = count
+    duration = article.get("duration_seconds")
+    if type(duration) is int and 0 < duration <= 86400:
+        metadata["duration_seconds"] = duration
     return metadata
 
 

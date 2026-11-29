@@ -43,7 +43,7 @@ from app.brand import BRIEF_SUBJECT, HEADLINE, NAME, PUBLIC_SITE, TAGLINE
 from app.technology_landing import router as technology_landing_router
 from app.coverage import REGION_LABELS, TOPICS, article_source, public_article, region_id, region_matches, topic_for
 from app.discovery import (
-    COVERAGE_TYPES, InvalidCursor, SortOrder, facet_counts, page_fingerprint, page_result, page_window,
+    COVERAGE_TYPES, InvalidCursor, SortOrder, facet_counts, featured_score, page_fingerprint, page_result, page_window,
     relevance_score, search_terms, search_text,
 )
 from app.web_digest import build_digest
@@ -160,6 +160,7 @@ app.add_middleware(LimitRequestBody)
 
 
 class TimeWindow(IntEnum):
+    library = 0
     half_day = 12
     day = 24
     week = 168
@@ -615,7 +616,7 @@ def intelligence_candidates(store, hours=168, *, scope=None, query="", interests
     if store:
         return store.world_candidates(hours, (), query=query, interests=interests, **filters)
     now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(hours=hours)
+    cutoff = now - timedelta(hours=hours or 2160)
     result = []
     for article in collect_news()["articles"]:
         try:
@@ -1369,12 +1370,12 @@ def news_page(request, response, background, hours, source, force, region, q, ki
             return result
 
         fingerprint = page_fingerprint(hours, source, q, kind, publisher, topic, region, sort, coverage, language, subject)
-        ranked = sort == "relevance" and bool(q)
+        ranked = sort == "featured" or (sort == "relevance" and bool(q))
         now, marker = page_window(cursor, fingerprint, ranked=ranked)
         payload = collect_news()
         if cursor is None:
             now = datetime.now(timezone.utc)
-        cutoff = now - timedelta(hours=hours)
+        cutoff = now - timedelta(hours=hours or 2160)
         matching = [a for a in payload["articles"] if cutoff <= datetime.fromisoformat(a["published_at"]) <= now
                     and (kind == "all" or a.get("kind") == kind)
                     and (not coverage or (entry := BY_ID.get(a.get("source_id"))) and entry.coverage == coverage)
@@ -1382,8 +1383,10 @@ def news_page(request, response, background, hours, source, force, region, q, ki
                     and (not publisher or a.get("source_id") == publisher)]
         if q:
             terms = search_terms(q)
-            matching = [dict(a, **({"search_score": score} if ranked else {})) for a in matching
+            matching = [dict(a, **({"search_score": score} if sort == "relevance" else {})) for a in matching
                         if (score := relevance_score(a, q, terms)) is not None]
+        if sort == "featured":
+            matching = [dict(a, search_score=featured_score(a)) for a in matching]
         matching = [dict(a, topic=topic_for(a)) for a in matching]
         groups = Counter((a.get("source_id"), a["source"], a["topic"]) for a in matching)
         counts = facet_counts(((*key, count) for key, count in groups.items()), source=source, topic=topic, region=region,

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { renderCuriosityCards } from '../../public/curiosity.js';
@@ -19,6 +20,36 @@ const article = {
 };
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+test('Watch and Listen retries, switches formats, and uses original media links', async () => {
+  const { startCuriosityMedia } = await import('../../public/curiosity-page.js');
+  const page = new JSDOM(readFileSync(new URL('../../public/curiosity.html', import.meta.url), 'utf8'), { url: 'https://informa.test/curiosity.html' });
+  const section = page.window.document.getElementById('curiosity-media');
+  const video = { ...article, id: 'agent-video', format: 'video', publisher: 'Video publisher', url: 'https://www.youtube.com/watch?v=12ab3cd45ef' };
+  const podcast = { ...video, id: 'agent-podcast', format: 'podcast', publisher: 'Podcast publisher', url: 'https://example.net/episode' };
+  let requests = 0;
+  await startCuriosityMedia(section, async (path) => {
+    assert.equal(path, '/api/curiosity/media');
+    return { ok: ++requests > 1, json: async () => ({ media: { video: [video], podcast: [podcast] } }) };
+  });
+  const retry = section.querySelector('#curiosity-media-retry');
+  assert.equal(retry.hidden, false);
+  retry.click();
+  await settle();
+  const link = () => section.querySelector('.curiosity-card .curiosity-link');
+  assert.equal(link().href, video.url);
+  assert.match(link().textContent, /^Watch at/);
+  const button = section.querySelector('[data-media-kind="podcast"]');
+  button.click();
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
+  assert.equal(link().href, podcast.url);
+  assert.match(link().textContent, /^Listen at/);
+  assert.equal(section.querySelector('.curiosity-reading-time'), null);
+  assert.equal(new URL(section.querySelector('#curiosity-media-more').href).searchParams.get('kind'), 'podcast');
+  assert.equal(new URL(section.querySelector('#curiosity-media-more').href).searchParams.get('window'), 'archive');
+  assert.equal(requests, 2);
+  page.window.close();
+});
 
 // A stand-in for GET /api/curiosity/cards: filters like the server, pages by cursor, counts facets over all cards.
 async function cardsApi(cards, url, limitOverride) {
@@ -244,12 +275,16 @@ test('collection page keeps filters in the URL and renders the API payload', asy
     fetcher: async (url) => {
       urls.push(url);
       const all = [rich, { ...rich, id: 'rag', title: 'Contextual Retrieval', themes: ['ai'], technologies: ['RAG'], company: 'Anthropic' }];
-      return { ok: true, status: 200, json: async () => (url === '/api/curiosity/collections' ? { collections: [] } : cardsApi(all, url)) };
+      return { ok: true, status: 200, json: async () => {
+        if (url === '/api/curiosity/collections') return { collections: [] };
+        if (url === '/api/curiosity/media') return { media: {} };
+        return cardsApi(all, url);
+      } };
     },
     history: { replaceState: (_, __, url) => replaced.push(url) },
     location: window.location,
   });
-  assert.deepEqual(urls.sort(), ['/api/curiosity/cards?limit=24&theme=game-engineering&q=netcode', '/api/curiosity/collections', '/api/curiosity/popular'],
+  assert.deepEqual(urls.sort(), ['/api/curiosity/cards?limit=24&theme=game-engineering&q=netcode', '/api/curiosity/collections', '/api/curiosity/media', '/api/curiosity/popular'],
     'the server receives the filters; the page never downloads the whole collection');
   const articles = [...window.document.querySelectorAll('#curiosity-collection article')].map((node) => node.dataset.curiosityId);
   assert.deepEqual(articles, ['riot-valorant-netcode']);

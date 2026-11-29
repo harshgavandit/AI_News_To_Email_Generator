@@ -1,6 +1,15 @@
 /* Curiosity Cards collection page. Card styles live in polish.css so the homepage shelf matches. */
 .curiosity-page { display: grid; gap: 22px; padding-block: 22px 56px; }
 
+.curiosity-media { display: grid; gap: 14px; padding: clamp(16px, 3vw, 28px); border: 1px solid var(--line); border-radius: 18px; background: var(--paper); scroll-margin-top: 96px; }
+.curiosity-media-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; }
+.curiosity-media-heading h2 { margin: 0; color: var(--ink); font: 500 clamp(24px, 4vw, 34px)/1.12 var(--serif); }
+.curiosity-media-heading p { margin: 6px 0 0; color: var(--muted); }
+.curiosity-media-formats { display: flex; flex-wrap: wrap; gap: 8px; }
+.curiosity-media-formats button[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 -2px currentColor; }
+.curiosity-media .curiosity-card-footer { margin-top: auto; }
+.curiosity-media .curiosity-show-more, #curiosity-media-retry { justify-self: start; }
+
 .curiosity-hero {
   position: relative; overflow: hidden; display: grid; gap: 10px; padding: clamp(24px, 4vw, 44px);
   border-radius: 20px; color: #e7f1fc;

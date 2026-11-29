@@ -39,6 +39,46 @@ def test_curated_collection_includes_requested_google_research_and_engineering_l
     assert all(card["description"] for card in cards.values())
 
 
+def test_media_endpoint_curates_archived_videos_and_podcasts(research_database, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import curiosity_api, server
+    from app.cache import Cache
+    from app.sources import BY_ID
+
+    def insert(source_id, ident, title, url, *, days=0):
+        source = BY_ID[source_id]
+        store.ingest(source_id, [{"id": ident, "title": title, "url": url,
+                                  "description": "", "category": "Technology", "source": source.group,
+                                  "publisher": source.label, "kind": source.kind,
+                                  "published_at": (datetime.now(UTC) - timedelta(days=days)).isoformat()}], True)
+
+    store = Store(research_database)
+    try:
+        store.migrate()
+        title = "How AI agents use the model context protocol"
+        insert("yt-openai", "video", title, "https://www.youtube.com/watch?v=12ab3cd45ef&utm_source=fixture")
+        insert("latent-podcast", "mirror", title, "https://www.latent.space/p/video-mirror", days=1)
+        insert("latent-podcast", "episode", "Designing reliable orchestration for AI agents", "https://www.latent.space/p/fixture")
+        insert("lex-fridman", "off-topic", "A conversation about football and family", "https://lexfridman.com/football")
+        insert("yt-openai", "foreign", "Cómo funcionan los agentes de inteligencia artificial en las empresas", "https://www.youtube.com/watch?v=00000000000")
+        insert("yt-openai", "old", "Developing advanced AI agents", "https://www.youtube.com/watch?v=11111111111", days=31)
+        monkeypatch.setattr(curiosity_api, "get_store", lambda: store)
+        monkeypatch.setattr(curiosity_api, "_media_cache", Cache("media-test", shared=False))
+        client = TestClient(server.app)
+        response = client.get("/api/curiosity/media")
+        assert response.status_code == 200
+        media = response.json()["media"]
+        assert [row["id"] for row in media["video"]] == ["video"]
+        assert [row["id"] for row in media["podcast"]] == ["episode"]
+        video = media["video"][0]
+        assert video["url"] == "https://www.youtube.com/watch?v=12ab3cd45ef"
+        assert "AI agents & orchestration" in video["tags"]
+        assert video["summary_basis"] == "headline_only" and video["read_minutes"] is None
+        assert client.get("/api/curiosity/media", headers={"If-None-Match": response.headers["etag"]}).status_code == 304
+    finally:
+        store.engine.dispose()
+
+
 def test_curiosity_filter_prefers_technical_insight_and_rejects_promotional_copy():
     article = {
         "id": "real-systems-story",

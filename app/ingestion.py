@@ -9,7 +9,7 @@ import time
 from urllib.parse import urlsplit
 
 from app.coverage import region_id
-from app.news import FEED_WORKERS, read_feed
+from app.news import FEED_WORKERS, HISTORICAL_RSS_REVISION, read_feed
 from app.sources import DEFAULT_SOURCES
 
 INDIA_TIME = timezone(timedelta(hours=5, minutes=30))
@@ -230,7 +230,11 @@ def refresh_sources(store, only=None, *, source_ids=None, maximum=None, schedule
                 if source.integration == "publisher-metadata":
                     options["known_urls"] = store.source_article_urls(source.id)
                 elif source.integration == "rss":
-                    options["validators"] = saved if only is None and saved.get("feed_url") == source.url else {}
+                    current = (source.kind not in {"podcast", "video", "engineering", "research"}
+                               or saved.get("parser_revision") == HISTORICAL_RSS_REVISION)
+                    # Backfill from the complete available feed on its next due check.
+                    # Later sweeps return to conditional GETs.
+                    options["validators"] = saved if current and only is None and saved.get("feed_url") == source.url else {}
                 futures[pool.submit(timed_read, source, **options)] = (source, host)
                 hosts[host] += 1
             done, _ = wait(futures, return_when=FIRST_COMPLETED)

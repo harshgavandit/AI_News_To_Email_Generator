@@ -194,6 +194,43 @@ def legacy_archive(request, tmp_path):
         admin.dispose()
 
 
+def test_evergreen_library_search_and_recommendations_survive_pruning(legacy_archive, monkeypatch):
+    store = Store(legacy_archive)
+    try:
+        store.migrate()
+        old = 6 * 365 * 24
+        rows = [
+            story("devops-docker-talk", "historic-episode", "Designing practical distributed systems for the cloud",
+                  hours=old, description="A discussion about designing cloud systems for scale and reliability."),
+            story("github-blog", "historic-engineering", "Designing distributed Git systems", hours=old),
+            story("techcrunch", "historic-news", "An old report about distributed cloud systems", hours=old),
+        ]
+        rows[0]["duration_seconds"] = 1860
+        for item in rows:
+            store.ingest(item["source_id"], [item], True)
+        store.prune()
+        monkeypatch.setattr(server, "get_store", lambda: store)
+        server._limits.clear()
+        with TestClient(server.app) as client:
+            def find(hours, **filters):
+                response = client.get("/api/news", params={"hours": hours, "q": "distributed", "sort": "relevance",
+                                                            "catalog": "false", **filters})
+                assert response.status_code == 200
+                return response.json()["articles"]
+            assert find(2160) == []
+            assert {row["id"] for row in find(0)} == {"historic-episode", "historic-engineering"}
+            (episode,) = find(0, kind="podcast")
+            assert episode["duration_seconds"] == 1860
+            assert store.article(episode["id"])["first_seen"] is None
+            assert client.get("/api/articles/historic-episode").status_code == 200
+            recommendations = client.post("/api/recommendations", json={
+                "q": "distributed", "scope": {"hours": 0, "kind": "podcast"}, "topics": ["software"]})
+            assert recommendations.status_code == 200
+            assert [row["id"] for row in recommendations.json()["articles"]] == ["historic-episode"]
+    finally:
+        store.engine.dispose()
+
+
 def test_archive_upgrade_backfills_legacy_rows_and_keeps_canonical_owner(legacy_archive):
     engine = create_engine(legacy_archive)
     article = story("anthropic-news", "legacy", "A security patch for São Paulo")

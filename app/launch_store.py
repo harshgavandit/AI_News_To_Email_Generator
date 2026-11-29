@@ -19,7 +19,7 @@ from sqlalchemy.exc import DBAPIError
 from app.coverage import topic_for
 from app.discovery import catalog_filters, facet_counts, page_fingerprint, page_result, page_window, search_terms, search_text
 from app.sources import BY_ID
-from app.article_language import article_language, is_not_foreign_article
+from app.article_language import article_language, is_english_article, is_not_foreign_article
 from app.article_metadata import author_identity, metadata_for, restore_metadata
 from app.community import GENERAL_DEV_FEEDS, dev_article_in_scope
 from app.news_signals import MATERIAL_TERMS
@@ -63,6 +63,12 @@ monitor_delivery = Table("brief_monitor_delivery", schema,
     Column("profile_id", String(64), primary_key=True), Column("watch_id", String(40), primary_key=True),
     Column("muted", Boolean, nullable=False), Column("snoozed_until", Float))
 source_order = tuple(BY_ID)
+# The news desk keeps its 90-day window. Independently published technical
+# material can be retained without a publication-date floor, within per-feed limits.
+EVERGREEN_LIMITS = {"engineering": 60, "research": 60, "video": 150, "podcast": 400}
+EVERGREEN_SOURCES = tuple(source.id for source in BY_ID.values() if source.enabled
+    and source.kind in EVERGREEN_LIMITS and source.language == "en"
+    and source.coverage not in {"release", "discussion", "status", "advisory"})
 article_indexes = (
     Index("brief_articles_page", articles.c.published_at, articles.c.id),
     Index("brief_articles_source_page", articles.c.source_id, articles.c.published_at, articles.c.id),
@@ -94,7 +100,7 @@ sources = Table("brief_sources", schema,
 feed_validators = Table("brief_feed_validators", schema,
     Column("id", String(64), primary_key=True), Column("feed_url", Text, nullable=False),
     Column("resource_url", Text, nullable=False), Column("etag", String(512)), Column("last_modified", String(80)),
-    Column("expires", Float, nullable=False))
+    Column("expires", Float, nullable=False), Column("parser_revision", Integer))
 feed_retries = Table("brief_feed_retries", schema,
     Column("id", String(64), primary_key=True), Column("failures", Integer, nullable=False),
     Column("retry_at", Float, nullable=False))
@@ -338,7 +344,10 @@ class Store:
             with self._schema_lock, self.engine.begin() as conn:
                 tables = (feed_validators, feed_retries, article_feeds, feed_diagnostics, feed_checks)
                 inspector = inspect(conn)
-                if not all(inspector.has_table(table.name) for table in tables):
+                tables_ready = all(inspector.has_table(table.name) for table in tables)
+                revision_ready = tables_ready and any(column["name"] == "parser_revision"
+                    for column in inspector.get_columns(feed_validators.name))
+                if not revision_ready:
                     if conn.dialect.name == "postgresql":
                         conn.exec_driver_sql("SET LOCAL lock_timeout = '10s'")
                         conn.exec_driver_sql("SELECT pg_advisory_xact_lock(441108836)")
@@ -346,6 +355,9 @@ class Store:
                         conn.exec_driver_sql("BEGIN IMMEDIATE")
                     for table in tables:
                         table.create(conn, checkfirst=True)
+                    columns = inspect(conn).get_columns(feed_validators.name)
+                    if not any(column["name"] == "parser_revision" for column in columns):
+                        conn.exec_driver_sql("ALTER TABLE brief_feed_validators ADD COLUMN parser_revision INTEGER")
             self._feed_state_ready = True
 
     def current_feed_validators(self):
@@ -369,16 +381,18 @@ class Store:
     def ingest(self, source_id, items, available, error=None, *, feed_url=None, validators=None,
                unchanged=False, retry_after=0, diagnostics=None, duration_ms=None):
         self.ensure_feed_state_schema()
+        now = time.time()
+        live_cutoff = (datetime.fromtimestamp(now, UTC) - timedelta(days=90)).isoformat()
         if items and available:
             self.ensure_discovery_schema()
             items = [{**article, "detected_language": article_language(article)} for article in items]
             source = BY_ID.get(source_id)
             if source and source.require_english:
-                eligible = [article for article in items if is_not_foreign_article(article)]
+                check_language = is_english_article if source.kind in {"video", "podcast"} else is_not_foreign_article
+                eligible = [article for article in items if check_language(article)]
                 if diagnostics:
                     diagnostics = {**diagnostics, "rejected": diagnostics["rejected"] + len(items) - len(eligible)}
                 items = eligible
-        now = time.time()
         state = {"available": available, "checked": now, "error": error}
         if available and not unchanged:
             state.update(last_success=now, count=len(items))
@@ -397,11 +411,19 @@ class Store:
                     feed_validators.c.feed_url == feed_url).values(expires=now + 7 * 86400))
                 return
             if items and available:
+                archive_source = source_id in EVERGREEN_SOURCES and source is not None
+                retained = items
+                if archive_source and source:
+                    recent = [a for a in items if a["published_at"] >= live_cutoff]
+                    older = sorted((a for a in items if a["published_at"] < live_cutoff),
+                                   key=lambda row: (row["published_at"], row["id"]), reverse=True)
+                    retained = [*recent, *older[:EVERGREEN_LIMITS[source.kind]]]
                 stmt = self.insert(articles)
                 values = [{**{k: a[k] for k in ("id", "url", "title", "description", "source", "publisher",
                                                  "category", "published_at")}, "source_id": source_id,
-                           "kind": a.get("kind", "news"), "first_seen": now,
-                           "metadata_json": json.dumps(metadata_for(a), ensure_ascii=False)} for a in items]
+                           "kind": a.get("kind", "news"),
+                           "first_seen": None if archive_source and a["published_at"] < live_cutoff else now,
+                           "metadata_json": json.dumps(metadata_for(a), ensure_ascii=False)} for a in retained]
                 values.sort(key=lambda row: row["id"])
                 ids = [row["id"] for row in values]
                 for article in values:
@@ -418,11 +440,12 @@ class Store:
                 sightings = select(articles.c.id, articles.c.source_id).where(articles.c.id.in_(ids))
                 conn.execute(self.insert(article_feeds).from_select(["article_id", "source_id"], sightings)
                              .on_conflict_do_nothing())
-                conn.execute(stmt.on_conflict_do_update(index_elements=[articles.c.id],
-                    set_={c.name: stmt.excluded[c.name] for c in fields},
-                    where=changed), values)
-                conn.execute(self.insert(article_feeds).on_conflict_do_nothing(),
-                             [{"article_id": ident, "source_id": source_id} for ident in ids])
+                if values:
+                    conn.execute(stmt.on_conflict_do_update(index_elements=[articles.c.id],
+                        set_={c.name: stmt.excluded[c.name] for c in fields},
+                        where=changed), values)
+                    conn.execute(self.insert(article_feeds).on_conflict_do_nothing(),
+                                 [{"article_id": ident, "source_id": source_id} for ident in ids])
             stmt = self.insert(sources).values(id=source_id, **state)
             conn.execute(stmt.on_conflict_do_update(index_elements=[sources.c.id], set_=state))
             if available:
@@ -448,9 +471,12 @@ class Store:
               topic="all", region="", coverage="", language="", subject=""):
         self.ensure_discovery_schema()
         now = now or datetime.now(UTC)
-        cutoff = (now - timedelta(hours=hours)).isoformat()
+        cutoff = (now - timedelta(hours=hours or 2160)).isoformat()
+        within_window = articles.c.published_at >= cutoff
+        if hours == 0:
+            within_window = or_(within_window, articles.c.source_id.in_(EVERGREEN_SOURCES))
         stmt = select(articles).outerjoin(sources, articles.c.source_id == sources.c.id).where(
-            articles.c.published_at.between(cutoff, now.isoformat()),
+            within_window, articles.c.published_at <= now.isoformat(),
             articles.c.community_relevant.is_not(False),
             articles.c.source_eligible.is_not(False),
             articles.c.editor_hidden.is_not(True),
@@ -482,14 +508,17 @@ class Store:
     def page(self, *, hours, source, query, kind, publisher, limit, cursor, topic="all", region="", sort="latest",
              coverage="", language="", subject="", archive_only=False):
         fingerprint = page_fingerprint(hours, source, query, kind, publisher, topic, region, sort, coverage, language, subject)
-        ranked = sort == "relevance" and bool(query)
+        ranked = sort == "featured" or (sort == "relevance" and bool(query))
         anchor, marker = page_window(cursor, fingerprint, ranked=ranked)
         base = self.query(hours, query=query, kind=kind, publisher=publisher, coverage=coverage, now=anchor, subject=subject)
         stmt = self.query(hours, source, query, kind, publisher, now=anchor, topic=topic, region=region,
                           coverage=coverage, language=language, subject=subject)
         columns = (articles.c.published_at, articles.c.id)
         if ranked:
-            score = search_rank(query)
+            score = (case((articles.c.kind.in_(("engineering", "research")), 3), else_=0)
+                     + case((func.length(articles.c.description) >= 100, 2), else_=0)
+                     + case((func.length(articles.c.subject_keys) > 1, 1), else_=0)
+                     if sort == "featured" else search_rank(query))
             stmt = stmt.add_columns(score.label("search_score"))
             columns = (score, *columns)
         if archive_only:
@@ -512,7 +541,7 @@ class Store:
         if not ids:
             return []
         with self.engine.connect() as conn:
-            return [dict(row) for row in conn.execute(self.query(90 * 24).where(articles.c.id.in_(ids))).mappings()]
+            return [dict(row) for row in conn.execute(self.query(0).where(articles.c.id.in_(ids))).mappings()]
 
     def research_matches(self, hours, terms, **filters):
         if not terms:
@@ -564,7 +593,7 @@ class Store:
 
     def article(self, ident):
         with self.engine.connect() as conn:
-            row = conn.execute(self.query(90 * 24).where(articles.c.id == ident)).mappings().first()
+            row = conn.execute(self.query(0).where(articles.c.id == ident)).mappings().first()
             result = dict(row) if row else None
         return self.with_reading_access([result], include_body=True)[0] if result else None
 
@@ -621,8 +650,13 @@ class Store:
         if interests and (feedback := getattr(interests, "feedback", None)) and feedback.muted_topics:
             candidates = candidates.where(story_topic.not_in(feedback.muted_topics))
         ranked = candidates.add_columns(rank).subquery()
+        selection = select(ranked).where(ranked.c.topic_rank <= 10)
+        if hours == 0:
+            # Keep wide library recommendations bounded while sampling the strongest
+            # candidate from each topic and publisher before taking deeper results.
+            selection = selection.order_by(ranked.c.topic_rank, ranked.c.published_at.desc(), ranked.c.id.desc()).limit(1200)
         with self.engine.connect() as conn:
-            return [dict(row) for row in conn.execute(select(ranked).where(ranked.c.topic_rank <= 10)).mappings()]
+            return [dict(row) for row in conn.execute(selection).mappings()]
 
     def headline_candidates(self, hours, *, include_primary=False, per_source=30):
         providers = [s.id for s in BY_ID.values() if s.coverage in (
@@ -655,7 +689,7 @@ class Store:
             return {**dict(totals), "recent": recent, "hours": hours}
 
     def source_article_urls(self, source_id):
-        stmt = self.query(2160).where(or_(articles.c.source_id == source_id, articles.c.id.in_(
+        stmt = self.query(0).where(or_(articles.c.source_id == source_id, articles.c.id.in_(
             select(article_feeds.c.article_id).where(article_feeds.c.source_id == source_id))))
         self.ensure_feed_state_schema()
         with self.engine.connect() as conn:
@@ -683,7 +717,7 @@ class Store:
         parts = urlsplit(canonical)
         alternate = canonical.replace(parts.netloc, parts.netloc.removeprefix("www.") if parts.netloc.startswith("www.")
                                       else "www." + parts.netloc, 1)
-        stmt = self.query(2160).where(or_(articles.c.url.in_((canonical, alternate)),
+        stmt = self.query(0).where(or_(articles.c.url.in_((canonical, alternate)),
             articles.c.metadata_json.contains(canonical, autoescape=True),
             articles.c.metadata_json.contains(alternate, autoescape=True)))
         with self.engine.connect() as conn:
@@ -1246,10 +1280,21 @@ class Store:
         with self.engine.begin() as conn:
             # Repair any writes completed just before older deployments were drained.
             backfill_discovery(conn)
+            # Bound storage for older items independently of the 90-day live archive.
+            # Start with the newest qualifying items from each source. This pass is only
+            # needed when the scheduled sweep prunes, and it never changes recent content.
+            historical = select(articles.c.id, articles.c.kind, func.row_number().over(
+                partition_by=articles.c.source_id, order_by=(articles.c.published_at.desc(), articles.c.id.desc())
+            ).label("source_rank")).where(articles.c.published_at < cutoff,
+                articles.c.source_id.in_(EVERGREEN_SOURCES), articles.c.source_eligible.is_not(False),
+                articles.c.community_relevant.is_not(False)).subquery()
+            keep = select(historical.c.id).where(historical.c.source_rank <= case(EVERGREEN_LIMITS,
+                value=historical.c.kind, else_=0))
+            expired_articles = and_(articles.c.published_at < cutoff, articles.c.id.not_in(keep))
             for table, condition in (
                 (codes, codes.c.expires < now), (previews, previews.c.expires < now),
                 (limits, limits.c.touched < now - 7 * 86400), (deliveries, deliveries.c.created < now - 30 * 86400),
-                (summaries, summaries.c.created < now - 90 * 86400), (articles, articles.c.published_at < cutoff),
+                (summaries, summaries.c.created < now - 90 * 86400), (articles, expired_articles),
                 (mail_batches, mail_batches.c.created < now - 7 * 86400),
                 (mail_events, mail_events.c.received_at < now - 30 * 86400),
                 (mail_outcomes, mail_outcomes.c.received_at < now - 30 * 86400),

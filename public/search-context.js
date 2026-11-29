@@ -1,4 +1,4 @@
-const windows = { 12: "12h", 24: "24h", 168: "7d", 720: "30d", 2160: "90d" };
+const windows = { 0: "archive", 12: "12h", 24: "24h", 168: "7d", 720: "30d", 2160: "90d" };
 
 export function searchLink(target, { q, hours, topic }) {
   const query = new URLSearchParams();

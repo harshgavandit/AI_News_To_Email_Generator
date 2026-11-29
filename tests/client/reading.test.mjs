@@ -569,7 +569,8 @@ test('monitoring views appear in the workspace and restore their search', async 
     await until(() => document.getElementById('stories').getAttribute('aria-busy') === 'false');
     document.getElementById('archive-search').click();
     await until(() => document.getElementById('stories').getAttribute('aria-busy') === 'false');
-    assert(requests.at(-1).includes('hours=2160'));
+    assert.equal(new URL(requests.at(-1), window.location.origin).searchParams.get('hours'), '0');
+    assert.equal(new URL(window.location.href).searchParams.get('window'), 'archive');
   } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
 });
 

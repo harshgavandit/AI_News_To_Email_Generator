@@ -223,7 +223,9 @@ function renderCard(document, card, options, pinnedIds, scheduledIds) {
   article.append(top);
 
   const meta = element(document, "div", "curiosity-card-meta");
-  if (CURIOSITY_FORMATS[card.format]) meta.append(element(document, "span", "curiosity-format", CURIOSITY_FORMATS[card.format]));
+  const mediaFormat = card.format === "video" ? "Video" : card.format === "podcast" ? "Podcast" : "";
+  const format = mediaFormat || CURIOSITY_FORMATS[card.format];
+  if (format) meta.append(element(document, "span", "curiosity-format", format));
   if (CURIOSITY_THEMES[themes[0]]) meta.append(element(document, "span", "curiosity-theme", CURIOSITY_THEMES[themes[0]]));
   if (CURIOSITY_LEVELS[card.level]) meta.append(element(document, "span", `curiosity-level curiosity-level-${card.level}`, CURIOSITY_LEVELS[card.level]));
   const problem = cardProblems(card).find((id) => CURIOSITY_PROBLEMS[id]);
@@ -236,14 +238,18 @@ function renderCard(document, card, options, pinnedIds, scheduledIds) {
     question.append(element(document, "span", "", "Answers "), document.createTextNode(card.question.trim()));
     article.append(question);
   }
-  const byline = [card.author, card.publisher_detail || card.publisher].filter(Boolean).join(" · ");
+  const publisher = card.publisher_detail || card.publisher;
+  const byline = [card.author, publisher].filter((value, index) =>
+    value && (index === 0 || value.toLocaleLowerCase() !== card.author?.toLocaleLowerCase())).join(" · ");
   if (byline) article.append(element(document, "p", "curiosity-byline", byline));
-  const basis = card.summary_basis === "ai_feed_summary" ? "AI summary from the publisher excerpt" :
+  const basis = card.summary_basis === "headline_only" ? "Headline & link" :
+    card.summary_basis === "ai_feed_summary" ? "AI summary from the publisher excerpt" :
     card.summary_basis === "editorial_source_summary" ? "Curated source summary" :
     card.summary_basis === "publisher_excerpt" ? "Publisher excerpt summary" : "Source summary";
   article.append(element(document, "span", "curiosity-summary-basis", basis));
-  article.append(element(document, "p", "curiosity-summary", card.summary || card.description ||
-    "Open the original source for the publisher’s technical context."));
+  const summary = card.summary || card.description;
+  if (summary || !mediaFormat) article.append(element(document, "p", "curiosity-summary",
+    summary || "Open the original source for the publisher’s technical context."));
   // Reviewed cards say what went wrong, what the team did and how it turned out, in one line each.
   const steps = card.breakdown && typeof card.breakdown === "object" ? card.breakdown : null;
   if (steps && ["problem", "approach", "result"].every((key) => typeof steps[key] === "string" && steps[key].trim())) {
@@ -299,8 +305,12 @@ function renderCard(document, card, options, pinnedIds, scheduledIds) {
 
   const footer = element(document, "div", "curiosity-card-footer");
   const minutes = Number.isInteger(card.read_minutes) && card.read_minutes > 0 ? card.read_minutes : 8;
-  footer.append(element(document, "span", "curiosity-reading-time", `${minutes} min read`));
-  const link = element(document, "a", "curiosity-link", `Read at ${card.publisher || "original source"} ↗`);
+  if (!mediaFormat) footer.append(element(document, "span", "curiosity-reading-time", `${minutes} min read`));
+  if (mediaFormat && Number.isInteger(card.duration_seconds) && card.duration_seconds > 0) {
+    footer.append(element(document, "span", "curiosity-reading-time", `${Math.max(1, Math.round(card.duration_seconds / 60))} min`));
+  }
+  const action = card.format === "video" ? "Watch at" : card.format === "podcast" ? "Listen at" : "Read at";
+  const link = element(document, "a", "curiosity-link", `${action} ${card.publisher || "original source"} ↗`);
   const href = sourceHref(card.url);
   if (href) link.href = href;
   else link.setAttribute("aria-disabled", "true");

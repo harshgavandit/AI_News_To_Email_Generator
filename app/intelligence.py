@@ -103,7 +103,7 @@ def recommend(articles, *, topics=(), preferred_sources=(), subjects=(), authors
             continue
         try:
             published = datetime.fromisoformat(article["published_at"])
-            if not earliest <= published <= now:
+            if published > now or (hours and published < earliest):
                 continue
         except (ValueError, TypeError):
             continue
@@ -138,7 +138,7 @@ def recommend(articles, *, topics=(), preferred_sources=(), subjects=(), authors
             score += 4
             reasons.append("From a source you follow")
         if not reasons:
-            reasons.append("Recent coverage to explore")
+            reasons.append("Recent coverage to explore" if hours else "From the technology archive")
         if article["has_excerpt"]:
             score += .5
         # Engagement is a small, bounded signal, never a claim about accuracy.
@@ -153,10 +153,11 @@ def recommend(articles, *, topics=(), preferred_sources=(), subjects=(), authors
     counts = Counter()
     ranked = []
     while pool and len(ranked) < limit:
-        best = max(range(len(pool)), key=lambda i: scores[pool[i]["id"]] - counts[pool[i]["source"]] * 2)
+        best = max(range(len(pool)), key=lambda i: scores[pool[i]["id"]]
+                   - counts[pool[i].get("source_id") or pool[i]["source"]] * 2)
         article = pool.pop(best)
         ranked.append(article)
-        counts[article["source"]] += 1
+        counts[article.get("source_id") or article["source"]] += 1
     return {"articles": ranked, "total_candidates": len(candidates), "updated_at": now.isoformat(),
             "personalized": bool(topics or preferred_sources or subjects or authors or related_subjects or liked_subjects or muted_topics or companies),
             "basis": "Selected interests, follows and optional saved-story topics, balanced with freshness and source diversity."}

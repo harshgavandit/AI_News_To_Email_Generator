@@ -227,10 +227,10 @@ def query_vector(store, text, *, persist=False):
 
 def nearest_rows(store, vector, hours, filters, threshold):
     from app import vector_search
-    indexed = vector_search.nearest(store, encoder(), vector, hours=min(hours, 720), threshold=threshold, **filters)
+    indexed = vector_search.nearest(store, encoder(), vector, hours=min(hours or 720, 720), threshold=threshold, **filters)
     if indexed is not None:
         return indexed, "ready" if indexed else "index_warming"
-    samples = store.research_index_samples(encoder(), hours=min(hours, 720), **filters)
+    samples = store.research_index_samples(encoder(), hours=min(hours or 720, 720), **filters)
     if not samples:
         return [], "index_warming"
     query = VECTOR_FORMAT.unpack(vector)
