@@ -232,7 +232,15 @@ function renderCard(document, card, options, pinnedIds, scheduledIds) {
   if (problem) meta.append(element(document, "span", "curiosity-problem", CURIOSITY_PROBLEMS[problem]));
   if (meta.childElementCount) article.append(meta);
 
-  article.append(element(document, "h3", "curiosity-card-title", card.title));
+  const title = element(document, "h3", "curiosity-card-title");
+  if (card.seed) {
+    const detail = element(document, "a", "curiosity-detail-link", card.title);
+    detail.href = `/cards/${encodeURIComponent(card.id)}`;
+    title.append(detail);
+  } else {
+    title.textContent = card.title;
+  }
+  article.append(title);
   if (typeof card.question === "string" && card.question.trim()) {
     const question = element(document, "p", "curiosity-question");
     question.append(element(document, "span", "", "Answers "), document.createTextNode(card.question.trim()));

@@ -43,6 +43,12 @@
 #curiosity-landmark-papers { scroll-margin-top: 96px; }
 #curiosity-landmark-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 #curiosity-collection .curiosity-card-footer, .curiosity-card-page .curiosity-card-footer { flex-wrap: wrap; }
+.curiosity-directory { align-items: start; }
+.curiosity-directory-topic { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); scroll-margin-top: 96px; }
+.curiosity-directory-topic h2 { margin: 0 0 12px; font: 520 21px/1.25 var(--serif); }
+.curiosity-directory-topic ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.curiosity-directory-topic li { display: grid; gap: 2px; }
+.curiosity-directory-topic li span { color: var(--muted); font-size: .8rem; }
 .curiosity-list-card {
   display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 14px;
   background: linear-gradient(160deg, var(--paper), var(--surface-bottom, var(--paper)));

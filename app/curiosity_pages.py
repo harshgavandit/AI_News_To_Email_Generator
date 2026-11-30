@@ -1,9 +1,10 @@
-"""Shareable, server-rendered pages for single Curiosity Cards, and a sitemap of reviewed cards.
+"""Server-rendered pages and a directory and sitemap for reviewed Curiosity Cards.
 
 Each card gets a stable URL (/cards/<id>) whose HTML already contains the title, summary, reviewed breakdown
 and source link, plus Open Graph and JSON-LD metadata. Links shared in chat apps and search results then show
 the story itself without running JavaScript. Every value is HTML-escaped; nothing is fetched from publishers.
 """
+from functools import lru_cache
 from html import escape
 import json
 from typing import Annotated
@@ -13,13 +14,14 @@ from fastapi import APIRouter, Path, Request
 from fastapi.responses import HTMLResponse, Response
 
 from app.brand import PUBLIC_SITE
-from app.curiosity import CURATED_CURIOSITY, FORMATS, PROBLEM_LABELS, THEME_LABELS
+from app.curiosity import CURATED_CURIOSITY, FORMATS, PROBLEM_LABELS, THEME_LABELS, card_themes
 from app.curiosity_api import CARD_ID, find_card
 
 router = APIRouter()
 
 STYLESHEETS = ("styles.css", "launch.css", "workspace.css", "foundations.css", "polish.css", "curiosity-page.css",
                "system.css", "command.css", "orbital.css", "signature.css")
+CACHE_HTML = {"Cache-Control": "public, max-age=600, stale-while-revalidate=3600"}
 
 
 def card_url(ident):
@@ -51,7 +53,8 @@ def _head(title, description, url, *, card=None, robots="index, follow"):
         '<meta name="theme-color" content="#f3f7fc" />', f'<meta name="robots" content="{robots}" />',
         f"<title>{escape(title)}</title>", f'<meta name="description" content="{escape(description, quote=True)}" />',
         f'<link rel="canonical" href="{escape(url, quote=True)}" />',
-        '<meta property="og:site_name" content="Informa AI" />', '<meta property="og:type" content="article" />',
+        '<meta property="og:site_name" content="Informa AI" />',
+        f'<meta property="og:type" content="{"article" if card else "website"}" />',
         f'<meta property="og:title" content="{escape(title, quote=True)}" />',
         f'<meta property="og:description" content="{escape(description, quote=True)}" />',
         f'<meta property="og:url" content="{escape(url, quote=True)}" />',
@@ -150,7 +153,7 @@ def render_card_page(card):
         <p class="curiosity-card-status small" role="status" aria-live="polite"></p>
       </article>
       <p class="curiosity-card-note small">Summarised from the original source by Informa AI. The full story, and every claim in it, belongs to the publisher.</p>
-      <p><a class="text-button" href="/curiosity.html">Explore all Curiosity Cards →</a></p>
+      <p><a class="text-button" href="/cards">Browse the Curiosity Card directory →</a></p>
     </main>
     {FOOTER}
   </body>
@@ -182,7 +185,51 @@ def card_page(card_id: Annotated[str, Path(max_length=96, pattern=CARD_ID)]):
     card = find_card(card_id)
     if not card:
         return HTMLResponse(render_missing_page(card_id), status_code=404, headers={"Cache-Control": "public, max-age=300"})
-    return HTMLResponse(render_card_page(card), headers={"Cache-Control": "public, max-age=600, stale-while-revalidate=3600"})
+    return HTMLResponse(render_card_page(card), headers=CACHE_HTML)
+
+
+@lru_cache(maxsize=1)
+def render_card_directory():
+    groups: dict[str, list[str]] = {topic: [] for topic in THEME_LABELS}
+    for card in sorted(CURATED_CURIOSITY, key=lambda item: item["title"].casefold()):
+        topic = card_themes(card)[0]
+        path = f'/cards/{quote(card["id"], safe="")}'
+        groups[topic].append(
+            f'<li><a href="{escape(path, quote=True)}">{escape(card["title"])}</a>'
+            f'<span>{escape(card["publisher"])} · {card["year"]}</span></li>')
+    topics = [(topic, escape(THEME_LABELS[topic]), items) for topic, items in groups.items() if items]
+    links = "".join(f'<a class="button secondary" href="#{topic}">{label}</a>' for topic, label, _ in topics)
+    sections = "".join(
+        f'<section id="{topic}" class="curiosity-directory-topic" aria-labelledby="title-{topic}">'
+        f'<h2 id="title-{topic}">{label}</h2><ul>{"".join(items)}</ul></section>'
+        for topic, label, items in topics)
+    title = "Curiosity Card directory | Informa AI"
+    description = "Browse reviewed technology papers, engineering deep dives and incident write-ups by topic."
+    return f"""<!doctype html>
+<html lang="en">
+  <head>
+    {_head(title, description, f"{PUBLIC_SITE}/cards")}
+  </head>
+  <body>
+    {HEADER.replace('Skip to the story', 'Skip to the directory')}
+    <main class="wrap curiosity-page" id="card">
+      <header class="curiosity-hero">
+        <h1>Curiosity Card directory</h1>
+        <p class="curiosity-hero-lede">{description}</p>
+        <p class="curiosity-hero-feed"><a href="/curiosity.html">Explore curated reading lists and media</a></p>
+      </header>
+      <nav class="curiosity-list-actions" aria-label="Jump to a topic">{links}</nav>
+      <div class="curiosity-list-grid curiosity-directory">{sections}</div>
+    </main>
+    {FOOTER}
+  </body>
+</html>
+"""
+
+
+@router.get("/cards", response_class=HTMLResponse, include_in_schema=False)
+def card_directory():
+    return HTMLResponse(render_card_directory(), headers=CACHE_HTML)
 
 
 @router.get("/sitemap-cards.xml", include_in_schema=False)

@@ -685,6 +685,26 @@ def test_landmark_papers_have_source_notes_and_an_ordered_reading_path():
     assert 'www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro' in detail.text
 
 
+def test_reviewed_card_directory_links_every_card_in_the_sitemap_without_javascript():
+    from fastapi.testclient import TestClient
+    from app import server
+
+    client = TestClient(server.app)
+    directory = client.get("/cards")
+    assert directory.status_code == 200
+    assert directory.headers["cache-control"].startswith("public")
+    assert "noindex" not in directory.headers.get("x-robots-tag", "")
+    assert '<link rel="canonical" href="https://getinformdaily.com/cards" />' in directory.text
+    assert '<meta name="robots" content="index, follow" />' in directory.text
+    card_links = re.findall(r'<a href="(/cards/[^" ]+)">', directory.text)
+    sitemap = client.get("/sitemap-cards.xml")
+    sitemap_links = re.findall(r"<loc>https://getinformdaily\.com(/cards/[^<]+)</loc>", sitemap.text)
+    assert card_links and len(card_links) == len(set(card_links)) == len(sitemap_links)
+    assert set(card_links) == set(sitemap_links)
+    assert '<a href="/cards">Browse the card directory</a>' in client.get("/curiosity.html").text
+    assert '<loc>https://getinformdaily.com/cards</loc>' in client.get("/sitemap.xml").text
+
+
 ROUND_TEN_SEEDS = (
     "aws-dynamodb-dns-2025", "cloudflare-outage-november-2025", "google-cloud-service-control-2025",
     "openai-december-2024-incident", "github-ddos-2018", "cloudflare-leap-second-2017", "letsencrypt-caa-rechecking-bug",
