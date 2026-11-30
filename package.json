@@ -14,7 +14,7 @@
     "jsdom": "^31.0.1"
   },
   "dependencies": {
-    "@vercel/functions": "3.11.3",
+    "@vercel/functions": "3.11.4",
     "botid": "1.5.13"
   }
 }
