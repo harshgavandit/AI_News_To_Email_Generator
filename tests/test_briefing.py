@@ -23,8 +23,10 @@ def test_briefing_groups_close_coverage_and_omits_ineligible_records():
             article("old", age=48), article("future", age=-1),
             article("community", "dev-community"), article("video", "karpathy")]
     result = build_briefing(rows)
-    assert result["total_candidates"] == 4
-    assert len(result["articles"]) == 3
+    # Research papers never compete with news for brief slots; they are listed separately.
+    assert result["total_candidates"] == 3
+    assert len(result["articles"]) == 2
+    assert [row["id"] for row in result["research"]] == ["research"]
     lead, = [row for row in result["articles"] if row["id"] in {"one", "two"}]
     assert lead["coverage_count"] == 2
     assert set(lead["coverage_publishers"]) == {"TechCrunch", "The Verge"}

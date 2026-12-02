@@ -244,7 +244,7 @@ def main() -> None:
                         page.goto(url, wait_until="domcontentloaded")
                         expect(page).to_have_title(re.compile("Informa AI"))
                         expect(
-                            page.get_by_role("link", name="Read Today’s Top 5")
+                            page.get_by_role("link", name="Read today’s brief")
                         ).to_be_visible()
                         topic = page.locator("#edition-interests").get_by_role(
                             "button", name="AI & Machine Learning"

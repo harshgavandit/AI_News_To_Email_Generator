@@ -433,3 +433,33 @@ body.sheet-open { overflow: hidden; }
   .edition-coverage { background: Canvas; color: CanvasText; border-color: CanvasText; }
   .edition-coverage :is(span, button) { color: CanvasText; }
 }
+
+/* Finishable brief, "why it matters", research list and reader mutes (2026-12). */
+.sidebar-more { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.sidebar-more > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); list-style: none; padding: 6px 0; }
+.sidebar-more > summary::-webkit-details-marker { display: none; }
+.sidebar-more > summary::after { content: " ＋"; }
+.sidebar-more[open] > summary::after { content: " －"; }
+.sidebar-more .sidebar-section:first-of-type { margin-top: 8px; padding-top: 0; border-top: 0; }
+.briefing-intro.is-caught-up { border-color: var(--accent); }
+.briefing-intro.is-caught-up #briefing-progress-label { color: var(--ink); font-weight: 600; }
+.brief-why-heading { margin: 12px 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.brief-why { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 13px; line-height: 1.45; }
+.brief-why dt { color: var(--muted); font-weight: 600; }
+.brief-why dd { margin: 0; color: var(--ink); }
+.brief-research { margin-top: 22px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; }
+.brief-research h3 { margin: 0 0 4px; font-size: 14px; }
+.brief-research ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13px; }
+.mute-summary { margin: 14px 0 0; color: var(--muted); }
+.mute-dialog { max-width: min(440px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface, #fff); color: var(--ink); }
+.mute-dialog::backdrop { background: rgb(4 16 32 / .45); }
+.mute-dialog-body { display: grid; gap: 12px; padding: 22px; }
+.mute-dialog-body h2 { margin: 0; font-size: 18px; }
+.mute-dialog-body h3 { margin: 6px 0 0; font-size: 13px; }
+.mute-choices { display: grid; gap: 8px; }
+.mute-choices:empty { display: none; }
+.mute-dialog-actions { display: flex; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .brief-why { grid-template-columns: 1fr; }
+  .brief-why dt { margin-top: 4px; }
+}

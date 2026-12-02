@@ -102,6 +102,8 @@
           <button type="button" data-workspace-view="catchup"><span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5M10 6v4l3 2" /></svg></span> Catch up</button>
           <a class="workspace-nav-link" id="curiosity-nav-link" href="#curiosity-spotlight"><span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m10 2.8 1.8 5.4 5.4 1.8-5.4 1.8-1.8 5.4-1.8-5.4-5.4-1.8 5.4-1.8L10 2.8Z" /><path d="m15.9 2.4.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5Z" /></svg></span> Curiosity Cards</a>
         </nav>
+        <details class="sidebar-more">
+        <summary>More from Informa</summary>
         <div class="sidebar-section">
           <a class="sidebar-secondary" href="/inbox.html">Inbox ↗</a>
           <a class="sidebar-secondary" href="/research.html">Research Desk ↗</a>
@@ -119,6 +121,7 @@
           <div id="sidebar-saved-views" class="workspace-links"></div>
           <button type="button" id="sidebar-save-view" class="sidebar-secondary">+ Save current view</button>
         </div>
+        </details>
         <div class="sidebar-footer">
           <a href="/sources.html">Source directory <span aria-hidden="true">↗</span></a>
           <a href="/feeds.html">RSS feeds <span aria-hidden="true">↗</span></a>
@@ -134,7 +137,7 @@
             <h1 id="hero-title">The technology desk.</h1>
             <p>Global technology news, research, and releases, with the sources behind each story.</p>
             <div class="edition-entry" aria-label="Start reading">
-              <a id="edition-start" class="button primary" href="/?view=briefing#reading-room" data-edition-view="briefing">Read Today’s Top 5</a>
+              <a id="edition-start" class="button primary" href="/?view=briefing#reading-room" data-edition-view="briefing">Read today’s brief</a>
               <a class="button secondary" href="/?view=feed#reading-room" data-edition-view="feed">Browse all stories</a>
               <a id="edition-followed" class="text-button" href="/?view=for-you#reading-room" data-edition-view="for-you" hidden>Updates you follow</a>
             </div>
@@ -169,28 +172,6 @@
             <div class="deck-wire-track"></div>
             <button id="deck-wire-toggle" class="deck-wire-toggle" type="button" aria-pressed="false" aria-label="Pause live wire"><span class="deck-wire-toggle-text">Pause</span></button>
           </div>
-        </section>
-        <section class="ask-panel" data-ask aria-labelledby="home-ask-title">
-          <div class="ask-actions">
-            <h2 id="home-ask-title">Ask Informa</h2>
-            <a href="/ask.html" class="text-button">Open Ask Informa ↗</a>
-          </div>
-          <form method="post" action="/api/ask">
-            <fieldset class="ask-mode" data-ask-mode>
-              <legend>Answer mode</legend>
-              <label><input type="radio" name="mode" value="quick" checked /> Quick answer</label>
-              <label><input type="radio" name="mode" value="deep" /> Deep research</label>
-            </fieldset>
-            <label for="home-ask-question">What would you like to know about this week in tech?</label>
-            <div class="ask-actions">
-              <input type="text" name="question" id="home-ask-question" required minlength="3" maxlength="320" aria-describedby="home-ask-help" placeholder="What changed in AI coding tools?" />
-              <button class="button primary" type="submit">Find an answer</button>
-            </div>
-          </form>
-          <p id="home-ask-help" class="small">Answers include links to the reporting. Leave out personal details.</p>
-          <button type="button" class="text-button" data-ask-example="What have cloud providers reported about service outages?">Try a question about cloud outages</button>
-          <p class="status" data-ask-status role="status"></p>
-          <div data-ask-answer></div>
         </section>
       <div class="desk-layout">
         <section
@@ -290,6 +271,8 @@
               </div>
               <div class="briefing-actions">
                 <button type="button" id="briefing-continue" class="button primary" hidden>Start reading</button>
+                <button type="button" id="briefing-listen" class="button secondary" aria-pressed="false" hidden>Listen</button>
+                <button type="button" id="briefing-mark-all" class="text-button" hidden>Mark all as read</button>
                 <button type="button" id="briefing-email" class="button secondary">Get this brief by email</button>
                 <button type="button" id="briefing-pin" class="button secondary" hidden>Customize this selection</button>
               </div>
@@ -525,6 +508,12 @@
           </div>
           <p id="story-action-status" class="sr-only" role="status"></p>
           <div id="stories" class="stories" aria-busy="true"></div>
+          <section id="brief-research" class="brief-research" aria-labelledby="brief-research-title" hidden>
+            <h3 id="brief-research-title">From research</h3>
+            <p class="small">New papers, kept apart from the news so they never crowd out the day’s stories.</p>
+            <ul id="brief-research-list"></ul>
+          </section>
+          <p id="mute-summary" class="small mute-summary" hidden><span id="mute-summary-text"></span> <button type="button" id="mute-manage" class="text-button">Manage mutes</button></p>
           <button
             id="show-more"
             type="button"
@@ -766,6 +755,28 @@
           </div>
         </aside>
       </div>
+        <section class="ask-panel ask-panel-below" data-ask aria-labelledby="home-ask-title">
+          <div class="ask-actions">
+            <h2 id="home-ask-title">Ask Informa</h2>
+            <a href="/ask.html" class="text-button">Open Ask Informa ↗</a>
+          </div>
+          <form method="post" action="/api/ask">
+            <fieldset class="ask-mode" data-ask-mode>
+              <legend>Answer mode</legend>
+              <label><input type="radio" name="mode" value="quick" checked /> Quick answer</label>
+              <label><input type="radio" name="mode" value="deep" /> Deep research</label>
+            </fieldset>
+            <label for="home-ask-question">What would you like to know about this week in tech?</label>
+            <div class="ask-actions">
+              <input type="text" name="question" id="home-ask-question" required minlength="3" maxlength="320" aria-describedby="home-ask-help" placeholder="What changed in AI coding tools?" />
+              <button class="button primary" type="submit">Find an answer</button>
+            </div>
+          </form>
+          <p id="home-ask-help" class="small">Answers include links to the reporting. Leave out personal details.</p>
+          <button type="button" class="text-button" data-ask-example="What have cloud providers reported about service outages?">Try a question about cloud outages</button>
+          <p class="status" data-ask-status role="status"></p>
+          <div data-ask-answer></div>
+        </section>
       </div>
       <aside class="intelligence-rail" aria-label="Intelligence and daily delivery">
       <section id="priority-signals" class="priority-signals" aria-labelledby="signals-title" hidden>
@@ -847,6 +858,22 @@
         </details>
       </aside>
     </main>
+    <dialog id="mute-dialog" class="mute-dialog" aria-labelledby="mute-dialog-title">
+      <form method="dialog" class="mute-dialog-body">
+        <h2 id="mute-dialog-title">Hide stories like this</h2>
+        <p class="small">Muted stories disappear from Today, All stories and the front page. Choices stay in this browser.</p>
+        <div id="mute-choices" class="mute-choices"></div>
+        <label for="mute-keyword">Hide stories that mention</label>
+        <div class="email-action">
+          <input id="mute-keyword" maxlength="60" placeholder="for example, crypto" autocomplete="off" />
+          <button type="button" id="mute-keyword-add" class="button secondary">Hide</button>
+        </div>
+        <h3>Currently hidden</h3>
+        <div id="mute-list" class="preference-actions" aria-live="polite"></div>
+        <p id="mute-status" class="status" role="status"></p>
+        <div class="mute-dialog-actions"><button class="button primary" value="close">Done</button></div>
+      </form>
+    </dialog>
     <div id="pinned-bar" class="pinned-bar" hidden>
       <strong id="pinned-bar-count">0 stories pinned</strong
       ><button id="pinned-clear" class="text-button" type="button">Clear</button

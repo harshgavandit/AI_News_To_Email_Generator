@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from app.article_metadata import restore_metadata
 from app.article_language import article_language
 from app.coverage import REGION_LABELS, public_article
+from app.front_page import english_reader
 from app.intelligence import story_identity
 from app.selection import words
 from app.sources import BY_ID
@@ -72,7 +73,8 @@ def build_headlines(rows, *, now=None, limit=4):
         if (not source or source.coverage not in {"reporting", "publisher", "advisory", "release"}
                 or article.get("kind") not in {"news", "engineering", "video", "research"}
                 or (source.kind in {"video", "research"} or source.coverage == "release") and impact_score(article) == 0
-                or COMMERCE.search(article["title"])):
+                or COMMERCE.search(article["title"])
+                or not english_reader(restore_metadata(article))):
             continue
         if cutoff <= datetime.fromisoformat(article["published_at"]) <= now:
             eligible.append(article)

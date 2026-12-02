@@ -358,7 +358,7 @@ test('daily briefing navigation, read state and modal brief pins work together',
   ];
   globalThis.fetch = async url => {
     const path = String(url);
-    const data = path === '/api/briefing' ? { articles, publishers: 8 } : path.startsWith('/api/news') ?
+    const data = path.startsWith('/api/briefing') ? { articles, publishers: 8 } : path.startsWith('/api/news') ?
       { ...catalog, articles, total: 2, sources, facets: {},
         freshness: { status: 'stale', counts: { enabled: 3, fresh: 0, failed: 1, stale: 2 } } } : {};
     return new Response(JSON.stringify(data), { status: 200 });
@@ -379,6 +379,16 @@ test('daily briefing navigation, read state and modal brief pins work together',
     assert.equal(document.getElementById('briefing-intro').hidden, false);
     assert.equal(new URL(location.href).searchParams.get('view'), 'briefing');
     assert.equal(document.querySelector('#stories .coverage-count').textContent, '2 publishers');
+    assert.match(document.getElementById('briefing-progress-label').textContent, /^0 of 2 read$/);
+    // Hiding a publisher removes its stories from the brief and can be undone.
+    document.querySelector('#stories .mute-button').click();
+    const hidePublisher = [...document.querySelectorAll('#mute-choices button')].find(button => button.textContent.includes('Original publisher'));
+    hidePublisher.click();
+    assert.equal(document.querySelectorAll('#stories .story').length, 0);
+    assert.equal(document.getElementById('mute-summary').hidden, false);
+    assert.match(document.getElementById('mute-summary-text').textContent, /2 stories hidden by your mutes/);
+    document.querySelector('#mute-list button').click();
+    assert.equal(document.querySelectorAll('#stories .story').length, 2);
     document.getElementById('briefing-pin').click();
     assert.equal(document.querySelectorAll('#selected-stories .selected-item').length, 2);
     assert.equal(document.getElementById('composer').getAttribute('aria-modal'), 'true');
@@ -390,6 +400,8 @@ test('daily briefing navigation, read state and modal brief pins work together',
     document.getElementById('mark-all-read').click();
     assert.equal(document.querySelectorAll('#stories .story').length, 0);
     assert(document.getElementById('stories').textContent.includes('up to date'));
+    assert.match(document.getElementById('briefing-progress-label').textContent, /^You’re caught up · all 2 stories read/);
+    assert.equal(document.getElementById('briefing-mark-all').hidden, true);
     assert.equal(localStorage.getItem('informa-hide-read'), 'true');
     document.getElementById('hide-read').click();
     assert.equal(document.querySelectorAll('#stories .story').length, 2);
@@ -430,7 +442,7 @@ test('the tracker email link opens and scrolls to the daily delivery form', asyn
   const delivery = document.getElementById('daily-delivery');
   delivery.scrollIntoView = () => { scrolled = true; };
   globalThis.fetch = async path => new Response(JSON.stringify(
-    path === '/api/briefing' ? { articles: [] } : path === '/api/sources' ? catalog : {},
+    String(path).startsWith('/api/briefing') ? { articles: [] } : path === '/api/sources' ? catalog : {},
   ), { status: 200 });
   try {
     await import(`../../public/app.js?delivery-link=${Date.now()}`);
