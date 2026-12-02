@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 import time
 from urllib.parse import urlsplit
+from unittest.mock import Mock
 from xml.etree import ElementTree
 
 from fastapi.testclient import TestClient
 import pytest
 
-from app import event_intelligence, monitoring, research, watch_rules
+from app import event_intelligence, monitoring, public_mail, research, watch_rules
 from app.launch_store import get_store
 from app.server import app
 from app.sources import BY_ID
@@ -130,13 +131,33 @@ def test_technology_answer_can_cite_exact_official_release_title(archive, monkey
 
 
 def test_draft_needs_review_and_background_checks_exact_filters(archive, monkeypatch):
+    monkeypatch.setenv("PUBLIC_ORIGIN", "http://testserver")
+    monkeypatch.setenv("TURNSTILE_SITE_KEY", "fixture-site")
+    monkeypatch.setenv("TURNSTILE_SECRET_KEY", "fixture-secret")
     monkeypatch.setattr(research, "ai_enabled", lambda: True)
     rule = {"technology": "kubernetes", "event": "breaking", "version": "1.34.0", "region": ""}
-    monkeypatch.setattr(watch_rules, "generate_response", lambda *args, **kwargs: json.dumps({"rule": rule}))
+    generate = Mock(return_value=json.dumps({"rule": rule}))
+    monkeypatch.setattr(watch_rules, "generate_response", generate)
+    siteverify = Mock()
+    monkeypatch.setattr(public_mail.httpx, "post", siteverify)
     with TestClient(app) as browser:
         current = enabled(browser)
-        draft = browser.post("/api/intelligence/watch-draft", json={"intent": "Kubernetes v1.34.0 breaking changes"})
+        assert browser.get("/api/intelligence/technologies").json()["watch_draft_site_key"] == "fixture-site"
+        intent = {"intent": "Kubernetes v1.34.0 breaking changes"}
+        assert browser.post("/api/intelligence/watch-draft", json=intent).status_code == 403
+        siteverify.assert_not_called()
+        siteverify.return_value.json.return_value = {"success": True, "action": "verify_email", "hostname": "testserver"}
+        request = {**intent, "captcha": "fixture-token"}
+        assert browser.post("/api/intelligence/watch-draft", json=request).status_code == 403
+        generate.assert_not_called()
+        siteverify.return_value.json.return_value["action"] = "draft_technology_watch"
+        draft = browser.post("/api/intelligence/watch-draft", json=request)
+        assert draft.status_code == 200, draft.text
         assert draft.json()["rule"] == rule
+        generate.assert_called_once()
+        siteverify.return_value.json.return_value = {"success": False, "error-codes": ["timeout-or-duplicate"]}
+        assert browser.post("/api/intelligence/watch-draft", json=request).status_code == 403
+        generate.assert_called_once()
         assert not browser.get("/api/intelligence/inbox").json()["watches"]
         watch = {"id": "reviewed-rule", "query": "Kubernetes breaking changes", "rule": draft.json()["rule"]}
         stored = browser.put("/api/intelligence/inbox/watches", json={"revision": current["revision"], "watches": [watch]})
@@ -149,6 +170,17 @@ def test_draft_needs_review_and_background_checks_exact_filters(archive, monkeyp
         assert outcome["alerts_created"] == 1
         alert = browser.get("/api/intelligence/inbox").json()["alerts"][0]
         assert [row["id"] for row in alert["sources"]] == ["right"]
+
+
+def test_watch_drafting_fails_closed_without_turnstile(archive, monkeypatch):
+    monkeypatch.delenv("TURNSTILE_SECRET_KEY", raising=False)
+    generate = Mock()
+    monkeypatch.setattr(watch_rules, "generate_response", generate)
+    with TestClient(app) as browser:
+        assert browser.get("/api/intelligence/technologies").json()["watch_draft_site_key"] is None
+        response = browser.post("/api/intelligence/watch-draft", json={"intent": "Kubernetes breaking changes"})
+        assert response.status_code == 503
+    generate.assert_not_called()
 
 
 def test_collaboration_brief_revisions_and_revocation(archive, monkeypatch):

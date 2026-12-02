@@ -14,7 +14,6 @@
     <script type="module" src="/pwa.js"></script>
     <script src="/theme.js"></script>
     <script defer src="/analytics.js" data-performance-only></script>
-    <script defer src="/botid-client.js"></script>
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles.css" />
@@ -224,6 +223,8 @@
               <form id="watch-rule-draft">
                 <label>Describe the update you want <input name="intent" required minlength="8" maxlength="320" placeholder="e.g. Kubernetes breaking changes" /></label>
                 <button class="button secondary" type="submit">Draft with AI</button>
+                <div id="watch-rule-captcha"></div>
+                <p id="watch-rule-captcha-unavailable" class="research-meta" hidden>Browser verification is unavailable. You can still set the filters directly.</p>
                 <p class="research-meta">The text you enter may be sent to OpenAI. Review the proposed filters before saving.</p>
               </form>
               <form id="watch-rule-form">
