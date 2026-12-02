@@ -7,17 +7,21 @@ Papers never compete with news for the top slots; they are returned separately.
 from datetime import UTC, datetime, timedelta
 
 from app.coverage import public_article
-from app.front_page import FRONT_COVERAGE, RESEARCH_COVERAGE, english_reader, family_of, incident_key, rank, why_it_matters
+from app.article_metadata import restore_metadata
+from app.front_page import (FRONT_COVERAGE, RESEARCH_COVERAGE, coverage_of, corroborating, english_reader, family_of, incident_key,
+                            rank,
+                            why_it_matters)
 from app.intelligence import deduplicate
 from app.news_signals import impact_score
 from app.sources import BY_ID
-from app.story_coverage import compare_coverage, coverage_match, headline
+from app.story_coverage import coverage_match, headline
 
 BRIEFING_COVERAGE = FRONT_COVERAGE | RESEARCH_COVERAGE
 MAX_LIMIT = 15
 
 
 def _eligible(rows, cutoff, now):
+    """Stored rows in the window from brief sources; converted for readers only once picked."""
     for row in rows:
         source = BY_ID.get(row.get("source_id"))
         try:
@@ -26,25 +30,43 @@ def _eligible(rows, cutoff, now):
             continue
         if (source and source.coverage in BRIEFING_COVERAGE and cutoff <= published <= now
                 and (source.kind != "video" and source.coverage != "release" or impact_score(row) > 0)):
-            yield public_article(row)
+            yield restore_metadata(row)
 
 
-def _pick(ranked, limit):
-    """Most significant first, one per publisher family, no repeated event, topics spread."""
+def _pick(ranked, limit, convert=None):
+    """Most significant first, one per publisher family, no repeated event, topics spread.
+
+    ``convert`` turns a stored row into the reader-facing article. It runs only for rows
+    the picker reaches, because preparing every candidate (sanitising text and detecting
+    the excerpt language) cost more than ranking the whole pool.
+    """
+    prepared = {}
+
+    def readable(row):
+        if convert is None:
+            return row
+        key = id(row)
+        if key not in prepared:
+            prepared[key] = convert(row)
+        return prepared[key]
+
     topic_cap = max(2, limit // 3)
     selected, headlines, families, topics, incidents = [], [], set(), {}, set()
     for strict in (True, False):
-        for score, publishers, article in ranked:
+        for score, publishers, row in ranked:
             if len(selected) == limit:
                 return selected
+            family = family_of(row)
+            if family in families:
+                continue
+            article = readable(row)
             if any(article is chosen for chosen, _, _ in selected):
                 continue
             current = headline(article)
             incident = incident_key(article)
             if incident in incidents or any(coverage_match(current, previous) for previous in headlines):
                 continue
-            family = family_of(article)
-            if family in families or (strict and topics.get(article["topic"], 0) >= topic_cap):
+            if strict and topics.get(article["topic"], 0) >= topic_cap:
                 continue
             selected.append((article, score, publishers))
             headlines.append(current)
@@ -61,7 +83,7 @@ def _research(papers, limit):
         if family_of(article) in families:
             continue
         families.add(family_of(article))
-        picked.append(article)
+        picked.append(public_article(article))
         if len(picked) == limit:
             break
     return picked
@@ -71,13 +93,15 @@ def build_briefing(rows, *, hours=24, limit=5, research_limit=3):
     now = datetime.now(UTC)
     limit = max(1, min(limit, MAX_LIMIT))
     pool = deduplicate(_eligible(rows, now - timedelta(hours=hours), now))
-    news = [row for row in pool if row["coverage"] in FRONT_COVERAGE and english_reader(row)]
-    papers = [row for row in pool if row["coverage"] in RESEARCH_COVERAGE and english_reader(row)]
+    news = [row for row in pool if coverage_of(row) in FRONT_COVERAGE and english_reader(row)]
+    papers = [row for row in pool if coverage_of(row) in RESEARCH_COVERAGE and english_reader(row)]
     selected = []
-    for rank_number, (article, score, publishers) in enumerate(_pick(rank(news, now), limit), start=1):
-        matches = compare_coverage(article, news)
-        article["coverage_count"] = max(publishers, 1 + len(matches))
-        article["coverage_publishers"] = [article["publisher"], *(row["publisher"] for row in matches)]
+    matches = corroborating(news, now)
+    picked = _pick(rank(news, now, matches), limit, convert=public_article)
+    for rank_number, (article, score, publishers) in enumerate(picked, start=1):
+        others = matches.get(article["id"], [])
+        article["coverage_count"] = publishers
+        article["coverage_publishers"] = [article["publisher"], *(row["publisher"] for row in others[:5])]
         article["significance"] = score
         article["brief_rank"] = rank_number
         article["why"] = why_it_matters(article, article["coverage_count"])

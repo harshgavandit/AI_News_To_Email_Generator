@@ -174,3 +174,49 @@ def test_briefing_api_accepts_a_finishable_top_ten_and_rejects_oversized_request
         assert client.get("/api/briefing?limit=16").status_code == 422
         assert client.get("/api/briefing?hours=168&limit=15").status_code == 200
     server._briefing_cache.clear()
+
+
+def test_indexed_corroboration_matches_comparing_every_report():
+    from app.story_coverage import coverage_match, headline
+
+    sources = ["bbc-tech", "guardian-tech", "the-verge", "techcrunch", "ars-technica", "wired", "zdnet", "engadget"]
+    sources = [source for source in sources if source in BY_ID]
+    stories = [
+        OUTAGE,
+        "Microsoft fixes Outlook sign-in failures affecting business customers",
+        "Nvidia reports record data centre revenue as AI demand grows",
+    ]
+    pool = [
+        row(f"{index}-{source}", source, stories[index % len(stories)], age=index % 5 + 1)
+        for index, source in enumerate(sources * 3)
+    ]
+    pool.append(row("unrelated", sources[0], "Gardening club opens a community allotment"))
+
+    def compare_all(anchor_row):
+        anchor, seen = headline(anchor_row), {front_page.family_of(anchor_row)}
+        for other in pool:
+            family = front_page.family_of(other)
+            if family not in seen and coverage_match(anchor, headline(other)):
+                seen.add(family)
+        return len(seen)
+
+    counts = front_page.corroboration(pool, NOW)
+    assert counts == {key["id"]: compare_all(key) for key in pool if key["id"] in counts}
+    assert max(counts.values()) > 1 and counts["unrelated"] == 1
+
+
+def test_brief_prepares_only_the_stories_it_considers(monkeypatch):
+    from app import briefing
+
+    calls = []
+
+    def counting(article):
+        calls.append(article["id"])
+        return public_article(article)
+
+    monkeypatch.setattr(briefing, "public_article", counting)
+    sources = [source.id for source in BY_ID.values() if source.coverage == "reporting" and source.language == "en"][:60]
+    rows = [row(f"story-{index}", source, f"Distinct headline number {index} about {source}") for index, source in enumerate(sources)]
+    result = build_briefing(rows, limit=5)
+    assert len(result["articles"]) == 5
+    assert len(calls) < len(rows) / 2
