@@ -24,6 +24,8 @@ import { openVisit } from "./visit-history.js";
 import { curiosityCardsQuery, renderCuriosityCards } from "./curiosity.js";
 import { bindCardTracking } from "./curiosity-events.js";
 import { createSearchSuggestions } from "./search-suggest.js";
+import { addMute, mutedReason, muteCount, readMutes, removeMute, withoutMuted } from "./reader-mutes.js";
+import { briefContext, briefPlan, progressText, speechScript, whyLines } from "./daily-brief.js";
 
 const $ = (id) => document.getElementById(id);
 const views = ["feed", "for-you", "saved", "briefing", "catchup"];
@@ -57,6 +59,7 @@ const state = {
   searching: false,
   hours: 24,
   view: "feed",
+  briefPlan: briefPlan(),
   pins: new Map(),
   digestSources: new Set(),
   composing: false,
@@ -301,7 +304,11 @@ function coverageAction(story, className, label) {
 
 async function loadHeadlines() {
   try {
-    const { coverage, articles, signals } = await request("/api/headlines");
+    const data = await request("/api/headlines");
+    const mutes = readMutes(window.localStorage);
+    const coverage = (data.coverage || []).filter(story => !mutedReason(story, mutes));
+    const articles = withoutMuted(data.articles, mutes).shown;
+    const signals = Array.isArray(data.signals) ? withoutMuted(data.signals, mutes).shown : data.signals;
     if (Array.isArray(signals)) renderSignals(signals);
     else void loadSignals();
     if (!coverage.length && !articles.length) return;
@@ -364,7 +371,8 @@ async function loadHeadlines() {
   }
 }
 
-function renderSignals(articles) {
+function renderSignals(allSignals) {
+  const articles = withoutMuted(allSignals, readMutes(window.localStorage)).shown;
   $("signals-content").replaceChildren(...articles.slice(0, 6).map((article) => {
     const item = node("article", "priority-signal");
     const open = node("button", "", article.title);
@@ -639,6 +647,8 @@ function updateViewControls() {
   $("source-health-button").parentElement.hidden = state.view === "catchup";
   $("story-results-line").hidden = state.view === "catchup";
   $("daily-delivery-slot").hidden = state.view !== "briefing";
+  $("brief-research").hidden = state.view !== "briefing" || !$("brief-research-list").children.length;
+  if (state.view !== "briefing") window.speechSynthesis?.cancel?.();
   document.querySelector(".reading-stream-actions").hidden = state.view === "catchup";
 }
 
@@ -887,7 +897,10 @@ function renderStories() {
   const isBriefing = state.view === "briefing";
   $("export-saved-md").hidden = !isSaved || !saved.size;
   $("pin-all-saved").hidden = !isSaved || !saved.size;
-  const allArticles = visibleStories();
+  const unfiltered = visibleStories();
+  const mutes = readMutes(window.localStorage);
+  const { shown: allArticles, hidden: hiddenByMutes } = isSaved ? { shown: unfiltered, hidden: 0 } : withoutMuted(unfiltered, mutes);
+  renderMuteSummary(hiddenByMutes, mutes);
   if (isBriefing) renderBriefingProgress();
   const hideRead = $("hide-read").getAttribute("aria-pressed") === "true" && !isSaved;
   const articles = hideRead ? allArticles.filter(article => !readStories.has(String(article.id))) : allArticles;
@@ -1060,6 +1073,14 @@ function renderStories() {
     original.className = "card-original-link";
     actions.append(original);
     actions.append(dossierBtn, save, pin);
+    if (!isSaved) {
+      const hide = node("button", "pin-button mute-button", "Hide…");
+      hide.type = "button";
+      hide.setAttribute("aria-label", `Hide stories like: ${article.title}`);
+      hide.setAttribute("aria-haspopup", "dialog");
+      hide.addEventListener("click", () => openMuteDialog(article, hide));
+      actions.append(hide);
+    }
     if (isForYou) {
       const more = node("button", "pin-button", "More like this");
       const mute = node("button", "pin-button", "Mute topic");
@@ -1119,6 +1140,16 @@ function renderStories() {
       if (article.language && article.has_excerpt) paragraph.lang = article.language;
       main.append(paragraph);
     }
+    if (isBriefing) {
+      const lines = whyLines(article.why);
+      if (lines.length) {
+        const box = node("dl", "brief-why");
+        box.setAttribute("aria-label", "Why it matters");
+        box.title = article.why.basis || "";
+        for (const { label, text } of lines) box.append(node("dt", "", label), node("dd", "", text));
+        main.append(node("p", "brief-why-heading", "Why it matters"), box);
+      }
+    }
     const coverageLine = coverageSummaryNode(article.coverage_summary);
     if (coverageLine) {
       if (/^[a-f0-9]{32}$/.test(article.development_id || "")) {
@@ -1152,9 +1183,7 @@ function renderStories() {
     $("language").value && state.languages[$("language").value],
   ].filter(Boolean);
   if (isBriefing) {
-    $("briefing-context").textContent = articles.length ?
-      `${articles.length} ${articles.length === 1 ? "story" : "stories"} from the last 24 hours${hideRead ? " · Read stories hidden" : ""}.` :
-      "A selection from the last 24 hours.";
+    $("briefing-context").textContent = briefContext(articles.length, state.briefPlan, { hideRead, hiddenByMutes });
   }
   status(
     "news-status",
@@ -1367,8 +1396,9 @@ function renderBriefingProgress() {
   const read = state.briefing.filter(article => readStories.has(String(article.id))).length;
   $("briefing-progress-meter").max = total;
   $("briefing-progress-meter").value = read;
-  $("briefing-progress-label").textContent = read === total ?
-    `Briefing complete · ${total} marked as read` : `${read} of ${total} marked as read`;
+  $("briefing-progress-label").textContent = progressText(read, total, state.briefPlan);
+  $("briefing-intro").classList.toggle("is-caught-up", read === total);
+  $("briefing-mark-all").hidden = read === total;
   continueButton.textContent = read === total ? "Browse latest stories" : read ? "Continue briefing" : "Start reading";
 }
 
@@ -1392,9 +1422,10 @@ async function loadBriefing() {
   $("briefing-continue").hidden = true;
   status("news-status", "Preparing your daily briefing…");
   syncURL();
+  state.briefPlan = briefPlan();
   try {
     const [data, catalog] = await Promise.all([
-      request("/api/briefing", { signal: controller.signal }),
+      request(state.briefPlan.path, { signal: controller.signal }),
       state.sources.length ? null : request("/api/sources", { signal: controller.signal }),
     ]);
     if (state.controller !== controller || state.view !== "briefing") return;
@@ -1403,6 +1434,8 @@ async function loadBriefing() {
       updateSourceCatalog(catalog.sources);
     }
     state.briefing = data.articles;
+    renderBriefResearch(data.research || []);
+    $("briefing-listen").hidden = !data.articles.length || !("speechSynthesis" in window);
     if (!lastCatchup && data.articles.length) {
       lastCatchup = Date.now();
       markCatchupCheckpoint(window.localStorage, lastCatchup);
@@ -1441,6 +1474,119 @@ $("briefing-pin").addEventListener("click", () => {
   renderPins();
   renderStories();
   openBuilder("build", $("briefing-pin"));
+});
+
+function renderBriefResearch(papers) {
+  const list = $("brief-research-list");
+  list.replaceChildren(...papers.map(paper => {
+    const item = node("li");
+    const link = externalLink(paper.url, paper.title);
+    link.dir = "auto";
+    item.append(link, node("span", "muted", ` · ${paper.publisher}`));
+    return item;
+  }));
+  $("brief-research").hidden = !papers.length || state.view !== "briefing";
+}
+
+function renderMuteSummary(hidden, mutes) {
+  const total = muteCount(mutes);
+  $("mute-summary").hidden = !total || state.view === "saved";
+  $("mute-summary-text").textContent = hidden ?
+    `${hidden} ${hidden === 1 ? "story" : "stories"} hidden by your mutes.` :
+    `${total} ${total === 1 ? "mute" : "mutes"} active.`;
+}
+
+let muteReturnFocus = null;
+function renderMuteList() {
+  const mutes = readMutes(window.localStorage);
+  const buttons = [];
+  for (const [field, label] of [["topics", "Topic"], ["publishers", "Publisher"], ["keywords", "Mentions"]]) {
+    for (const value of mutes[field]) {
+      const name = field === "topics" ? state.topics[value] || value : value;
+      const button = node("button", "pin-button", `Show ${label.toLowerCase()}: ${name} ✕`);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        removeMute(window.localStorage, field, value);
+        status("mute-status", `${name} will show again.`);
+        afterMuteChange();
+      });
+      buttons.push(button);
+    }
+  }
+  if (!buttons.length) buttons.push(node("p", "small", "Nothing is hidden."));
+  $("mute-list").replaceChildren(...buttons);
+}
+
+function afterMuteChange() {
+  renderMuteList();
+  renderStories();
+  void loadHeadlines();
+}
+
+function openMuteDialog(article, trigger) {
+  muteReturnFocus = trigger || null;
+  const choices = [];
+  const topic = article?.topic || article?.category;
+  if (topic) choices.push(["topics", topic, `Hide topic: ${state.topics[topic] || article.topic_label || topic}`]);
+  if (article?.publisher) choices.push(["publishers", article.publisher, `Hide publisher: ${article.publisher}`]);
+  $("mute-choices").replaceChildren(...choices.map(([field, value, label]) => {
+    const button = node("button", "button secondary", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      addMute(window.localStorage, field, value);
+      status("mute-status", "Hidden. Undo it below at any time.");
+      afterMuteChange();
+    });
+    return button;
+  }));
+  $("mute-keyword").value = "";
+  status("mute-status", "");
+  renderMuteList();
+  $("mute-dialog").showModal?.();
+}
+
+$("mute-keyword-add").addEventListener("click", () => {
+  const keyword = $("mute-keyword").value.trim();
+  if (keyword.length < 2) {
+    status("mute-status", "Enter at least two characters.", true);
+    return;
+  }
+  addMute(window.localStorage, "keywords", keyword);
+  $("mute-keyword").value = "";
+  status("mute-status", `Stories mentioning “${keyword}” are hidden.`);
+  afterMuteChange();
+});
+$("mute-keyword").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    $("mute-keyword-add").click();
+  }
+});
+$("mute-manage").addEventListener("click", () => openMuteDialog(null, $("mute-manage")));
+$("mute-dialog").addEventListener("close", () => muteReturnFocus?.focus?.({ preventScroll: true }));
+
+$("briefing-mark-all").addEventListener("click", () => $("mark-all-read").click());
+
+let briefSpeech = null;
+function stopBriefSpeech() {
+  window.speechSynthesis?.cancel();
+  briefSpeech = null;
+  $("briefing-listen").setAttribute("aria-pressed", "false");
+  $("briefing-listen").textContent = "Listen";
+}
+$("briefing-listen").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  if (briefSpeech) return stopBriefSpeech();
+  const script = speechScript(visibleStories(), state.briefPlan);
+  if (!script) return;
+  briefSpeech = new SpeechSynthesisUtterance(script);
+  briefSpeech.lang = "en";
+  briefSpeech.addEventListener("end", stopBriefSpeech);
+  briefSpeech.addEventListener("error", stopBriefSpeech);
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(briefSpeech);
+  $("briefing-listen").setAttribute("aria-pressed", "true");
+  $("briefing-listen").textContent = "Stop";
 });
 
 $("hide-read").addEventListener("click", () => {

@@ -82,7 +82,7 @@ async function cardsApi(cards, url, limitOverride) {
 test('curiosity cards present source context, tags, reading time, and safe original links', () => {
   const document = new JSDOM('<section id="cards"></section>').window.document;
   const container = document.querySelector('#cards');
-  renderCuriosityCards(container, [article], { pinnedIds: [], scheduledIds: [], verified: true });
+  renderCuriosityCards(container, [{ ...article, seed: true }], { pinnedIds: [], scheduledIds: [], verified: true });
 
   const card = container.querySelector('[data-curiosity-id="attention-is-all-you-need"]');
   assert.ok(card);
@@ -91,7 +91,8 @@ test('curiosity cards present source context, tags, reading time, and safe origi
   assert.match(card.textContent, /Publisher excerpt/);
   assert.match(card.textContent, /Transformers/);
   assert.match(card.textContent, /15 min read/);
-  const link = card.querySelector('a[href]');
+  assert.equal(card.querySelector('h3 a').getAttribute('href'), '/cards/attention-is-all-you-need');
+  const link = card.querySelector('.curiosity-link');
   assert.equal(link.href, article.url);
   assert.equal(link.target, '_blank');
   assert.match(link.rel, /noopener/);
@@ -223,7 +224,7 @@ test('cards show date, format, theme, technologies and a labelled reason to read
   assert.deepEqual([...card.querySelectorAll('.curiosity-tag')].map((node) => node.textContent), ['Netcode', 'Multiplayer']);
   assert.equal(card.querySelectorAll('.curiosity-tech').length, 1);
   assert.equal(card.querySelector('[data-curiosity-pin]'), null, 'collection page cards carry no brief actions');
-  assert.equal(card.querySelectorAll('a[href]').length, 1);
+  assert.equal(card.querySelectorAll('a[target="_blank"]').length, 1, 'one link opens the original publisher');
 });
 
 test('filters combine theme, format, company, search and newest-first sort', async () => {

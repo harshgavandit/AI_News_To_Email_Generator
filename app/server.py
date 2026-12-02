@@ -835,23 +835,24 @@ def trending(response: Response):
     return data
 
 
-def cached_briefing(store, hours):
-    key = hashlib.sha256(json.dumps([str(store.engine.url) if store else "rss", hours]).encode()).hexdigest()
+def cached_briefing(store, hours, limit=5):
+    key = hashlib.sha256(json.dumps([str(store.engine.url) if store else "rss", hours, limit, "significance-v1"]).encode()).hexdigest()
     data, _ = _briefing_cache.get(key)
     if data is None:
         with _briefing_cache.key_lock(key):
             data, _ = _briefing_cache.get(key)
             if data is None:
-                data = build_briefing(intelligence_candidates(store, hours), hours=hours)
+                data = build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
                 if data["articles"]:
                     _briefing_cache.put(key, data, ttl=60)
     return data
 
 
 @app.get("/api/briefing")
-def daily_briefing(response: Response, hours: Annotated[int, Query(ge=12, le=168)] = 24):
+def daily_briefing(response: Response, hours: Annotated[int, Query(ge=12, le=168)] = 24,
+                   limit: Annotated[int, Query(ge=1, le=15)] = 5):
     store = get_store()
-    data = cached_briefing(store, hours)
+    data = cached_briefing(store, hours, limit)
     response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
     if data["articles"]:
         response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=30"

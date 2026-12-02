@@ -1,7 +1,9 @@
 """Explainable priority signals from recent source material, not verified breaking alerts."""
 from datetime import UTC, datetime, timedelta
 
+from app.article_metadata import restore_metadata
 from app.coverage import public_article
+from app.front_page import english_reader
 from app.intelligence import story_identity
 from app.sources import BY_ID
 from app.story_coverage import frontpage_match, headline
@@ -16,7 +18,8 @@ def priority_signals(rows, *, now=None, limit=6, represented=()):
     candidates = []
     for row in rows:
         source = BY_ID.get(row.get("source_id"))
-        if not source or source.coverage not in {"reporting", "advisory", "publisher", "release"} or COMMERCE.search(row["title"]):
+        if (not source or source.coverage not in {"reporting", "advisory", "publisher", "release"}
+                or COMMERCE.search(row["title"]) or not english_reader(restore_metadata(row))):
             continue
         published = datetime.fromisoformat(row["published_at"])
         if not now - timedelta(hours=24) <= published <= now:

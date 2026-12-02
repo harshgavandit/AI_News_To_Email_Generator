@@ -3,28 +3,15 @@ import re
 from datetime import UTC, datetime
 
 from app.coverage import TOPICS, public_article, region_id
+from app.front_page import incident_key
 from app.intelligence import story_identity
 from app.selection import words
-from app.sources import BY_ID
+from app.sources import BY_ID, GROUPS
 from app.news_signals import news_score
 from app.web_digest import digest_markdown, safe_email_html
 
-PROVIDERS = {
-    "microsoft-365": r"\b(microsoft 365|m365|outlook|exchange online|microsoft outage|microsoft teams)\b",
-    "azure": r"\bazure\b",
-    "aws": r"\b(aws|amazon web services)\b",
-    "google-cloud": r"\bgoogle cloud\b",
-    "github": r"\bgithub\b",
-    "cloudflare": r"\bcloudflare\b",
-}
 SCHEDULED_WORK = re.compile(r"\b(?:scheduled|planned) (?:maintenance|work)\b", re.I)
 REPORTING_PRIORITY = {"reporting": 2, "publisher": 1, "preprint": 1, "journal": 1, "advisory": 1}
-
-
-def incident_key(article):
-    if article["topic"] != "outages":
-        return None
-    return next((name for name, pattern in PROVIDERS.items() if re.search(pattern, article["title"], re.I)), None)
 
 
 def edition_candidate(article):
@@ -86,7 +73,21 @@ def select_world(articles, count, sources):
         source = BY_ID.get(article.get("source_id"))
         if allowed.intersection((article["source"], article.get("source_id"), source.group if source else None)):
             candidates.append(public_article(article))
-    return diverse_stories(candidates, count, lead_with_incident=True)
+    if not allowed.issuperset(GROUPS):
+        # A reader who picked specific sources gets those sources, in the familiar order.
+        return diverse_stories(candidates, count, lead_with_incident=True)
+    # The general edition (Global Top 5 and the morning email) leads with significant,
+    # English news; papers and other languages only fill slots the news cannot.
+    from app.briefing import _pick
+    from app.front_page import FRONT_COVERAGE, english_reader, rank
+    news = [row for row in candidates if row["coverage"] in FRONT_COVERAGE and english_reader(row)]
+    picked = []
+    for article, _, publishers in _pick(rank(news), count):
+        article["coverage_count"] = publishers
+        picked.append(article)
+    if len(picked) < count:
+        picked.extend(diverse_stories(candidates, count - len(picked), previous=picked, lead_with_incident=True))
+    return picked
 
 
 def build_world(articles, hours, all_pool=None, *, scope=(), includes_pins=False):
