@@ -855,7 +855,7 @@ def daily_briefing(response: Response, hours: Annotated[int, Query(ge=12, le=168
     data = cached_briefing(store, hours, limit)
     response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
     if data["articles"]:
-        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=30"
+        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=600"
     return {**data, "freshness": feed_freshness(source_catalog(store, include_archive=False))}
 
 

@@ -12,6 +12,7 @@ source metadata and Informa's own topic labels. No model call is made.
 
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 import re
@@ -126,28 +127,56 @@ def base_score(article: Mapping, now: datetime) -> float:
     )
 
 
+def corroborating(
+    pool: list[Mapping], now: datetime, shortlist: int = SHORTLIST
+) -> dict[str, list[Mapping]]:
+    """Reports from other publisher families matching each shortlisted story, one per family.
+
+    Candidates come from an index of headline words and references, so each story is
+    compared only with reports that could match instead of the whole pool.
+    """
+    ranked = sorted(pool, key=lambda row: base_score(row, now), reverse=True)[
+        :shortlist
+    ]
+    prepared = [(row, headline(row), family_of(row)) for row in pool]
+    by_word: dict[str, list[int]] = defaultdict(list)
+    by_reference: dict[str, list[int]] = defaultdict(list)
+    for index, (_, current, _) in enumerate(prepared):
+        if current:
+            for word in current.words:
+                by_word[word].append(index)
+            for reference in current.references:
+                by_reference[reference].append(index)
+    position = {id(row): index for index, (row, _, _) in enumerate(prepared)}
+    result: dict[str, list[Mapping]] = {}
+    for row in ranked:
+        _, anchor, family = prepared[position[id(row)]]
+        seen, matches = {family}, []
+        if anchor:
+            shared = Counter(index for word in anchor.words for index in by_word[word])
+            candidates = {index for index, count in shared.items() if count >= 4}
+            candidates.update(
+                index
+                for reference in anchor.references
+                for index in by_reference[reference]
+            )
+            for index in sorted(candidates):
+                other, current, other_family = prepared[index]
+                if other_family in seen or not coverage_match(anchor, current):
+                    continue
+                seen.add(other_family)
+                matches.append(other)
+        result[row["id"]] = matches
+    return result
+
+
 def corroboration(
     pool: list[Mapping], now: datetime, shortlist: int = SHORTLIST
 ) -> dict[str, int]:
     """Independent publisher families reporting each shortlisted story (1 = only its own)."""
-    ranked = sorted(pool, key=lambda row: base_score(row, now), reverse=True)[
-        :shortlist
-    ]
-    prepared = {row["id"]: headline(row) for row in pool}
-    families = {row["id"]: family_of(row) for row in pool}
-    result = {}
-    for row in ranked:
-        anchor = prepared.get(row["id"])
-        seen = {families[row["id"]]}
-        if anchor:
-            for other in pool:
-                family = families[other["id"]]
-                if family in seen:
-                    continue
-                if coverage_match(anchor, prepared.get(other["id"])):
-                    seen.add(family)
-        result[row["id"]] = len(seen)
-    return result
+    return {
+        key: 1 + len(rows) for key, rows in corroborating(pool, now, shortlist).items()
+    }
 
 
 def significance(article: Mapping, publishers: int, now: datetime) -> float:
@@ -159,20 +188,22 @@ def significance(article: Mapping, publishers: int, now: datetime) -> float:
 
 
 def rank(
-    pool: Iterable[Mapping], now: datetime | None = None
+    pool: Iterable[Mapping],
+    now: datetime | None = None,
+    matches: Mapping[str, list[Mapping]] | None = None,
 ) -> list[tuple[float, int, Mapping]]:
     """Front-page candidates, most significant first, with the publisher count behind each."""
     now = now or datetime.now(UTC)
     rows = list(pool)
-    counts = corroboration(rows, now)
+    found = corroborating(rows, now) if matches is None else matches
     scored = [
         (
-            significance(row, counts.get(row["id"], 1), now),
-            counts.get(row["id"], 1),
+            significance(row, 1 + len(found[row["id"]]), now),
+            1 + len(found[row["id"]]),
             row,
         )
         for row in rows
-        if row["id"] in counts
+        if row["id"] in found
     ]
     scored.sort(
         key=lambda item: (item[0], item[2].get("published_at", ""), item[2]["id"]),
