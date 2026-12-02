@@ -146,12 +146,18 @@ def normalize(email):
     return f"{local}@{domain}"
 
 
-def verify_human(token, request):
-    origin_host = urlsplit(os.environ["PUBLIC_ORIGIN"]).hostname
+def turnstile_site_key(request: Request) -> str | None:
+    origin_host = urlsplit(os.getenv("PUBLIC_ORIGIN", "")).hostname
     allowed_hosts = {origin_host}
     allowed_hosts.update(os.getenv("TURNSTILE_ALLOWED_HOSTNAMES", "").lower().replace(",", " ").split())
     hostname = request.url.hostname
-    if hostname not in allowed_hosts:
+    if hostname and hostname in allowed_hosts and os.getenv("TURNSTILE_SECRET_KEY"):
+        return os.getenv("TURNSTILE_SITE_KEY")
+    return None
+
+
+def verify_human(token, request, *, action="verify_email"):
+    if not turnstile_site_key(request):
         return False
     try:
         response = httpx.post(
@@ -162,9 +168,10 @@ def verify_human(token, request):
         response.raise_for_status()
         result = response.json()
         return (
-            result.get("success") is True
-            and result.get("action") == "verify_email"
-            and result.get("hostname") == hostname
+            isinstance(result, dict)
+            and result.get("success") is True
+            and result.get("action") == action
+            and result.get("hostname") == request.url.hostname
         )
     except (httpx.HTTPError, ValueError):
         raise HTTPException(503, "The bot check is temporarily unavailable.") from None

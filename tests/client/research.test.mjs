@@ -34,6 +34,58 @@ function mountResearch(window) {
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+test('technology drafting waits for Turnstile and submits a fresh verification token', async () => {
+  const { window } = new JSDOM(markup, {
+    url: 'https://informa.test/research.html', runScripts: 'outside-only',
+  });
+  const drafts = [];
+  const removed = [];
+  let widget;
+  window.turnstile = {
+    render(element, options) {
+      assert.equal(element.id, 'watch-rule-captcha');
+      widget = options;
+      return 'fixture-widget';
+    },
+    remove(id) { removed.push(id); },
+  };
+  window.readingGroups = readingGroups;
+  window.fetch = async (path, options) => {
+    let payload = {};
+    if (path === '/api/intelligence/technologies') {
+      payload = { technologies: [{ name: 'Kubernetes', id: 'kubernetes' }],
+        watch_events: { release: 'Release', breaking: 'Breaking change' }, watch_draft_site_key: 'fixture-site' };
+    } else if (path === '/api/intelligence/watch-draft') {
+      drafts.push(JSON.parse(options.body));
+      payload = { rule: { technology: 'kubernetes', event: 'breaking', version: '1.34.0', region: '' },
+        notice: 'Review the filters before saving.' };
+    }
+    return { ok: true, json: async () => payload };
+  };
+  try {
+    mountResearch(window);
+    await flush();
+    const form = window.document.querySelector('#watch-rule-draft');
+    const button = form.querySelector('button');
+    form.elements.intent.value = 'Kubernetes breaking changes';
+    button.click();
+    await flush();
+    assert.equal(widget.action, 'draft_technology_watch');
+    assert.equal(drafts.length, 0);
+    widget['error-callback']();
+    await flush();
+    assert.equal(button.disabled, false);
+    assert.equal(drafts.length, 0);
+    button.click();
+    await flush();
+    widget.callback('fixture-token');
+    await flush();
+    assert.deepEqual(drafts, [{ intent: 'Kubernetes breaking changes', captcha: 'fixture-token' }]);
+    assert.deepEqual(removed, ['fixture-widget', 'fixture-widget']);
+    assert.equal(window.document.querySelector('#watch-rule-form').elements.event.value, 'breaking');
+  } finally { window.close(); }
+});
+
 test('Watch agent drafts without saving and confirms reviewed edits into the anonymous inbox', async () => {
   const { window } = new JSDOM(markup, {
     url: 'https://informa.test/research.html', runScripts: 'outside-only',

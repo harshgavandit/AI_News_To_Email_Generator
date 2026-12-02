@@ -79,6 +79,7 @@ def test_turnstile_cites_the_same_allowed_hostname_as_the_request(monkeypatch):
 
     monkeypatch.setenv('PUBLIC_ORIGIN', 'https://getinformdaily.com')
     monkeypatch.setenv('TURNSTILE_ALLOWED_HOSTNAMES', 'ai-news-to-email-generator.vercel.app')
+    monkeypatch.setenv('TURNSTILE_SITE_KEY', 'local-test-site')
     monkeypatch.setenv('TURNSTILE_SECRET_KEY', 'local-test-secret')
     verify = Mock()
     monkeypatch.setattr(public_mail.httpx, 'post', verify)
@@ -94,6 +95,11 @@ def test_turnstile_cites_the_same_allowed_hostname_as_the_request(monkeypatch):
     assert not public_mail.verify_human('token', request('getinformdaily.com'))
     verify.return_value.json.return_value['hostname'] = 'getinformdaily.com'
     assert public_mail.verify_human('token', request('getinformdaily.com'))
+    verify.return_value.json.return_value['action'] = 'draft_technology_watch'
+    assert not public_mail.verify_human('token', request('getinformdaily.com'))
+    assert public_mail.verify_human('token', request('getinformdaily.com'), action='draft_technology_watch')
+    verify.return_value.json.return_value = []
+    assert not public_mail.verify_human('token', request('getinformdaily.com'))
 
 
 def test_public_mail_verifies_one_inbox_and_limits_three_daily(store, monkeypatch):

@@ -28,16 +28,26 @@ class TechnologyQuestion(BaseModel):
 
 
 @router.get("/api/intelligence/technologies")
-def technology_catalog():
-    return {"technologies": technology.catalog(), "watch_events": watch_rules.EVENT_LABELS}
+def technology_catalog(request: Request):
+    return {
+        "technologies": technology.catalog(),
+        "watch_events": watch_rules.EVENT_LABELS,
+        "watch_draft_site_key": public_mail.turnstile_site_key(request),
+    }
 
 
 @router.post("/api/intelligence/watch-draft")
 def draft_watch(body: watch_rules.DraftInput, request: Request):
     from app.server import admit_expensive
     monitoring.protect_write(request)
+    if not public_mail.turnstile_site_key(request):
+        raise HTTPException(503, "Browser verification is unavailable. You can still set the filters directly.")
+    if not body.captcha:
+        raise HTTPException(403, "Complete the browser verification or set the filters directly.")
     store = archive()
     admit_expensive(store, request, "technology-watch-draft", 6, 600)
+    if not public_mail.verify_human(body.captcha, request, action="draft_technology_watch"):
+        raise HTTPException(403, "The browser verification did not pass. Try again or set the filters directly.")
     if not research.ai_enabled():
         return {"rule": None, "notice": "AI drafting is unavailable. You can still set the filters directly."}
     if not research.reserve(store, "answers", 180, 1500):
