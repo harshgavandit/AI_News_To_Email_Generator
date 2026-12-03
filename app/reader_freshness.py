@@ -1,9 +1,9 @@
 """Show observed check health without claiming complete coverage."""
-from app.ingestion import feed_freshness, selected_feeds, source_catalog
+from app.ingestion import feed_freshness, public_source_catalog, selected_feeds
 
 
 def coverage_snapshot(store, *, topics=(), source_ids=(), linked_only=False, filters=None):
-    catalog = source_catalog(store, include_archive=False)
+    catalog = public_source_catalog(store, include_archive=False)
     linked = set(source_ids)
     scoped = (set(topics) - {"", "all"}) if not linked_only else set()
     if linked_only:

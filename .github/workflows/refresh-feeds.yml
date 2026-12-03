@@ -65,6 +65,10 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           INFORMA_GITHUB_RELEASE_TOKEN: ${{ github.token }}
+          # After the sweep this job rebuilds the shared front-page snapshots, including the
+          # model-written Curiosity summaries (cached per article, so only new ones cost a call).
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           FEEDS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.feeds_only }}
           # Production behaviour: no local diagnostics in stored text.
           VERCEL: '1'
@@ -167,4 +171,8 @@ jobs:
         # Unchecked sources are still covered by the next full sweep.
         env:
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          VERCEL: '1'
+          PUBLIC_ORIGIN: https://getinformdaily.com
         run: uv run --no-dev python -m scripts.run_publisher_sweep --run priority --budget-minutes 15

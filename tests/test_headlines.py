@@ -40,7 +40,7 @@ def test_headlines_endpoint_uses_enabled_archive_sources(tmp_path, monkeypatch):
     response = TestClient(server.app).get("/api/headlines")
     assert response.status_code == 200
     assert [a["id"] for a in response.json()["articles"]] == ["capital"]
-    assert response.headers["Vercel-CDN-Cache-Control"] == "public, s-maxage=30"
+    assert response.headers["Vercel-CDN-Cache-Control"] == "public, s-maxage=300, stale-while-revalidate=3600"
 
 
 def test_frontpage_groups_shortened_outage_headlines_and_keeps_recovery(tmp_path, monkeypatch):

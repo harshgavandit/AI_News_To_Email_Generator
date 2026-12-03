@@ -2324,14 +2324,52 @@ def _identity(article):
 def _is_duplicate(article, selected):
     url, title, terms = _identity(article)
     for existing in selected:
-        other_url, other_title, other_terms = _identity(existing)
-        if (url and url == other_url) or (title and title == other_title):
+        if _matches((url, title, terms), _identity(existing)):
             return True
-        if len(terms) >= 5 and len(other_terms) >= 5:
-            union = terms | other_terms
-            if union and len(terms & other_terms) / len(union) >= 0.84:
-                return True
     return False
+
+
+def _matches(identity, other):
+    url, title, terms = identity
+    other_url, other_title, other_terms = other
+    if (url and url == other_url) or (title and title == other_title):
+        return True
+    if len(terms) >= 5 and len(other_terms) >= 5:
+        union = terms | other_terms
+        if union and len(terms & other_terms) / len(union) >= 0.84:
+            return True
+    return False
+
+
+class _SeenIdentities:
+    """Identities computed once per article, with exact URL and title matches by lookup.
+
+    Same answers as ``_is_duplicate`` against the same list: comparing every candidate with
+    every kept article recomputed each identity per comparison (about 100,000 URL and text
+    normalisations for one shelf) and was most of a cold Curiosity Cards request.
+    """
+
+    def __init__(self, articles=()):
+        self.urls, self.titles, self.term_sets = set(), set(), []
+        for article in articles:
+            self.add(_identity(article))
+
+    def add(self, identity):
+        url, title, terms = identity
+        if url:
+            self.urls.add(url)
+        if title:
+            self.titles.add(title)
+        if len(terms) >= 5:
+            self.term_sets.append(terms)
+
+    def contains(self, identity):
+        url, title, terms = identity
+        if (url and url in self.urls) or (title and title in self.titles):
+            return True
+        if len(terms) < 5:
+            return False
+        return any(len(terms & other) / len(terms | other) >= 0.84 for other in self.term_sets)
 
 
 def _tags(article):
@@ -2428,18 +2466,20 @@ def _fresh_discoveries(store, limit):
     # Up to four recent posts from every engineering and research publisher, so quieter blogs with
     # postmortems are considered alongside the busiest feeds.
     candidates = store.curiosity_candidates(_candidate_sources(), hours=90 * 24, limit=1500, per_source=4)
-    eligible = [restore_metadata(article) for article in candidates if is_curiosity_candidate(article)]
+    # Restore stored metadata first, so the stored headline language is used instead of detected again.
+    eligible = [article for article in map(restore_metadata, candidates) if is_curiosity_candidate(article)]
     # Stable tie-breaks: higher technical signal, then newer publication, then ID.
     eligible.sort(key=lambda item: str(item.get("id", "")))
     eligible.sort(key=lambda item: str(item.get("published_at", "")), reverse=True)
     eligible.sort(key=quality_score, reverse=True)
     # Compare against every reviewed seed, not just the ones shown, so a seed never reappears as "fresh".
-    seen = list(CURATED_CURIOSITY)
+    seen = _SeenIdentities(CURATED_CURIOSITY)
     unique = []
     for article in eligible:
-        if _is_duplicate(article, seen):
+        identity = _identity(article)
+        if seen.contains(identity):
             continue
-        seen.append(article)
+        seen.add(identity)
         unique.append(article)
     # Keep any one company from filling the fresh shelf; its extra stories fill leftover space in rank order.
     per_company, fresh, overflow = {}, [], []
