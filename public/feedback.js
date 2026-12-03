@@ -48,7 +48,7 @@ function buildDialog(options) {
   const trap = el("div", { class: "feedback-trap", "aria-hidden": "true" });
   trap.append(el("label", { for: "feedback-website" }, "Leave this empty"),
     el("input", { id: "feedback-website", name: "website", tabindex: "-1", autocomplete: "off" }));
-  const note = el("p", { class: "small muted" }, "We store your message, this page's address and the email you add, nothing else. ");
+  const note = el("p", { class: "small muted" }, "We save your message, this page's address and any reply email you add. The site owner may receive a copy by email. ");
   note.append(Object.assign(el("a", { href: "/privacy.html#feedback" }), { textContent: "Privacy" }));
   const actions = el("div", { class: "feedback-actions" });
   const submit = el("button", { type: "submit", class: "button primary" }, "Send");
