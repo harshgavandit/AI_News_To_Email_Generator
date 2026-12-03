@@ -105,6 +105,30 @@ test("catch-up retry, AI failure, and unavailable storage preserve their own sta
   } finally { window.close(); }
 });
 
+test("source highlights stay attributed and leave AI retry available", async () => {
+  const { region, window, catchup } = mount({
+    async request(_path, { body }) {
+      if (!JSON.parse(body).analyze) return firstVisit;
+      const row = evidence[0];
+      return { ...firstVisit, answer: { status: "source_highlights", limitations: "Quoted directly from the publisher.",
+        claims: [{ kind: "fact", text: row.excerpt, source_ids: [row.id], quotes: [row.excerpt] }] } };
+    },
+  });
+  try {
+    catchup.show({ until: as_of });
+    await setImmediate();
+    const button = region.querySelector(".visit-catchup-actions button");
+    button.click();
+    await setImmediate();
+    const answer = region.querySelector(".visit-catchup-answer");
+    assert.equal(answer.querySelector("h4").textContent, "Source highlights");
+    assert.equal(answer.querySelector("a").href, evidence[0].url);
+    assert.equal(answer.querySelector("blockquote").textContent, evidence[0].excerpt);
+    assert.equal(button.textContent, "Summarize with AI");
+    assert.equal(button.getAttribute("aria-disabled"), "false");
+  } finally { window.close(); }
+});
+
 test("leaving cancels a stale request and the replacement period can show an empty result", async () => {
   let currentSignal, complete;
   let requests = 0;
