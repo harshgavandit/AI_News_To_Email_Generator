@@ -1,78 +1,16 @@
-"""The publisher sweep runs on GitHub Actions; Vercel's schedule only starts it."""
+"""The publisher sweep runs on GitHub Actions; Vercel starts and fetches nothing."""
 from datetime import timedelta
 from pathlib import Path
 
-import httpx
 import pytest
 from fastapi import HTTPException
 
 from app import ingestion, server
 from scripts import run_publisher_sweep
-from tests.test_refresh_reliability import MORNING, VERCEL_SWEEP, archive, daily_clock  # noqa: F401
+from tests.test_refresh_reliability import MORNING, archive, daily_clock  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
-TOKEN = "github_pat_" + "x" * 40
 HEADERS = {"Authorization": "Bearer cron-secret-for-tests", "ce-vssscheduledat": MORNING.isoformat()}
-
-
-def no_fetch(*args, **kwargs):
-    raise AssertionError("Vercel must not fetch feeds once the GitHub run has started")
-
-
-def test_vercel_schedule_starts_the_github_run_instead_of_fetching(archive, monkeypatch, daily_clock):  # noqa: F811
-    store, client = archive
-    monkeypatch.setenv("GITHUB_SWEEP_TOKEN", TOKEN)
-    monkeypatch.setattr(server, "refresh_sources", no_fetch)
-    monkeypatch.setattr(server, "VERCEL_FETCHED", frozenset())
-    calls = []
-
-    def post(url, **kwargs):
-        calls.append((url, kwargs))
-        return httpx.Response(204)
-
-    monkeypatch.setattr(server.httpx, "post", post)
-    daily_clock(MORNING + timedelta(minutes=1))
-    result = client.post(VERCEL_SWEEP, headers=HEADERS).json()
-    assert {key: result[key] for key in ("status", "runner", "scheduled_at")} == {
-        "status": "dispatched", "runner": "github", "scheduled_at": MORNING.isoformat()}
-    url, kwargs = calls[0]
-    assert url == ("https://api.github.com/repos/harshgavandit/AI_News_To_Email_Generator"
-                   "/actions/workflows/refresh-feeds.yml/dispatches")
-    assert kwargs["headers"]["Authorization"] == f"Bearer {TOKEN}"
-    assert kwargs["json"] == {"ref": "main", "inputs": {"feeds_only": "true"}}
-
-
-@pytest.mark.parametrize("reply", [httpx.Response(403), httpx.ConnectError("down")])
-def test_vercel_checks_only_its_publishers_when_github_refuses(archive, monkeypatch, daily_clock, reply):  # noqa: F811
-    store, client = archive
-    monkeypatch.setenv("GITHUB_SWEEP_TOKEN", TOKEN)
-    sources = tuple(source for source in ingestion.DEFAULT_SOURCES if source.enabled)[:2]
-    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", sources)
-    monkeypatch.setattr(server, "VERCEL_FETCHED", frozenset({sources[0].id}))
-    fetched = []
-    monkeypatch.setattr(ingestion, "read_feed", lambda feed, **kwargs: (fetched.append(feed.id) or [], {"available": True}))
-
-    def post(url, **kwargs):
-        if isinstance(reply, Exception):
-            raise reply
-        return reply
-
-    monkeypatch.setattr(server.httpx, "post", post)
-    daily_clock(MORNING + timedelta(minutes=1))
-    result = client.post(VERCEL_SWEEP, headers=HEADERS).json()
-    assert result["status"] == "refreshed" and result["vercel_feeds"]["checked"] == 1
-    assert fetched == [sources[0].id]
-
-
-def test_no_token_and_late_deliveries_never_dispatch(archive, monkeypatch, daily_clock):  # noqa: F811
-    store, client = archive
-    monkeypatch.setattr(server.httpx, "post", lambda *a, **k: pytest.fail("dispatched without a token"))
-    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", ())
-    daily_clock(MORNING + timedelta(minutes=1))
-    assert client.post(VERCEL_SWEEP, headers=HEADERS).json()["status"] != "dispatched"
-    monkeypatch.setenv("GITHUB_SWEEP_TOKEN", TOKEN)
-    daily_clock(MORNING + ingestion.SWEEP_WINDOW + timedelta(minutes=1))
-    assert client.post(VERCEL_SWEEP, headers=HEADERS).json()["status"] == "closed"
 
 
 def test_runner_finishes_the_whole_sweep_in_one_job(archive, monkeypatch, daily_clock):  # noqa: F811
@@ -150,10 +88,10 @@ def test_runner_explains_an_unusable_database_without_printing_the_url(monkeypat
 
 def test_workflow_runs_the_sweep_in_the_runner_not_on_vercel():
     workflow = (ROOT / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
-    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  mail:\n", 1)[0]
+    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  site-jobs:\n", 1)[0]
     priority_job = workflow.split("  priority:\n", 1)[1]
     for job in (refresh_job, priority_job):
-        assert "/api/jobs/refresh" not in job and "curl" not in job
+        assert "/api/jobs/" not in job and "curl" not in job and "INFORMA_SWEEP_RUNNER" not in job
         assert "NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}" in job
         assert "persist-credentials: false" in job and "uv sync --frozen" in job
     assert "inputs.run != 'priority'" in refresh_job
@@ -176,39 +114,39 @@ def test_a_run_started_minutes_early_waits_for_its_slot():
     assert slept == []
 
 
-def test_publishers_that_refuse_github_are_swept_by_vercel_only(archive, monkeypatch, daily_clock):  # noqa: F811
-    """GitHub sweeps everything except VERCEL_FETCHED; Vercel's scheduled call fetches just those."""
-    store, client = archive
+def test_vercel_has_no_scheduled_work_or_sweep_endpoints(archive):  # noqa: F811
+    import json
+
+    _, client = archive
+    config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert "crons" not in config and "schedules" not in config
+    assert client.post("/api/jobs/feed-sweep", headers=HEADERS).status_code in (404, 405)
+    assert client.post("/api/jobs/morning-brief", headers=HEADERS).status_code in (404, 405)
+    assert not hasattr(server, "dispatch_github_sweep") and not hasattr(ingestion, "VERCEL_FETCHED")
+
+
+def test_github_sweeps_every_publisher(archive, monkeypatch, daily_clock):  # noqa: F811
     from app.sources import BY_ID
-    blocked, normal = BY_ID["import-ai"], BY_ID["bbc-tech"]
-    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", (blocked, normal))
-    monkeypatch.setattr(server, "BY_ID", {blocked.id: blocked, normal.id: normal})
+
+    once_vercel_only, normal = BY_ID["import-ai"], BY_ID["bbc-tech"]
+    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", (once_vercel_only, normal))
+    monkeypatch.setattr(server, "BY_ID", {once_vercel_only.id: once_vercel_only, normal.id: normal})
     fetched = []
     monkeypatch.setattr(ingestion, "read_feed", lambda feed, **kwargs: (fetched.append(feed.id) or [], {"available": True}))
-    monkeypatch.setattr(server.httpx, "post", lambda url, **kwargs: httpx.Response(204))
-    monkeypatch.setattr(server, "deliver_after_sweep", lambda result: pytest.fail("a partial sweep must not start mail"))
-    # The GitHub runner sweeps everything except the Vercel-only feed and still finishes.
-    monkeypatch.setenv("INFORMA_SWEEP_RUNNER", "github")
     daily_clock(MORNING + timedelta(minutes=2))
     summary = run_publisher_sweep.sweep("full", 600)
-    assert summary["status"] == "refreshed" and summary["remaining"] == 0 and summary["checked"] == 1
-    assert fetched == ["bbc-tech"]
-    # Vercel's scheduled call starts GitHub and fetches only the feed GitHub cannot reach.
-    monkeypatch.delenv("INFORMA_SWEEP_RUNNER")
-    monkeypatch.setenv("GITHUB_SWEEP_TOKEN", TOKEN)
-    daily_clock(MORNING + timedelta(minutes=5))
-    result = client.post(VERCEL_SWEEP, headers=HEADERS).json()
-    assert result["status"] == "dispatched" and result["vercel_feeds"]["checked"] == 1
-    assert fetched == ["bbc-tech", "import-ai"]
+    assert summary["status"] == "refreshed" and summary["remaining"] == 0 and summary["checked"] == 2
+    assert sorted(fetched) == ["bbc-tech", "import-ai"]
 
 
-def test_vercel_fetched_sources_exist_and_only_github_excludes_them():
-    from app.sources import BY_ID
-    assert ingestion.VERCEL_FETCHED <= set(BY_ID)
-    assert ingestion.runner_excluded({"INFORMA_SWEEP_RUNNER": "github"}) == ingestion.VERCEL_FETCHED
-    assert ingestion.runner_excluded({}) == frozenset()
-    workflow = (ROOT / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
-    for job in ("  refresh:\n", "  priority:\n"):
-        section = workflow.split(job, 1)[1].split("\n  mail:\n", 1)[0]
-        assert "INFORMA_SWEEP_RUNNER: github" in section
+def test_finished_sweep_sends_morning_mail_from_the_runner(monkeypatch):
+    from scripts import run_site_jobs
 
+    monkeypatch.setenv("NEWS_DATABASE_URL", "sqlite://")
+    monkeypatch.setattr(run_publisher_sweep, "wait_for_slot", lambda kind: None)
+    monkeypatch.setattr(run_publisher_sweep, "sweep", lambda *args: {"status": "refreshed", "checked": 3, "remaining": 0})
+    sent = []
+    monkeypatch.setattr(run_site_jobs, "deliver_mail", lambda: sent.append(True) or 0)
+    assert run_publisher_sweep.main(["--run", "full"]) == 0 and sent == [True]
+    monkeypatch.setattr(run_site_jobs, "deliver_mail", lambda: 1)
+    assert run_publisher_sweep.main(["--run", "full"]) == 1

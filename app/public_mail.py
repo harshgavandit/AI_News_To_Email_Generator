@@ -41,13 +41,19 @@ def has_transport():
     return bool(transactional or smtp or (os.getenv("MY_EMAIL") and os.getenv("APP_PASSWORD")))
 
 
-def ready():
+def delivery_ready():
+    """Whether scheduled mail can be sent from this process (the site or a GitHub job)."""
     return (
         os.getenv("PUBLIC_EMAIL_ENABLED") == "1"
         and len(os.getenv("MAIL_SESSION_SECRET", "")) >= 32
         and has_transport()
-        and all(os.getenv(key) for key in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY", "PUBLIC_ORIGIN"))
+        and bool(os.getenv("PUBLIC_ORIGIN"))
     )
+
+
+def ready():
+    """Whether the site can take sign-ups: delivery plus the bot check on the form."""
+    return delivery_ready() and all(os.getenv(key) for key in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"))
 
 
 def required_store():

@@ -36,7 +36,7 @@ Configure `PUBLIC_ORIGIN`, `MAIL_SESSION_SECRET`, and the Turnstile site and sec
 
 The verified mailbox quota is three digests per UTC day across instant and scheduled sends. Public email and webhooks share a five-dispatch rolling hour per IP, with a separate limit per destination. Application-wide defaults are 60 outbound emails, 45 digest emails, 20 verification emails, and 60 new AI briefs per UTC day. With an explicit Resend key and sender, set `MAIL_OUTBOUND_DAILY_LIMIT`, `MAIL_DIGEST_DAILY_LIMIT`, and `MAIL_VERIFICATION_DAILY_LIMIT` only to levels supported by the provider and budget. The Gmail fallback keeps its original ceilings.
 
-Vercel Schedules starts publisher sweeps at 08:00 and 20:00 IST through `POST /api/jobs/feed-sweep` with `CRON_SECRET`. The endpoint accepts delivery for the current sweep during its first 45 minutes. A shared database lease prevents overlapping runs and a durable claim allows one attempt per source per sweep. The scheduler uses at most two concurrent checks per host (six for github.com after a healthy response) and fourteen overall. Logs name failed feeds, backoff deadlines and interrupted attempts. GitHub's manual recovery uses `FEED_REFRESH_SECRET` and `GET /api/jobs/refresh?run=scheduled` to process up to 64 still-eligible feeds per call. Because GitHub can start scheduled jobs hours late or skip them, the follow-up may finish the same sweep (still one check per source) until 11 hours after it opened, and a second follow-up runs at 05:17 and 17:17 UTC (10:47 and 22:47 IST). Owner recovery uses the same rules. Light checks at 02:00 and 14:00 IST (GitHub schedule `32 8,20 * * *` UTC, `GET /api/jobs/refresh?run=priority`) cover the roughly 200 busiest newsrooms, advisories and status pages inside a window that closes 30 minutes before the next full sweep. The full sweeps and Vercel's schedule are unchanged. The five-minute GitHub jobs, hourly Vercel intelligence cron, and optional `python -m scripts.run_feed_and_mail_worker` process mail or intelligence using the stored archive.
+GitHub Actions starts publisher sweeps at 08:00 and 20:00 IST (`python -m scripts.run_publisher_sweep`). A shared database lease prevents overlapping runs and a durable claim allows one attempt per source per sweep. The scheduler uses at most two concurrent checks per host (six for github.com after a healthy response) and fourteen overall. Logs name failed feeds, backoff deadlines and interrupted attempts. GitHub's manual recovery uses `FEED_REFRESH_SECRET` and `GET /api/jobs/refresh?run=scheduled` to process up to 64 still-eligible feeds per call. Because GitHub can start scheduled jobs hours late or skip them, the follow-up may finish the same sweep (still one check per source) until 11 hours after it opened, and a follow-up runs every two hours (`47 */2 * * *` UTC). Owner recovery uses the same rules. Light checks at 02:00 and 14:00 IST (GitHub schedule `32 8,20 * * *` UTC, `GET /api/jobs/refresh?run=priority`) cover the roughly 200 busiest newsrooms, advisories and status pages inside a window that closes 30 minutes before the next full sweep. The hourly GitHub `site-jobs` run (`python -m scripts.run_site_jobs hourly`) sends due morning briefs and runs the intelligence update. Vercel runs no scheduled work; see "All scheduled work runs on GitHub" below.
 
 Morning dispatch uses the subscriber's IANA timezone. Gmail processes up to three mailboxes per invocation. Resend can process up to ten batches of 100 per invocation within the worker time budget. The batch and related reservations commit before any network call. Transient failures retry the identical request with its original idempotency key. Pending batches expire after 30 minutes or at the UTC quota boundary. Repeated failures and opted-out recipients are handled without blindly resending an uncertain batch. Recurring email includes one-click unsubscribe headers and a footer link.
 
@@ -150,6 +150,8 @@ On 23 November the Reading Room showed "708 of 889 feeds up to date". The 08:00 
 
 ## Morning brief at 08:00 with Curiosity Card suggestions (2026-11-23)
 
+> Scheduling here is superseded by "All scheduled work runs on GitHub" (3 December): Vercel no longer runs any schedule.
+
 On 23 November the 08:00 IST morning brief arrived at 15:21 IST. Morning mail was only released by GitHub's five-minute schedule, which on this repository starts hours late or not at all, so a brief due at 08:00 waited until GitHub next ran.
 
 - **Delivery no longer waits for GitHub.** When the 08:00 (or 20:00) IST sweep has checked every feed, the run that checked the last feed starts `/api/jobs/morning` (`deliver_after_sweep`), so the brief carries that sweep's news, normally a few minutes after 08:00. A Vercel schedule at 08:15 IST (`morning-brief-delivery`, `POST /api/jobs/morning-brief`, authorised with `CRON_SECRET`) sends anything still due if the sweep could not hand off. The hourly Vercel intelligence crons release briefs due at 08:00 in readers' own time zones. GitHub's five-minute job stays as a backup. A subscription is advanced before sending, so these triggers never send a brief twice.
@@ -161,6 +163,8 @@ On 23 November the 08:00 IST morning brief arrived at 15:21 IST. Morning mail wa
 The Catch up view now shows each new or updated development as a card (`public/catchup-cards.js`, styles in `public/orbital.css`) in a responsive grid: a New or Updated badge, the topic, the relative time (exact time on hover), the headline (opens the story details), a three-line summary or up to three "what changed" notes with their sources, a folded AI explanation when one exists, and a footer with the publisher, the number of publishers, **Read original** and **Timeline**. Release entries titled only with a version number are shown with their project name ("pulumi/pulumi v3.277.0"). The status line and actions sit in one toolbar, and the source-check notice is a slim banner. Every card still links straight to the original publisher. Tests: `tests/client/catchup-cards.test.mjs`.
 
 ## Publisher sweeps run on GitHub Actions (24 November)
+
+> Scheduling here is superseded by "All scheduled work runs on GitHub" (3 December): Vercel no longer runs any schedule.
 
 Vercel paused the project on 23 November for exceeding the Hobby plan's Fluid Active CPU allowance. Feed fetching and parsing now run on GitHub Actions, which is free for this public repository. Vercel only serves pages, mail and the hourly intelligence job.
 
@@ -175,4 +179,25 @@ Vercel paused the project on 23 November for exceeding the Hobby plan's Fluid Ac
 1. GitHub repository → Settings → Secrets and variables → Actions: add `NEWS_DATABASE_URL` with the same value as in Vercel production. `FEED_REFRESH_SECRET` is already there.
 2. GitHub → Settings → Developer settings → Fine-grained tokens: create a token for this repository only with **Actions: Read and write** (nothing else). Add it in Vercel production as `GITHUB_SWEEP_TOKEN`.
 3. Test with **Run workflow** on "Refresh world tech feeds" (feeds only). The run page shows a sweep summary.
+
+## All scheduled work runs on GitHub (3 December)
+
+Vercel builds the latest commit and serves pages and API requests. It starts no work on its own: `vercel.json` has no `crons` or `schedules`. Vercel's 08:00/20:00 IST schedule never called `/api/jobs/feed-sweep` (no calls in three days of logs), and its hourly intelligence cron took 40 to 60 seconds of Active CPU every hour.
+
+| Work | GitHub schedule (UTC) | Command |
+| --- | --- | --- |
+| Full publisher sweep, then due morning briefs | `30 2,14` (08:00 and 20:00 IST) | `scripts.run_publisher_sweep --run full` |
+| Finish or start a sweep GitHub skipped | `47 */2` (seconds when nothing is left) | same |
+| Busiest sources | `32 8,20` (02:00 and 14:00 IST) | `scripts.run_publisher_sweep --run priority` |
+| Due morning briefs, watches and alerts, AI index and briefing, device alerts, editor drafts | `7 *` (hourly) | `scripts.run_site_jobs hourly` |
+| Weekly recap | `47 0` (06:17 IST) | `scripts.run_site_jobs recap` |
+
+- The jobs connect to `NEWS_DATABASE_URL` and use the site's own code, leases and limits, so a subscription is still sent once a day and the AI budget is shared. A job fails with a named error when a required setting is missing.
+- `POST /api/jobs/feed-sweep`, `POST /api/jobs/morning-brief`, the GitHub dispatch (`GITHUB_SWEEP_TOKEN`) and the `VERCEL_FETCHED` list are removed. GitHub now tries every publisher; the nine that refused GitHub's network (Substack, The Indian Express, Gizmodo, Tech.eu, The Bridge, Moneycontrol) back off when they refuse. The `GET /api/jobs/*` endpoints remain for manual owner recovery only; nothing schedules them.
+
+**GitHub setup (Settings → Secrets and variables → Actions), values copied from Vercel production:**
+
+- Secrets: `NEWS_DATABASE_URL`, `OPENAI_API_KEY`, `MAIL_SESSION_SECRET`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MY_EMAIL`, `APP_PASSWORD`, `NEWS_PUSH_VAPID_PRIVATE_KEY`.
+- Variables: `PUBLIC_EMAIL_ENABLED`, `MAIL_PILOT_MODE`, `OPENAI_MODEL`, `NEWS_AI_VECTORS`.
+- `GITHUB_SWEEP_TOKEN` can be deleted from Vercel and revoked on GitHub. `CRON_SECRET` is no longer used by any schedule.
 

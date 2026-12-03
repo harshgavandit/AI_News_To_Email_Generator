@@ -9,8 +9,8 @@ Vercel only serves pages and its Active CPU allowance no longer limits how many 
 the catalog can hold. The sweep rules are the ones the site uses: one check per source
 per sweep, the same windows, leases, backoffs and pruning.
 
-After a full sweep has checked every feed, morning mail is started on the site
-(PUBLIC_ORIGIN with FEED_REFRESH_SECRET) so briefs carry that sweep's news.
+After a full sweep has checked every feed, this runner sends the morning briefs that are
+due, so they carry that sweep's news. Vercel does none of this work.
 """
 import argparse
 from datetime import UTC, datetime, timedelta
@@ -18,9 +18,7 @@ import logging
 import os
 import sys
 import time
-from urllib.parse import urlsplit
 
-import httpx
 from fastapi import HTTPException
 from sqlalchemy.exc import OperationalError
 
@@ -88,20 +86,11 @@ def sweep(kind, budget_seconds, *, sleep=time.sleep, clock=time.monotonic):
     return {**result, "checked": checked, "healthy": healthy, "batches": batches}
 
 
-def start_morning_mail(origin, secret):
-    url = urlsplit(origin)
-    if url.scheme != "https" or not url.hostname or len(secret) < 16:
-        logger.warning("PUBLIC_ORIGIN or FEED_REFRESH_SECRET is missing; morning mail waits for the site's own schedule.")
-        return False
-    try:
-        reply = httpx.get(f"https://{url.hostname}/api/jobs/morning", headers={"Authorization": f"Bearer {secret}"},
-                          timeout=110, follow_redirects=False)
-        reply.raise_for_status()
-    except httpx.HTTPError as error:
-        print(f"::warning::Morning mail could not be started ({type(error).__name__}); the site's schedule will send it.")
-        return False
-    logger.info("Morning mail: %s", {key: value for key, value in reply.json().items() if key in ("status", "sent", "due")})
-    return True
+def start_morning_mail():
+    """Send morning briefs from this runner once the sweep has checked every feed."""
+    from scripts.run_site_jobs import deliver_mail
+
+    return deliver_mail() == 0
 
 
 def database_error(error):
@@ -161,7 +150,8 @@ def main(argv=None):
                          f"{summary.get('remaining') or 0} | {summary.get('batches', 0)} |\n")
     code = outcome(args.run, summary)
     if not args.feeds_only and args.run == "full" and code == 0 and summary["status"] == "refreshed" and summary.get("checked"):
-        start_morning_mail(os.getenv("PUBLIC_ORIGIN", "https://getinformdaily.com"), os.getenv("FEED_REFRESH_SECRET", ""))
+        if not start_morning_mail():
+            code = 1
     return code
 
 

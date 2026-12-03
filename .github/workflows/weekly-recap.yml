@@ -13,23 +13,26 @@ concurrency:
 jobs:
   recap:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    env:
-      FEED_REFRESH_SECRET: ${{ secrets.FEED_REFRESH_SECRET }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - name: Build last week's recap
-        shell: bash
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
         run: |
-          set -euo pipefail
-          if [[ -z "$FEED_REFRESH_SECRET" ]]; then
-            echo '::error::FEED_REFRESH_SECRET is missing. See docs/LAUNCH.md.'
-            exit 1
-          fi
-          result=$(curl --silent --show-error --fail --max-time 290 \
-            --header @- 'https://ai-news-to-email-generator.vercel.app/api/jobs/recap' \
-            <<< "Authorization: Bearer $FEED_REFRESH_SECRET")
-          jq '{recap_status, week, seconds, editor_recap_status, editor_recap_queued}' <<< "$result" | tee -a "$GITHUB_STEP_SUMMARY"
-          jq -e '.recap_status | IN("ready", "current", "partial", "unavailable")' <<< "$result" > /dev/null
-          if [[ $(jq -r '.recap_status' <<< "$result") == unavailable ]]; then
-            echo "::warning::No recap could be built for $(jq -r '.week' <<< "$result") (no stored coverage for that week)."
-          fi
+          python -m pip install uv
+          uv sync --frozen --no-dev
+      - name: Build last week's recap
+        # Runs here against the production database; Vercel does none of this work.
+        env:
+          NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          VERCEL: '1'
+          PUBLIC_ORIGIN: https://getinformdaily.com
+        run: uv run --no-dev python -m scripts.run_site_jobs recap
