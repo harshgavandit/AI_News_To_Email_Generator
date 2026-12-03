@@ -34,6 +34,13 @@ function mountResearch(window) {
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+test('Research Desk declares exactly one canonical URL', () => {
+  const { window } = new JSDOM(markup);
+  const canonicals = Array.from(window.document.head.querySelectorAll('link[rel="canonical"]'));
+  assert.deepEqual(canonicals.map(link => link.href), ['https://getinformdaily.com/research.html']);
+  window.close();
+});
+
 test('technology drafting waits for Turnstile and submits a fresh verification token', async () => {
   const { window } = new JSDOM(markup, {
     url: 'https://informa.test/research.html', runScripts: 'outside-only',
