@@ -587,7 +587,7 @@ def test_candidate_sampling_gives_every_publisher_a_share(research_database):
 
     def post(source_id, index, hours):
         source = BY_ID[source_id]
-        return {"id": f"{source_id}-{index}", "title": f"Post {index} from {source.label}", "url": f"https://{source.hosts[0]}/p{index}",
+        return {"id": f"{source_id}-{index}", "title": f"Post {index} from {source.label}", "url": f"https://{source.hosts[0]}{(source.article_paths or ('/',))[0]}p{index}",
                 "description": f"The engineering team explains how service {index} handles database replication, deployment and reliability in production.", "source": source.group, "source_id": source_id, "publisher": source.label,
                 "kind": source.kind, "category": "software", "published_at": (now - timedelta(hours=hours)).isoformat()}
 

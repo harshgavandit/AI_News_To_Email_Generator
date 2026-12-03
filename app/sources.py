@@ -250,7 +250,9 @@ DEFAULT_SOURCES = (
               topic="startups"),
 
     # 4. Engineering & Cloud
-    Source("github-blog", "github-blog", "The GitHub Blog", "engineering", "https://github.blog/feed/", ("github.blog",), topic="software"),
+    # github.blog moved to blog.github.com (3 Dec 2026); feeds never follow a redirect to another host.
+    Source("github-blog", "github-blog", "The GitHub Blog", "engineering", "https://blog.github.com/feed/",
+           ("blog.github.com", "github.blog"), topic="software"),
     reporting("infoq", "InfoQ", "https://feed.infoq.com/", "infoq.com", topic="software"),
     Source("aws-news", "aws-news", "AWS News Blog", "engineering", "https://aws.amazon.com/blogs/aws/feed/", ("aws.amazon.com",), topic="software"),
     Source("cloudflare-blog", "cloudflare-blog", "Cloudflare Blog", "engineering", "https://blog.cloudflare.com/rss/", ("blog.cloudflare.com",), topic="software"),
@@ -354,7 +356,7 @@ DEFAULT_SOURCES = (
                  "kubernetes.io", language="zh-CN"),
 
     # Official change logs and project release notes
-    releases("github-changelog", "GitHub Changelog", "https://github.blog/changelog/feed/", "github.blog",
+    releases("github-changelog", "GitHub Changelog", "https://blog.github.com/changelog/feed/", "blog.github.com",
              article_paths=("/changelog/",)),
     releases("node-releases", "Node.js Releases", "https://nodejs.org/en/feed/blog.xml", "nodejs.org",
              article_paths=("/en/blog/release/",)),
@@ -634,12 +636,19 @@ DEFAULT_SOURCES += (
     Source("mcp-registry", "mcp-registry", "Official MCP Registry", "engineering",
         "https://registry.modelcontextprotocol.io/v0.1/servers", ("registry.modelcontextprotocol.io", "github.com"),
         topic="ai", integration="mcp-registry-api", collection="Developer tools", coverage="release"),
+    # React moved from facebook/react to react/react; the API redirects the old path, and a token-carrying
+    # request never follows redirects. Stored release links keep the original repository path (see
+    # provider_ingestion.MOVED_REPOSITORIES). uv's release notes are long: 75 releases were 7.4 MB, over
+    # the 5 MB download cap, so it asks for 25 per check (about 2.5 MB; it publishes about weekly).
     *(Source(f"github-history-{ident}", "github-releases", label, "engineering",
-        f"https://api.github.com/repos/{repo}/releases?per_page=75", ("github.com",),
+        f"https://api.github.com/repos/{repo}/releases?per_page={per_page}", ("github.com",),
         topic="software", integration="github-releases-api", collection="Developer tools", coverage="release",
-        article_paths=(f"/{repo}/releases/tag/",))
-      for ident, label, repo in (("kubernetes", "Kubernetes", "kubernetes/kubernetes"), ("uv", "uv", "astral-sh/uv"),
-        ("react", "React", "facebook/react"), ("node", "Node.js", "nodejs/node"))),
+        article_paths=(f"/{link_repo}/releases/tag/",))
+      for ident, label, repo, link_repo, per_page in (
+        ("kubernetes", "Kubernetes", "kubernetes/kubernetes", "kubernetes/kubernetes", 75),
+        ("uv", "uv", "astral-sh/uv", "astral-sh/uv", 25),
+        ("react", "React", "react/react", "facebook/react", 75),
+        ("node", "Node.js", "nodejs/node", "nodejs/node", 75))),
     *(Source(f"sec-{slug}", "sec-edgar", f"{label} · SEC filings", "news",
         f"https://data.sec.gov/submissions/CIK{cik}.json", ("sec.gov",),
         topic="bigtech", integration="sec-api", collection="Official updates", region="North America")

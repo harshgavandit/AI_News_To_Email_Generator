@@ -36,7 +36,7 @@ AI_ISSUE_HELP = {
     "embeddings for the key or project.",
     "quota": "The OpenAI account has no remaining quota or credit. Check billing on platform.openai.com.",
     "model_unavailable": "The configured OpenAI model is unavailable to this key. Check the OPENAI_MODEL and "
-    "NEWS_AI_ANALYSIS_MODEL repository secrets.",
+    "NEWS_AI_ANALYSIS_MODEL repository variables.",
 }
 MAIL_SETTINGS = (
     "MAIL_SESSION_SECRET",
@@ -100,7 +100,7 @@ def deliver_mail():
             summary("Morning mail", {"status": "missing settings"})
             return 1
         print(
-            "::notice::Morning mail is off (repository secret PUBLIC_EMAIL_ENABLED is not 1)."
+            "::notice::Morning mail is off (repository variable PUBLIC_EMAIL_ENABLED is not 1)."
         )
         summary("Morning mail", {"status": "off"})
         return 0

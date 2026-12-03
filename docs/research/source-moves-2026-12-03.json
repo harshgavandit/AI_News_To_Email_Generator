@@ -1,0 +1,51 @@
+[
+  {
+    "id": "github-blog",
+    "old_url": "https://github.blog/feed/",
+    "url": "https://blog.github.com/feed/",
+    "checked_at": "2026-12-03",
+    "evidence": "github.blog redirects to blog.github.com; feeds never follow a redirect to another host, so every GitHub run reported fetch_failed."
+  },
+  {
+    "id": "github-changelog",
+    "old_url": "https://github.blog/changelog/feed/",
+    "url": "https://blog.github.com/changelog/feed/",
+    "checked_at": "2026-12-03",
+    "evidence": "Same host move; the changelog keeps its own feed (10 entries, /changelog/ links)."
+  },
+  {
+    "id": "github-engineering",
+    "old_url": "https://github.blog/engineering/feed/",
+    "url": "https://blog.github.com/feed/?category_name=engineering",
+    "checked_at": "2026-12-03",
+    "evidence": "Section feeds now redirect to the main feed. The main feed is filtered to /engineering/ links (article_paths)."
+  },
+  {
+    "id": "open-source-github",
+    "old_url": "https://github.blog/open-source/feed/",
+    "url": "https://blog.github.com/feed/?category_name=open-source",
+    "checked_at": "2026-12-03",
+    "evidence": "Section feeds now redirect to the main feed. The main feed is filtered to /open-source/ links (article_paths)."
+  },
+  {
+    "id": "github-availability",
+    "old_url": "https://github.blog/tag/github-availability-report/feed/",
+    "url": "https://blog.github.com/feed/?tag=github-availability-report",
+    "checked_at": "2026-12-03",
+    "evidence": "Tag feeds now redirect to the main feed. The main feed is filtered to availability report links (article_paths)."
+  },
+  {
+    "id": "github-history-react",
+    "old_url": "https://api.github.com/repos/facebook/react/releases?per_page=75",
+    "url": "https://api.github.com/repos/react/react/releases?per_page=75",
+    "checked_at": "2026-12-03",
+    "evidence": "facebook/react moved to react/react; the API redirects and token-carrying requests never follow redirects (invalid_metadata). Stored links keep the facebook/react path."
+  },
+  {
+    "id": "github-history-uv",
+    "old_url": "https://api.github.com/repos/astral-sh/uv/releases?per_page=75",
+    "url": "https://api.github.com/repos/astral-sh/uv/releases?per_page=25",
+    "checked_at": "2026-12-03",
+    "evidence": "75 releases measured 7.4 MB, over the 5 MB download cap (invalid_metadata); 30 measured 3.0 MB."
+  }
+]

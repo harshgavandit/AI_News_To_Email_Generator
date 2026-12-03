@@ -111,6 +111,7 @@ _headline_cache = Cache("headlines-v8")
 _signals_cache = Cache("signals-v1")
 _trending_cache = Cache("trending-v7")
 _briefing_cache = Cache("briefing-v2")
+_sources_cache = Cache("sources-v1")
 _curiosity_cache = Cache("curiosity-v4")
 _suggest_cache = Cache("suggest-authors-v1")
 _mail_history = OrderedDict()
@@ -458,11 +459,20 @@ def readiness():
     return JSONResponse({"status": freshness["status"], "freshness": freshness}, status_code=200 if available else 503)
 
 
+def compute_sources(store):
+    return {"sources": public_source_catalog(store), **discovery_options()}
+
+
 @app.get("/api/sources")
 def sources(response: Response):
-    # The catalog and its check times change only when GitHub checks publishers.
+    # The catalog and its check times change only when GitHub checks publishers. Building it reads
+    # every source's state and archive counts (about 7 s on production), so GitHub stores it too.
+    store = get_store()
+    key = hashlib.sha256(str(store.engine.url if store else "rss").encode()).hexdigest()
+    data = shared_payload(_sources_cache, key, "sources", lambda: compute_sources(store),
+                          has_content=lambda value: bool(value.get("sources")), ttl=120)
     response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
-    return {"sources": public_source_catalog(get_store()), **discovery_options()}
+    return data
 
 
 def collect_news():

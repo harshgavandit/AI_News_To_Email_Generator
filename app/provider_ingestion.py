@@ -492,6 +492,12 @@ def question(item):
     )
 
 
+# Repositories that moved, mapped to the path their stored release links use. GitHub permanently
+# redirects the old path, so those links still open the release, and keeping them stops a move
+# from storing every release a second time under a new link.
+MOVED_REPOSITORIES = {"/react/react/": "/facebook/react/"}
+
+
 def github_releases(source, now, fetch):
     for item in records(
         json_payload(fetch, source.url, os.getenv("INFORMA_GITHUB_RELEASE_TOKEN", ""))
@@ -504,6 +510,9 @@ def github_releases(source, now, fetch):
         ):
             continue
         url = item.get("html_url", "")
+        for moved, stored in MOVED_REPOSITORIES.items():
+            if isinstance(url, str) and url.startswith("https://github.com" + moved):
+                url = "https://github.com" + stored + url.removeprefix("https://github.com" + moved)
         if not urlsplit(url).path.startswith(source.article_paths):
             continue
         yield dict(

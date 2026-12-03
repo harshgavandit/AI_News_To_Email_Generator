@@ -197,7 +197,7 @@ Vercel builds the latest commit and serves pages and API requests. It starts no 
 
 **GitHub setup (Settings → Secrets and variables → Actions), values copied from Vercel production:**
 
-- Secrets: `NEWS_DATABASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `NEWS_AI_VECTORS`, `PUBLIC_EMAIL_ENABLED`, `MAIL_PILOT_MODE`, `MAIL_SESSION_SECRET`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MY_EMAIL`, `APP_PASSWORD`, `NEWS_PUSH_VAPID_PRIVATE_KEY`. The settings are kept as secrets too, so one place holds everything the jobs read.
+- Secrets: `NEWS_DATABASE_URL`, `OPENAI_API_KEY`, `MAIL_SESSION_SECRET`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MY_EMAIL`, `APP_PASSWORD`, `NEWS_PUSH_VAPID_PRIVATE_KEY`. - Variables (not secrets): `PUBLIC_EMAIL_ENABLED`, `MAIL_PILOT_MODE`, `OPENAI_MODEL`, `NEWS_AI_VECTORS`. GitHub hides every occurrence of a secret's value in logs, so a secret holding `1` hid every digit 1 in job summaries. The workflows fall back to secrets of the same names while they are moved.
 - `GITHUB_SWEEP_TOKEN` can be deleted from Vercel and revoked on GitHub. `CRON_SECRET` is no longer used by any schedule.
 
 

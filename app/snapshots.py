@@ -1,7 +1,7 @@
 """Shared front-page payloads built on GitHub's runners and read by the site.
 
-The brief, headlines, signals, trending topics and the Curiosity Cards shelf are the same
-for every reader and change only when GitHub checks publishers (twice daily, with light
+The brief, headlines, signals, trending topics, the source catalog and the Curiosity Cards
+shelf are the same for every reader and change only when GitHub checks publishers (twice daily, with light
 checks in between) or runs the hourly intelligence update. GitHub builds them after each of
 those runs (``scripts.run_site_jobs snapshots``) and stores them here, so a cold Vercel
 instance reads one row instead of ranking thousands of stories.
@@ -93,6 +93,7 @@ def builders():
         "headlines": keep(
             server.compute_headlines, lambda data: bool(data["articles"])
         ),
+        "sources": keep(server.compute_sources, lambda data: bool(data["sources"])),
         "signals": keep(server.compute_signals, lambda data: data is not None),
         "trending": keep(
             server.compute_trending, lambda data: bool(data.get("trending"))
