@@ -93,6 +93,43 @@ def start_morning_mail():
     return deliver_mail() == 0
 
 
+RECHECK_LIMIT = 20
+
+
+def recheck(ids):
+    """Fetch the named sources now and record the result; returns a workflow exit code.
+
+    For confirming a feed fix without waiting for the next sweep. The result is recorded like any
+    check, so an open sweep skips a source re-checked here (its stories are already fresh).
+    """
+    from app import server
+    from app.ingestion import record_check, timed_read
+    from app.sources import BY_ID
+
+    wanted = [ident.strip() for ident in ids.split(",") if ident.strip()]
+    unknown = [ident for ident in wanted if ident not in BY_ID]
+    if not wanted or unknown or len(wanted) > RECHECK_LIMIT:
+        print(f"::error::Give 1-{RECHECK_LIMIT} known source ids, comma-separated. Unknown: {', '.join(unknown) or 'none'}.")
+        return 1
+    store = server.source_store()
+    rows, failed = [], 0
+    for ident in dict.fromkeys(wanted):
+        source = BY_ID[ident]
+        items, status = timed_read(source)
+        record_check(store, source, items, status)
+        ok = status.get("available") is True
+        failed += not ok
+        reason = "ok" if ok else status.get("error") or "unknown"
+        rows.append((ident, reason, len(items), status.get("duration_ms")))
+        print(f"::{'notice' if ok else 'warning'}::{source.label} ({ident}): {reason}, {len(items)} stories")
+    summary_file = os.getenv("GITHUB_STEP_SUMMARY")
+    if summary_file:
+        with open(summary_file, "a", encoding="utf-8") as handle:
+            handle.write("### Source re-check\n\n| Source | Result | Stories | Time (ms) |\n| --- | --- | --- | --- |\n")
+            handle.writelines(f"| {ident} | {reason} | {count} | {ms} |\n" for ident, reason, count, ms in rows)
+    return 1 if failed else 0
+
+
 def database_error(error):
     """A one-line workflow annotation for a database the runner cannot use; the URL is never printed."""
     text = str(error).lower()
@@ -129,10 +166,17 @@ def main(argv=None):
     parser.add_argument("--run", choices=("full", "priority"), default="full")
     parser.add_argument("--budget-minutes", type=int, default=30)
     parser.add_argument("--feeds-only", action="store_true", help="Refresh publishers without starting morning mail.")
+    parser.add_argument("--recheck", default="", help="Comma-separated source ids to fetch now, outside the sweep.")
     args = parser.parse_args(argv)
     if not os.getenv("NEWS_DATABASE_URL"):
         print("::error::Add the production NEWS_DATABASE_URL as a repository secret. See docs/LAUNCH.md.")
         return 1
+    if args.recheck:
+        try:
+            return recheck(args.recheck)
+        except OperationalError as error:
+            print(database_error(error))
+            return 1
     wait_for_slot(args.run)
     try:
         summary = sweep(args.run, args.budget_minutes * 60)

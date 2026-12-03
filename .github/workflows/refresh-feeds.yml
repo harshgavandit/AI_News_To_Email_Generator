@@ -30,6 +30,10 @@ on:
         type: choice
         options: [full, priority]
         default: full
+      recheck:
+        description: Re-check only these source ids now (comma-separated), outside the sweep schedule
+        type: string
+        default: ''
 
 permissions: {}
 concurrency:
@@ -70,6 +74,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL }}
           FEEDS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.feeds_only }}
+          RECHECK: ${{ github.event_name == 'workflow_dispatch' && inputs.recheck || '' }}
           # Production behaviour: no local diagnostics in stored text.
           VERCEL: '1'
           PUBLIC_ORIGIN: https://getinformdaily.com
@@ -85,6 +90,11 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
         shell: bash
         run: |
+          if [[ -n "$RECHECK" ]]; then
+            # Confirms a feed fix immediately; recorded like any check, so an open sweep skips it.
+            uv run --no-dev python -m scripts.run_publisher_sweep --recheck "$RECHECK"
+            exit $?
+          fi
           args=()
           if [[ "$FEEDS_ONLY" == true ]]; then args+=(--feeds-only); fi
           uv run --no-dev python -m scripts.run_publisher_sweep --run full --budget-minutes 50 "${args[@]}"
@@ -112,7 +122,10 @@ jobs:
           retention-days: 14
   site-jobs:
     # Morning mail and the intelligence update run here, not on Vercel.
-    if: github.event.schedule == '7 * * * *' || (github.event_name == 'workflow_dispatch' && (inputs.intelligence_only || (!inputs.feeds_only && inputs.run != 'priority')))
+    # GitHub skipped the hourly schedule for hours after workflow changes on 3 December, so the
+    # two-hourly follow-up (which kept firing) runs these too. Leases stop overlapping work and a
+    # brief is sent once per day however many runs start.
+    if: github.event.schedule == '7 * * * *' || github.event.schedule == '47 */2 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.intelligence_only || (!inputs.feeds_only && inputs.run != 'priority')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -130,7 +143,7 @@ jobs:
           uv sync --frozen --no-dev
       - name: Send due morning briefs and update intelligence
         env:
-          JOB: ${{ inputs.intelligence_only && 'intelligence' || (github.event_name == 'schedule' && 'hourly' || 'mail') }}
+          JOB: ${{ inputs.intelligence_only && 'intelligence' || 'hourly' }}
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL }}
