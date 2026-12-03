@@ -163,6 +163,7 @@ export function createVisitCatchup({ region, request, openArticle }) {
   function renderAnswer(result, rows) {
     answer.replaceChildren();
     if (!result) return false;
+    const highlights = result.status === "source_highlights";
     const records = new Map(rows.map(row => [row.id, row]));
     const list = element("ol", "visit-catchup-claims");
     for (const claim of result.claims || []) {
@@ -173,7 +174,7 @@ export function createVisitCatchup({ region, request, openArticle }) {
       if (claim.kind === "analysis") item.append(element("p", "visit-catchup-change", "Interpretation"));
       const text = element("p", "", claim.text);
       text.dir = "auto";
-      item.append(text);
+      if (!highlights) item.append(text);
       for (const [index, row] of citations.entries()) {
         const attribution = sourceAttribution(row);
         const quote = claim.quotes?.[index];
@@ -191,7 +192,7 @@ export function createVisitCatchup({ region, request, openArticle }) {
       list.append(item);
     }
     if (!list.childElementCount) return false;
-    answer.append(element(sectionHeading, "visit-catchup-subheading", "AI summary"), list);
+    answer.append(element(sectionHeading, "visit-catchup-subheading", highlights ? "Source highlights" : "AI summary"), list);
     if (result.limitations) answer.append(element("p", "visit-catchup-note", result.limitations));
     return true;
   }
@@ -199,7 +200,8 @@ export function createVisitCatchup({ region, request, openArticle }) {
   function renderSnapshot() {
     renderPeriod();
     const rows = snapshot?.evidence || [];
-    const summarized = renderAnswer(snapshot?.answer, rows);
+    const rendered = renderAnswer(snapshot?.answer, rows);
+    const summarized = rendered && snapshot.answer.status !== "source_highlights";
     renderSources(rows);
     analyze.hidden = !rows.some(row => row.excerpt);
     analyze.disabled = false;
@@ -208,10 +210,10 @@ export function createVisitCatchup({ region, request, openArticle }) {
     retry.hidden = true;
     refresh.hidden = false;
     notice.textContent = snapshot?.notice || "";
-    status.textContent = summarized ? "Cited AI summary ready." : rows.length ?
+    status.textContent = summarized ? "Cited AI summary ready." : rendered ? "Source highlights are ready." : rows.length ?
       `${rows.length} ${rows.length === 1 ? "development" : "developments"} in this period.` :
       "No developments from the archive in this period.";
-    return summarized;
+    return rendered;
   }
 
   async function load(useAI = false) {

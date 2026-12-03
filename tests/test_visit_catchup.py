@@ -120,16 +120,19 @@ def test_explicit_synthesis_validates_citations_and_retains_evidence_on_failure(
     row = publish(store, "launch", "A chipmaker launches an enterprise processor",
                   excerpt="The processor ships to enterprise customers this month.")
     body = {"analyze": True, "since": "2026-11-18T00:00:00Z", "as_of": NOW.isoformat()}
+    monkeypatch.setattr(research, "ai_enabled", lambda: False)
     disabled = client.post(ENDPOINT, json=body).json()
-    assert disabled["answer"]["status"] == "unavailable"
-    monkeypatch.setenv("OPENAI_API_KEY", "mock-key")
-    monkeypatch.setenv("NEWS_AI_RESEARCH", "1")
+    assert disabled["answer"]["status"] == "source_highlights"
+    assert disabled["answer"]["claims"] == [
+        {"kind": "fact", "text": row["description"], "source_ids": [row["id"]], "quotes": [row["description"]]},
+    ]
+    monkeypatch.setattr(research, "ai_enabled", lambda: True)
     monkeypatch.setattr(research, "generate_response", lambda *args, **kwargs: json.dumps({
         "status": "answered", "claims": [{"kind": "fact", "text": "A different claim.", "source_ids": ["invented"],
             "quotes": [row["description"]]}],
         "limitations": "Based on supplied reporting."}))
     rejected = client.post(ENDPOINT, json=body).json()
-    assert rejected["answer"]["status"] == "unavailable"
+    assert rejected["answer"] == disabled["answer"]
     assert rejected["evidence"] == disabled["evidence"]
 
     monkeypatch.setattr(research, "generate_response", lambda *args, **kwargs: json.dumps({
@@ -137,7 +140,7 @@ def test_explicit_synthesis_validates_citations_and_retains_evidence_on_failure(
             "source_ids": [row["id"]], "quotes": ["A quotation absent from the source excerpt."]}],
         "limitations": "Based on the publisher excerpt."}))
     rejected = client.post(ENDPOINT, json=body).json()
-    assert rejected["answer"]["status"] == "unavailable"
+    assert rejected["answer"] == disabled["answer"]
     assert rejected["evidence"] == disabled["evidence"]
 
     def respond(payload, _system, schema, **_kwargs):
@@ -145,7 +148,7 @@ def test_explicit_synthesis_validates_citations_and_retains_evidence_on_failure(
         assert request["task"] == "visit_catchup"
         assert [item["id"] for item in request["evidence"]] == [row["id"]]
         quote_schema = schema.model_json_schema()["$defs"]["ResearchClaim"]["properties"]["quotes"]["items"]
-        assert quote_schema == {"const": row["description"], "type": "string"}
+        assert quote_schema == {"type": "string"}
         return json.dumps({"status": "answered", "claims": [{"kind": "fact", "text": row["description"],
             "source_ids": [row["id"]], "quotes": [row["description"]]}], "limitations": "Based on the publisher excerpt."})
 
@@ -154,6 +157,32 @@ def test_explicit_synthesis_validates_citations_and_retains_evidence_on_failure(
     assert answer["window"] == "since_visit" and answer["answer"]["status"] == "answered"
     assert answer["answer"]["claims"][0]["source_ids"] == [row["id"]]
     assert answer["evidence"] == disabled["evidence"]
+
+
+def test_full_catchup_keeps_long_publisher_excerpts_out_of_provider_schema(archive, monkeypatch):
+    store, client = archive
+    for i, feed in enumerate(("the-verge", "wired", "bbc-tech", "ars-technica", "techcrunch", "9to5google",
+                              "tech-eu", "itnews-au")):
+        publish(store, f"story-{i}", f"Cloud safety policy released for region {i}", feed=feed,
+                excerpt=f"The publisher reported development {i} and " + "detailed technical information " * 11 + ".")
+    monkeypatch.setattr(research, "ai_enabled", lambda: True)
+    monkeypatch.setattr(research, "reserve", lambda *_: True)
+
+    def respond(payload, _system, schema, **_kwargs):
+        rows = json.loads(payload)["evidence"]
+        assert len(rows) == 8
+        assert all(len(row["excerpt"]) > 256 for row in rows)
+        encoded_schema = json.dumps(schema.model_json_schema())
+        assert "detailed technical information" not in encoded_schema
+        assert schema.model_json_schema()["$defs"]["ResearchClaim"]["properties"]["quotes"]["items"] == {"type": "string"}
+        quote = rows[0]["excerpt"][:70]
+        return json.dumps({"status": "answered", "limitations": "Based on the cited report.",
+                           "claims": [{"kind": "fact", "text": quote, "source_ids": [rows[0]["id"]], "quotes": [quote]}]})
+
+    monkeypatch.setattr(research, "generate_response", respond)
+    response = client.post(ENDPOINT, json={"analyze": True})
+    assert response.status_code == 200, response.text
+    assert response.json()["answer"]["status"] == "answered"
 
 
 def test_evidence_falls_back_to_publications_when_event_index_is_unavailable(archive, monkeypatch):

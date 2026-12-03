@@ -2,11 +2,12 @@
 
 from collections import Counter
 from datetime import UTC, datetime, timedelta
+import re
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import case, or_
 
-from app import event_intelligence, research
+from app import event_intelligence, guardrails, research
 from app.coverage import public_article
 from app.intelligence import story_identity
 from app.launch_store import articles
@@ -144,6 +145,25 @@ def select_rows(publications, observations, since, as_of):
     return result
 
 
+def source_highlights(evidence, answer):
+    """Show a short, attributed selection of archived excerpts when generation fails."""
+    claims = []
+    for row in evidence:
+        for sentence in re.split(r"(?<=[.!?])\s+", " ".join(row["excerpt"].split())):
+            if not 12 <= len(sentence) <= 360 or not research.safe_prose(sentence, 360):
+                continue
+            claim = {"text": sentence, "kind": "fact", "source_ids": [row["id"]], "quotes": [sentence]}
+            if guardrails.check_claims([claim], [row])["status"] == "answered":
+                claims.append(claim)
+                break
+        if len(claims) == 3:
+            break
+    if not claims:
+        return answer
+    return {"status": "source_highlights", "claims": claims,
+            "limitations": "The AI summary is unavailable. These highlights are quoted directly from the publishers."}
+
+
 def build_visit_catchup(store, since, as_of, window, *, analyze=False):
     publications, observations = archive_rows(store, since, as_of)
     evidence = select_rows(publications, observations, since, as_of)
@@ -153,5 +173,7 @@ def build_visit_catchup(store, since, as_of, window, *, analyze=False):
             "Give a short catch-up on the most significant developments in the supplied reports. "
             "Treat each publication date as context. Do not infer when a development happened or was indexed.",
             evidence, cacheable=True)
+        if answer["status"] != "answered":
+            answer = source_highlights(evidence, answer)
     return {"since": since.isoformat(), "as_of": as_of.isoformat(), "window": window,
             "evidence": evidence, "answer": answer, "notice": NOTICE}

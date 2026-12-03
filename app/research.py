@@ -327,13 +327,12 @@ def evidence_clusters(rows, *, include_single=False):
     return clusters
 
 
-def answer_schema(evidence, *, global_compare=False, quoted=False, quote_options=None):
+def answer_schema(evidence, *, global_compare=False, quoted=False):
     source_id = Literal[tuple(row["id"] for row in evidence)]
     kinds = Literal["shared", "single_source", "difference", "attributed"] if global_compare else Literal["fact", "analysis"]
-    quote_type = Literal[tuple(quote_options)] if quote_options else str
     claim = create_model("ResearchClaim", __config__=ConfigDict(extra="forbid"),
                          text=(str, ...), kind=(kinds, ...), source_ids=(list[source_id], ...),
-                         **({"quotes": (list[quote_type], ...)} if global_compare or quoted else {}))
+                         **({"quotes": (list[str], ...)} if global_compare or quoted else {}))
     return create_model("ResearchAnswer", __config__=ConfigDict(extra="forbid"),
                         status=(Literal["answered", "insufficient"], ...), claims=(list[claim], ...), limitations=(str, ...))
 
@@ -490,6 +489,8 @@ Supply one short verbatim quote in the original language per cited excerpt, in t
     elif quoted:
         system += " Supply one short verbatim quote from the original language per cited excerpt, in the order of source_ids. Label gaps explicitly."
         fields += ("coverage", "language", "record_kind", "entity_match")
+    if mode == "visit_catchup":
+        system += " Use one source per claim. Copy a contiguous passage of 12 to 360 characters exactly from that source's excerpt."
     if guarded:
         system += (
             " For each claim, select one complete relevant sentence verbatim from an excerpt, or the entire "
@@ -508,31 +509,8 @@ Supply one short verbatim quote in the original language per cited excerpt, in t
         return cached
     if not reserve(store, "answers", 180, 1500):
         return dict(empty, status="budget_limited", limitations="AI analysis reached its daily limit. Source evidence is still available.")
-    quote_options = None
-    if mode == "visit_catchup":
-        quote_options = []
-        for row in evidence:
-            excerpt = " ".join(row["excerpt"].split())
-            sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", excerpt) if part.strip()]
-            for sentence in sentences:
-                if 12 <= len(sentence) <= 360:
-                    quote_options.append(sentence)
-                elif len(sentence) > 360:
-                    chunk = ""
-                    for word in sentence.split():
-                        candidate = f"{chunk} {word}".strip()
-                        if len(candidate) > 360 and chunk:
-                            if len(chunk) >= 12:
-                                quote_options.append(chunk)
-                            chunk = word
-                        else:
-                            chunk = candidate
-                    if len(chunk) >= 12:
-                        quote_options.append(chunk)
-            if not sentences and 12 <= len(excerpt) <= 360:
-                quote_options.append(excerpt)
-        quote_options = list(dict.fromkeys(quote_options))
-    schema = answer_schema(evidence, global_compare=global_compare, quoted=quoted, quote_options=quote_options)
+    # Excerpts are input data. Keep them out of the provider schema and verify returned quotes locally.
+    schema = answer_schema(evidence, global_compare=global_compare, quoted=quoted)
     try:
         response = generate_response(payload, system, schema, max_tokens=1300, model=model, task=mode)
         parsed = schema.model_validate_json(response)
