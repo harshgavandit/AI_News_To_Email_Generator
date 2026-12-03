@@ -3,8 +3,10 @@
 import json
 import time
 from datetime import UTC, datetime, timedelta
+from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import curiosity, curiosity_api, server, snapshots
 from app.launch_store import Store
@@ -100,16 +102,22 @@ def test_site_serves_the_snapshot_without_computing(tmp_path, monkeypatch):
     assert client.get("/api/curiosity/cards?limit=12").json()["cards"]
 
 
-def test_old_or_missing_snapshots_fall_back_to_computing(tmp_path, monkeypatch, caplog):
-    store = archive(tmp_path, monkeypatch)
+def test_snapshot_storage_failure_logs_only_error_type(caplog):
+    store = Mock()
+    store.engine.connect.side_effect = SQLAlchemyError("storage unavailable")
     with caplog.at_level("INFO", logger=snapshots.__name__):
-        assert snapshots.read(store, "headlines") is None, "no table yet"
+        assert snapshots.read(store, "headlines") is None
     messages = [
         record.getMessage()
         for record in caplog.records
         if record.name == snapshots.__name__
     ]
-    assert messages == ["snapshot_unavailable error_type=OperationalError"]
+    assert messages == ["snapshot_unavailable error_type=SQLAlchemyError"]
+
+
+def test_old_or_missing_snapshots_fall_back_to_computing(tmp_path, monkeypatch):
+    store = archive(tmp_path, monkeypatch)
+    assert snapshots.read(store, "headlines") is None, "no snapshot yet"
     snapshots.write(
         store,
         "headlines",
