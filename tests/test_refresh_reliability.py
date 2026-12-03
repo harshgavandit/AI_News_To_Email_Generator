@@ -17,7 +17,6 @@ SWEEP = "/api/jobs/refresh?run=scheduled"
 JOB_HEADERS = {"Authorization": "Bearer scoped-refresh-for-tests"}
 OWNER_HEADERS = {"Authorization": "Bearer owner-key-for-tests-0123456789abcdef0123"}
 VERCEL_HEADERS = {"Authorization": "Bearer cron-secret-for-tests"}
-VERCEL_SWEEP = "/api/jobs/feed-sweep"
 MORNING = datetime(2026, 11, 17, 2, 30, tzinfo=UTC)
 EVENING = MORNING + timedelta(hours=12)
 
@@ -320,27 +319,15 @@ def test_sweeps_check_the_full_catalog_once_each_and_respect_boundaries(archive,
         assert client.get(SWEEP, headers=JOB_HEADERS).json() == {"status": "closed", "scheduled_at": scheduled.isoformat()}
         assert client.post("/api/admin/refresh?source=bbc-tech", headers=OWNER_HEADERS).json()["status"] == "closed"
         daily_clock(scheduled)
-        headers = {**VERCEL_HEADERS, "ce-vssscheduledat": scheduled.isoformat()}
-        assert client.post(VERCEL_SWEEP, headers={**headers, **JOB_HEADERS}).status_code == 401
-        late = {**headers, "ce-vssscheduledat": (scheduled - timedelta(hours=12)).isoformat()}
-        assert client.post(VERCEL_SWEEP, headers=late).status_code == 503
         for path in ("/api/jobs/refresh", "/api/jobs/refresh?fallback=02"):
             assert client.get(path, headers=JOB_HEADERS).json() == {"status": "inactive"}
         assert not attempts
-        response = client.post(VERCEL_SWEEP, headers=headers)
-        assert response.status_code == 200
-        result = response.json()["vercel_feeds"]
-        assert result["remaining"] == 0
-        assert not result["unconfirmed"]
-        assert result["checked"] == len(sources & server.VERCEL_FETCHED)
-        assert client.post(VERCEL_SWEEP, headers=headers).json()["status"] == "complete"
+        # GitHub's runner checks every publisher; Vercel fetches nothing.
         from scripts import run_publisher_sweep
         assert run_publisher_sweep.sweep("full", 600)["remaining"] == 0
         assert client.get(SWEEP, headers=JOB_HEADERS).json()["status"] == "complete"
         assert len(attempts) == len(sources) and set(attempts) == sources
         daily_clock(scheduled + timedelta(minutes=45))
-        # Vercel's delivery is refused after its window; the follow-up may still finish the sweep.
-        assert client.post(VERCEL_SWEEP, headers=headers).status_code == 503
         assert client.get(SWEEP, headers=JOB_HEADERS).json()["status"] == "complete"
         assert len(attempts) == len(sources)
         assert client.get("/api/ready").json()["freshness"]["counts"]["fresh"] == len(sources)
@@ -350,16 +337,9 @@ def test_sweeps_check_the_full_catalog_once_each_and_respect_boundaries(archive,
 def test_publisher_followup_drains_only_inside_the_two_daily_sweep_windows():
     root = Path(__file__).resolve().parents[1]
     config = json.loads((root / "vercel.json").read_text(encoding="utf-8"))
-    assert config["schedules"] == {"publisher-feed-sweep": {
-        "schedule": "0 8,20 * * *", "timezone": "Asia/Kolkata",
-        "path": VERCEL_SWEEP, "requestMethod": "POST",
-    }, "morning-brief-delivery": {
-        "schedule": "15 8 * * *", "timezone": "Asia/Kolkata",
-        "path": "/api/jobs/morning-brief", "requestMethod": "POST",
-    }}
-    assert all(item["path"].startswith("/api/jobs/intelligence") for item in config["crons"])
+    assert "schedules" not in config and "crons" not in config
     workflow = (root / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
-    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  mail:\n", 1)[0]
+    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  site-jobs:\n", 1)[0]
     assert "github.event_name == 'workflow_dispatch'" in refresh_job
     assert "- cron: '30 2,14 * * *'" in workflow
     assert "github.event.schedule == '30 2,14 * * *'" in refresh_job
@@ -447,7 +427,7 @@ def test_github_starts_both_ist_sweep_windows():
     from app.ingestion import latest_sweep
     root = Path(__file__).resolve().parents[1]
     workflow = (root / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
-    minute, hours = workflow.split("- cron: '", 2)[2].split("'", 1)[0].split()[:2]
+    minute, hours = workflow.split("- cron: '", 1)[1].split("'", 1)[0].split()[:2]
     for hour in map(int, hours.split(",")):
         fired = datetime(2026, 11, 21, hour, int(minute), tzinfo=timezone.utc)
         opened = latest_sweep(fired)
@@ -457,7 +437,7 @@ def test_github_starts_both_ist_sweep_windows():
 def test_follow_up_waits_for_a_running_vercel_batch():
     root = Path(__file__).resolve().parents[1]
     workflow = (root / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
-    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  mail:\n", 1)[0]
+    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  site-jobs:\n", 1)[0]
     assert "scripts.run_publisher_sweep --run full" in refresh_job
     from scripts import run_publisher_sweep
     assert run_publisher_sweep.LEASE_WAIT_SECONDS == 30
@@ -515,13 +495,16 @@ def test_late_follow_up_finishes_the_same_sweep_once_and_closes_before_the_next(
 def test_second_follow_up_cron_covers_skipped_github_runs():
     root = Path(__file__).resolve().parents[1]
     workflow = (root / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
-    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  mail:\n", 1)[0]
-    assert "- cron: '17 5,17 * * *'" in workflow
-    assert "github.event.schedule == '17 5,17 * * *'" in refresh_job
+    refresh_job = workflow.split("  refresh:\n", 1)[1].split("  site-jobs:\n", 1)[0]
+    assert "- cron: '47 */2 * * *'" in workflow
+    assert "github.event.schedule == '47 */2 * * *'" in refresh_job
     from app.ingestion import SWEEP_CATCHUP, latest_sweep
-    for hour in (5, 17):
-        fired = datetime(2026, 11, 21, hour, 17, tzinfo=UTC)
-        assert fired - latest_sweep(fired) < SWEEP_CATCHUP - timedelta(hours=1)
+    for opened_hour in (2, 14):
+        opened = datetime(2026, 11, 21, opened_hour, 30, tzinfo=UTC)
+        # Every follow-up that fires while this sweep can still be finished.
+        follow_ups = [datetime(2026, 11, 21, hour, 47, tzinfo=UTC) for hour in range(0, 24, 2)]
+        inside = [fired for fired in follow_ups if latest_sweep(fired) == opened and fired - opened < SWEEP_CATCHUP]
+        assert len(inside) >= 5, "a skipped scheduled run is recovered several times before the window closes"
 
 
 def test_unfinished_sweep_hands_off_to_a_continuation_run(archive, monkeypatch, daily_clock):
@@ -583,15 +566,9 @@ def test_continuation_runs_respect_the_sweep_window(archive, monkeypatch, daily_
     assert client.get("/api/jobs/refresh?run=continue").status_code == 401
 
 
-def test_morning_briefs_have_their_own_vercel_schedule_and_hourly_release(archive, monkeypatch):
+def test_intelligence_endpoint_still_releases_due_briefs_when_called(archive, monkeypatch):
+    """Nothing schedules the endpoint any more, but a manual call keeps its old behaviour."""
     store, client = archive
-    calls = []
-    monkeypatch.setattr(server, "run_morning_delivery", lambda: calls.append("mail") or {"sent": 1, "unconfirmed": 0})
-    assert client.post("/api/jobs/morning-brief").status_code == 401
-    assert client.post("/api/jobs/morning-brief", headers=JOB_HEADERS).status_code == 401, "only Vercel's cron secret"
-    assert client.post("/api/jobs/morning-brief", headers=VERCEL_HEADERS).json() == {"sent": 1, "unconfirmed": 0}
-    assert calls == ["mail"]
-    # The hourly intelligence cron releases briefs due in readers' own time zones.
     monkeypatch.setenv("VERCEL_ENV", "production")
     handoffs = []
     monkeypatch.setattr(server, "hand_off", lambda path, params=None, *, label: handoffs.append(path) or True)
@@ -604,12 +581,12 @@ def test_morning_briefs_have_their_own_vercel_schedule_and_hourly_release(archiv
 
 
 def test_github_no_longer_polls_vercel_every_five_minutes():
-    """Five-minute polling used most of the Vercel Hobby Active CPU allowance."""
+    """Five-minute polling used most of the Vercel Hobby Active CPU allowance; now nothing calls Vercel."""
     root = Path(__file__).resolve().parents[1]
     workflow = (root / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
     crons = [line.split("'")[1] for line in workflow.splitlines() if line.strip().startswith("- cron:")]
     for cron in crons:
-        minute, hour = cron.split()[:2]
-        assert "/" not in minute and hour != "*", cron
-    intelligence = workflow.split("  intelligence:\n", 1)[1].split("  priority:\n", 1)[0]
-    assert "if: inputs.intelligence_only" in intelligence
+        assert "/" not in cron.split()[0], cron
+    assert "vercel.app" not in workflow and "curl" not in workflow
+    site_jobs = workflow.split("  site-jobs:\n", 1)[1].split("  priority:\n", 1)[0]
+    assert "inputs.intelligence_only" in site_jobs and "scripts.run_site_jobs" in site_jobs

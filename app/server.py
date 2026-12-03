@@ -49,8 +49,8 @@ from app.discovery import (
 from app.web_digest import build_digest
 from app.world_edition import build_world, select_world
 from app.services.email import send_email
-from app.ingestion import (PRIORITY_SOURCE_IDS, PRIORITY_WINDOW, SWEEP_CATCHUP, SWEEP_INTERVAL, SWEEP_WINDOW, VERCEL_FETCHED,
-                           feed_freshness, latest_priority_check, latest_sweep, refresh_sources, runner_excluded,
+from app.ingestion import (PRIORITY_SOURCE_IDS, PRIORITY_WINDOW, SWEEP_CATCHUP, SWEEP_INTERVAL, SWEEP_WINDOW,
+                           feed_freshness, latest_priority_check, latest_sweep, refresh_sources,
                            source_catalog, sweep_plan)
 from app.headlines import HEADLINE_HOURS, build_headlines, frontpage_signals
 from app.briefing import build_briefing
@@ -1061,20 +1061,8 @@ def morning_job(authorization: str | None = Header(default=None)):
     return run_morning_delivery()
 
 
-# Vercel starts this at 08:15 IST in case the 08:00 sweep could not hand off to mail itself.
-# Subscriptions that already went out are not due again, so a second trigger sends nothing.
-@app.post("/api/jobs/morning-brief")
-def scheduled_morning_brief(authorization: str | None = Header(default=None)):
-    secret = os.getenv("CRON_SECRET", "")
-    if len(secret) < 16 or not hmac.compare_digest(authorization or "", f"Bearer {secret}"):
-        raise HTTPException(401, "Unauthorized.")
-    if os.getenv("VERCEL_ENV") in {"preview", "development"}:
-        return {"status": "inactive"}
-    return run_morning_delivery()
-
-
 def run_morning_delivery():
-    if not public_mail.ready():
+    if not public_mail.delivery_ready():
         return {"status": "disabled"}
     store = source_store()
 
@@ -1095,7 +1083,7 @@ def mail_job_health(authorization: str | None = Header(default=None)):
     require_job_secret(authorization)
     capacity = mail_capacity()
     return {"mode": "batch" if batch_sender() and os.getenv("MAIL_PILOT_MODE") != "1" else "single",
-            "sending_enabled": public_mail.ready(), "delivery_events_configured": public_mail.has_delivery_tracking(),
+            "sending_enabled": public_mail.delivery_ready(), "delivery_events_configured": public_mail.has_delivery_tracking(),
             "outbound_daily_limit": capacity.outbound, "digest_daily_limit": capacity.digests,
             **source_store().mail_backlog(time.time())}
 
@@ -1162,67 +1150,6 @@ def refresh_job(run: str | None = None, hop: Annotated[int, Query(ge=0, le=SWEEP
     return run_sweep()
 
 
-GITHUB_SWEEP_WORKFLOW = "refresh-feeds.yml"
-GITHUB_REPOSITORY = re.compile(r"[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}")
-
-
-def dispatch_github_sweep():
-    """Start the publisher sweep on GitHub Actions; returns True once GitHub accepted it.
-
-    Fetching and parsing about a thousand feeds used most of Vercel's Hobby Active CPU
-    allowance. With GITHUB_SWEEP_TOKEN set (a fine-grained token with Actions read and
-    write on this repository only), Vercel's schedule just starts the GitHub run, which
-    fetches feeds and writes to the same database. Without it, or if GitHub refuses,
-    GitHub's own schedules still start the full sweep.
-    """
-    token = os.getenv("GITHUB_SWEEP_TOKEN", "")
-    repository = os.getenv("GITHUB_SWEEP_REPOSITORY", "harshgavandit/AI_News_To_Email_Generator")
-    if len(token) < 20 or not GITHUB_REPOSITORY.fullmatch(repository):
-        return False
-    try:
-        reply = httpx.post(f"https://api.github.com/repos/{repository}/actions/workflows/{GITHUB_SWEEP_WORKFLOW}/dispatches",
-                           headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                                    "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "InformaAI-jobs/1.0"},
-                           json={"ref": "main", "inputs": {"feeds_only": "true"}},
-                           timeout=httpx.Timeout(10, connect=5), follow_redirects=False)
-    except httpx.HTTPError as error:
-        logger.warning("github_sweep_dispatch_failed error_type=%s", type(error).__name__)
-        return False
-    if reply.status_code != 204:
-        logger.warning("github_sweep_dispatch_failed status=%s", reply.status_code)
-        return False
-    return True
-
-
-@app.post("/api/jobs/feed-sweep")
-def scheduled_feed_sweep(response: Response, authorization: str | None = Header(default=None),
-                         scheduled_at: str = Header(alias="ce-vssscheduledat", max_length=48)):
-    secret = os.getenv("CRON_SECRET", "")
-    if len(secret) < 16 or not hmac.compare_digest(authorization or "", f"Bearer {secret}"):
-        raise HTTPException(401, "Unauthorized.")
-    if os.getenv("VERCEL_ENV") in {"preview", "development"}:
-        return {"status": "inactive"}
-    try:
-        scheduled = datetime.fromisoformat(scheduled_at)
-    except ValueError as exc:
-        raise HTTPException(422, "Invalid sweep time.") from exc
-    now = datetime.now(timezone.utc)
-    if latest_sweep(now) != scheduled or now >= scheduled + SWEEP_WINDOW:
-        response.status_code = 503
-        return {"status": "closed", "scheduled_at": (latest_sweep(now) + SWEEP_INTERVAL).isoformat()}
-    # Never fall back to running the full catalog on the web deployment. A slow sweep
-    # can exhaust the same compute allowance that serves readers.
-    own = run_sweep(expected_slot=scheduled, source_ids=VERCEL_FETCHED)
-    dispatched = dispatch_github_sweep()
-    result = {"status": "dispatched" if dispatched else own["status"], "runner": "github",
-              "scheduled_at": scheduled.isoformat(), "vercel_feeds": own}
-    if own["status"] == "already_started" or own.get("remaining") or own.get("unconfirmed"):
-        response.status_code = 503
-    logger.info("publisher_sweep scheduled=%s github_dispatched=%s vercel_feeds=%s",
-                scheduled.isoformat(), dispatched, own)
-    return result
-
-
 def run_sweep(*, source=None, source_ids=None, owner=False, expected_slot=None, priority=False, continuation=False):
     """Check publishers once per slot: every source at 08:00/20:00 IST, the busiest also at 02:00/14:00 IST."""
     now = datetime.now(timezone.utc)
@@ -1233,9 +1160,6 @@ def run_sweep(*, source=None, source_ids=None, owner=False, expected_slot=None, 
     full_sweep = source_ids is None and not priority
     if priority:
         source_ids = PRIORITY_SOURCE_IDS
-    if excluded := runner_excluded():
-        # The GitHub runner leaves publishers that refuse its network to Vercel.
-        source_ids = (frozenset(BY_ID) if source_ids is None else frozenset(source_ids)) - excluded
     closes = scheduled + window
     next_sweep = (scheduled + SWEEP_INTERVAL).isoformat()
     if now >= closes or (expected_slot is not None and expected_slot != scheduled):

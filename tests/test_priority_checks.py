@@ -78,9 +78,9 @@ def test_catalog_describes_four_daily_checks_for_priority_sources(archive, daily
     assert quiet["next_check_at"] == (MORNING + timedelta(hours=12)).isoformat()
 
 
-def test_github_starts_priority_runs_inside_their_window_and_vercel_schedule_is_unchanged():
+def test_github_starts_priority_runs_inside_their_window_and_vercel_schedules_nothing():
     config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
-    assert config["schedules"]["publisher-feed-sweep"]["schedule"] == "0 8,20 * * *"
+    assert "schedules" not in config and "crons" not in config
     workflow = (ROOT / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8")
     assert "- cron: '32 8,20 * * *'" in workflow
     for hour in (8, 20):

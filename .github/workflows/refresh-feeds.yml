@@ -1,20 +1,20 @@
 name: Refresh world tech feeds
 on:
   schedule:
-    # Backup for morning mail only, every three hours. Vercel's hourly intelligence crons
-    # already release due briefs and update the index; polling Vercel every five minutes
-    # used most of the Hobby plan's Active CPU allowance (paused on 23 November).
-    - cron: '23 */3 * * *'
-    # Start the two full sweeps directly on GitHub, even when Vercel is unavailable.
-    # 02:30 and 14:30 UTC are 08:00 and 20:00 IST.
+    # Every scheduled job runs here on GitHub against the production database. Vercel only
+    # builds the latest commit and serves pages and API requests; it starts no work itself.
+    # Full sweeps start at 02:30 and 14:30 UTC (08:00 and 20:00 IST).
     - cron: '30 2,14 * * *'
     # Light checks of the busiest newsrooms, advisories and status pages between full
     # sweeps: 20:32 and 08:32 UTC are 02:02 and 14:02 IST (each window is two hours).
     - cron: '32 8,20 * * *'
-    # GitHub often starts scheduled jobs hours late or skips them, so a second follow-up
-    # (05:17 and 17:17 UTC = 10:47 and 22:47 IST) finishes the same sweep if the first did not.
-    # Each source is still checked once per sweep; with nothing left, this run takes seconds.
-    - cron: '17 5,17 * * *'
+    # GitHub often starts scheduled jobs hours late or skips them. A follow-up every two
+    # hours finishes or starts the current sweep if the scheduled run did not; each source
+    # is still checked once per sweep, so with nothing left this run takes seconds.
+    - cron: '47 */2 * * *'
+    # Hourly: morning briefs that fell due at 08:00 in readers' time zones, then watches,
+    # alerts, the AI index and briefing, device alerts and editor drafts.
+    - cron: '7 * * * *'
   workflow_dispatch:
     inputs:
       feeds_only:
@@ -22,7 +22,7 @@ on:
         type: boolean
         default: true
       intelligence_only:
-        description: Update the search index and intelligence briefing only
+        description: Run the hourly intelligence update only (watches, alerts, AI index and briefing)
         type: boolean
         default: false
       run:
@@ -39,7 +39,7 @@ concurrency:
 jobs:
   refresh:
     # Scheduled, dispatched and recovery runs share the same archive lease and sweep slot.
-    if: (github.event_name == 'workflow_dispatch' && !inputs.intelligence_only && inputs.run != 'priority') || (github.event_name == 'schedule' && (github.event.schedule == '30 2,14 * * *' || github.event.schedule == '17 5,17 * * *'))
+    if: (github.event_name == 'workflow_dispatch' && !inputs.intelligence_only && inputs.run != 'priority') || (github.event_name == 'schedule' && (github.event.schedule == '30 2,14 * * *' || github.event.schedule == '47 */2 * * *'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -56,20 +56,29 @@ jobs:
           python -m pip install uv
           uv sync --frozen --no-dev
       - name: Check published sources
-        # Feeds are fetched here and written to the production database, so Vercel's
-        # Active CPU allowance does not limit the size of the source catalog.
-        # Each source is still checked once per sweep; a run started while another is
-        # working waits for its lease.
+        # Feeds are fetched here and written to the production database; Vercel fetches
+        # nothing. Each source is still checked once per sweep; a run started while another
+        # is working waits for its lease. When the sweep has checked every feed, this job
+        # sends the morning briefs that are due so they carry its news.
         env:
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           INFORMA_GITHUB_RELEASE_TOKEN: ${{ github.token }}
-          FEED_REFRESH_SECRET: ${{ secrets.FEED_REFRESH_SECRET }}
           FEEDS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.feeds_only }}
-          # Publishers that refuse GitHub's network are fetched by Vercel (app/ingestion.py).
-          INFORMA_SWEEP_RUNNER: github
+          # Production behaviour: no local diagnostics in stored text.
+          VERCEL: '1'
           PUBLIC_ORIGIN: https://getinformdaily.com
+          PUBLIC_EMAIL_ENABLED: ${{ secrets.PUBLIC_EMAIL_ENABLED }}
+          MAIL_PILOT_MODE: ${{ secrets.MAIL_PILOT_MODE }}
+          MAIL_SESSION_SECRET: ${{ secrets.MAIL_SESSION_SECRET }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MY_EMAIL: ${{ secrets.MY_EMAIL }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
         shell: bash
         run: |
           args=()
@@ -97,75 +106,46 @@ jobs:
             reports/media-*.json
             reports/publisher-discovery.json
           retention-days: 14
-  mail:
-    if: github.event.schedule == '23 */3 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.intelligence_only && !inputs.feeds_only && inputs.run != 'priority')
+  site-jobs:
+    # Morning mail and the intelligence update run here, not on Vercel.
+    if: github.event.schedule == '7 * * * *' || (github.event_name == 'workflow_dispatch' && (inputs.intelligence_only || (!inputs.feeds_only && inputs.run != 'priority')))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      FEED_REFRESH_SECRET: ${{ secrets.FEED_REFRESH_SECRET }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - name: Process opted-in morning briefs
-        shell: bash
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
         run: |
-          set -euo pipefail
-          curl --silent --show-error --fail --max-time 105 \
-            --header @- 'https://ai-news-to-email-generator.vercel.app/api/jobs/morning' \
-            <<< "Authorization: Bearer $FEED_REFRESH_SECRET" | jq -e \
-            'select(.status == "disabled" or (.sent >= 0 and .unconfirmed == 0))'
-          health=$(curl --silent --show-error --fail --max-time 15 \
-            --header @- 'https://ai-news-to-email-generator.vercel.app/api/jobs/mail-health' \
-            <<< "Authorization: Bearer $FEED_REFRESH_SECRET")
-          jq -e '.mode and (.due >= 0) and (.queued >= 0)' <<< "$health"
-          jq '{mode, sending_enabled, delivery_events_configured, digest_daily_limit, due, queued}' <<< "$health"
-          if jq -e '[.oldest_due_seconds, .oldest_queued_seconds] | max > 900' <<< "$health" > /dev/null; then
-            echo '::error::Morning mail backlog is more than 15 minutes old.'
-            exit 1
-          fi
-  intelligence:
-    if: inputs.intelligence_only
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    env:
-      FEED_REFRESH_SECRET: ${{ secrets.FEED_REFRESH_SECRET }}
-    steps:
-      - name: Check topic alerts and update the intelligence briefing
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -z "$FEED_REFRESH_SECRET" ]]; then
-            echo '::error::FEED_REFRESH_SECRET is missing. See docs/LAUNCH.md.'
-            exit 1
-          fi
-          result=$(curl --silent --show-error --fail --max-time 80 \
-            --header @- 'https://ai-news-to-email-generator.vercel.app/api/jobs/intelligence' \
-            <<< "Authorization: Bearer $FEED_REFRESH_SECRET")
-          jq '{status, monitoring_status, watches_checked, alerts_created, index_status, indexed, brief_status, ai_issue,
-              push_status, push_sent, watch_agent_status, watch_agent_checked, watch_agent_alerts, watch_agent_candidates,
-              watch_agent_model_calls, editor_status, editor_candidates, editor_model_calls, editor_queued}' <<< "$result"
-          for part in push_status; do
-            if [[ $(jq -r ".$part // empty" <<< "$result") == failed ]]; then
-              echo "::warning::$part failed in the intelligence job; see the Vercel function logs. Feeds and mail are unaffected."
-            fi
-          done
-          issue=$(jq -r '.ai_issue // empty' <<< "$result")
-          case "$issue" in
-            authentication) echo '::error::OpenAI rejected OPENAI_API_KEY (401). Create a new key and update OPENAI_API_KEY in Vercel production, then redeploy. See docs/LAUNCH.md.' ;;
-            permission) echo '::error::The OpenAI key lacks permission for the configured models. Allow chat completions and embeddings for the key or project.' ;;
-            quota) echo '::error::The OpenAI account has no remaining quota or credit. Check billing on platform.openai.com.' ;;
-            model_unavailable) echo '::error::The configured OpenAI model is unavailable to this key. Check OPENAI_MODEL and NEWS_AI_ANALYSIS_MODEL.' ;;
-            "") ;;
-            *) echo "::warning::AI provider issue ($issue). Monitoring ran; AI indexing or the briefing will retry on the next run." ;;
-          esac
-          if [[ $(jq -r '.ai_action_required // false' <<< "$result") == true ]]; then
-            exit 1
-          fi
-          # Transient provider issues degrade AI output without failing the scheduled check.
-          jq -e '(.ai_issue != null) as $transient | (.status == "already_started") or (.status == "checked"
-            and (.index_status | IN("updated", "current", "disabled", "budget_limited")
-                 or ($transient and . == "provider_unavailable"))
-            and (.brief_status | IN("answered", "current", "disabled", "insufficient", "budget_limited")
-                 or ($transient and . == "unavailable")))' \
-            <<< "$result" > /dev/null
+          python -m pip install uv
+          uv sync --frozen --no-dev
+      - name: Send due morning briefs and update intelligence
+        env:
+          JOB: ${{ inputs.intelligence_only && 'intelligence' || (github.event_name == 'schedule' && 'hourly' || 'mail') }}
+          NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          NEWS_AI_VECTORS: ${{ secrets.NEWS_AI_VECTORS }}
+          NEWS_PUSH_VAPID_PRIVATE_KEY: ${{ secrets.NEWS_PUSH_VAPID_PRIVATE_KEY }}
+          # Production behaviour: no local diagnostics in stored text.
+          VERCEL: '1'
+          PUBLIC_ORIGIN: https://getinformdaily.com
+          PUBLIC_EMAIL_ENABLED: ${{ secrets.PUBLIC_EMAIL_ENABLED }}
+          MAIL_PILOT_MODE: ${{ secrets.MAIL_PILOT_MODE }}
+          MAIL_SESSION_SECRET: ${{ secrets.MAIL_SESSION_SECRET }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MY_EMAIL: ${{ secrets.MY_EMAIL }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: uv run --no-dev python -m scripts.run_site_jobs "$JOB"
   priority:
     if: github.event.schedule == '32 8,20 * * *' || (github.event_name == 'workflow_dispatch' && inputs.run == 'priority')
     runs-on: ubuntu-latest
@@ -187,5 +167,4 @@ jobs:
         # Unchecked sources are still covered by the next full sweep.
         env:
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
-          INFORMA_SWEEP_RUNNER: github
         run: uv run --no-dev python -m scripts.run_publisher_sweep --run priority --budget-minutes 15

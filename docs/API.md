@@ -178,8 +178,8 @@ an optional `source_ids` JSON list of up to 12 reviewed IDs.
 
 See [coverage investigation](COVERAGE-REPAIR.md) for discovery boundaries and verification.
 
-`POST /api/jobs/feed-sweep` requires the Vercel cron credential and scheduled
-time. It checks eligible feeds at 08:00 and 20:00 IST. Manual recovery through
+Publisher sweeps run on GitHub Actions at 08:00 and 20:00 IST
+(`python -m scripts.run_publisher_sweep`); Vercel schedules nothing. Manual recovery through
 `GET /api/jobs/refresh?run=scheduled` processes a bounded batch of the current
 sweep, up to 11 hours after it opens (GitHub's follow-up can start late). Responses include `checked`, `healthy`, `remaining` and per-source failure reasons.
 The database lease prevents overlapping batches and each enabled source can be
