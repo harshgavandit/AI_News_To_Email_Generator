@@ -545,6 +545,75 @@ test('a Research Desk catch-up opens in the existing verified email delivery flo
   } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
 });
 
+test('email verification loads Turnstile on request and removes canceled or completed checks', async () => {
+  const env = mount(html, 'https://informa.test/?ai-catchup=1#reading-room');
+  const fetchBefore = globalThis.fetch, intervalBefore = globalThis.setInterval;
+  globalThis.setInterval = () => 0;
+  sessionStorage.setItem('informa-ai-catchup-preview', JSON.stringify({
+    preview_id: 'catchup-preview-12345678901234567890', expires: Date.now() / 1000 + 600,
+    digest: { edition: 'catchup', introduction: { greeting: 'Catch up', introduction: 'New developments.' },
+      articles: [{ title: 'Cloud outage update', publisher: 'Original publisher', url: 'https://example.org/news' }],
+      html: '<p>Catch-up</p>', markdown: '# Catch-up' },
+  }));
+  const challenges = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const path = String(url);
+    let data = {};
+    if (path === '/api/mail/config') data = { enabled: true, verified: false, site_key: 'fixture-site-key' };
+    if (path === '/api/mail/challenge') challenges.push(JSON.parse(options.body));
+    if (path.startsWith('/api/news')) data = { ...catalog, articles: [], total: 0, facets: {} };
+    return new Response(JSON.stringify(data), { status: 200 });
+  };
+  const widgets = [];
+  const removed = [];
+  const loader = () => document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]');
+  const submit = id => document.getElementById(id).dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  try {
+    await import(`../../public/app.js?mail-verification=${Date.now()}`);
+    await until(() => document.querySelector('#preview .digest-item h3'));
+    document.getElementById('preview-email').value = 'reader@example.org';
+    submit('preview-send-form');
+    await until(() => document.getElementById('mail-dialog').open);
+    assert.equal(loader(), null);
+    submit('request-code');
+    await until(loader);
+    window.turnstile = {
+      render(_container, options) { widgets.push(options); return widgets.length; },
+      remove(id) { removed.push(id); },
+    };
+    window.onBriefTurnstileLoad();
+    await until(() => widgets.length === 1);
+    assert.equal(widgets[0].action, 'verify_email');
+    assert.equal(widgets[0].retry, 'never');
+    assert.equal(challenges.length, 0);
+    widgets[0]['error-callback']();
+    await until(() => document.getElementById('mail-status').textContent.includes('could not finish'));
+    assert.deepEqual(removed, [1]);
+
+    submit('request-code');
+    await until(() => widgets.length === 2);
+    document.getElementById('mail-close').click();
+    await until(() => removed.length === 2);
+    widgets[1].callback('late-token');
+    assert.equal(challenges.length, 0);
+
+    submit('preview-send-form');
+    await until(() => document.getElementById('mail-dialog').open);
+    assert.equal(widgets.length, 2);
+    submit('request-code');
+    await until(() => widgets.length === 3);
+    widgets[2].callback('fixture-token');
+    await until(() => !document.getElementById('verify-code').hidden);
+    assert.deepEqual(challenges, [{ email: 'reader@example.org', captcha: 'fixture-token' }]);
+    assert.deepEqual(removed, [1, 2, 3]);
+  } finally {
+    document.getElementById('mail-dialog').close();
+    globalThis.fetch = fetchBefore;
+    globalThis.setInterval = intervalBefore;
+    env.close();
+  }
+});
+
 test('monitoring views appear in the workspace and restore their search', async () => {
   const env = mount(html, 'https://informa.test/?q=kubernetes&window=7d');
   const fetchBefore = globalThis.fetch, intervalBefore = globalThis.setInterval;

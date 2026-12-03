@@ -181,6 +181,7 @@ test('a scoped search opens development results and can save the followed-update
     const data = path === '/api/intelligence/options' ? { topics: { software: 'Software' } } :
       path.startsWith('/api/intelligence/events?hours=12') ? { events: [{ id: 'd'.repeat(32),
         title: 'Cloud outage recovered', source_count: 2, updated_at: '2026-11-18' }] } :
+      path === '/api/mail/config' ? { verified: true } :
       options.method === 'PUT' ? { notice: 'Followed updates saved.' } : {};
     return { ok: true, json: async () => data };
   };
@@ -189,6 +190,7 @@ test('a scoped search opens development results and can save the followed-update
     await flush();
     const { document } = window;
     assert.match(document.getElementById('research-results').textContent, /Cloud outage recovered/);
+    assert.ok(calls.some(([path, method = 'GET']) => path === '/api/mail/radar' && method === 'GET'));
     assert.ok(calls.some(([path]) => path.includes('hours=12&topic=software&q=cloud+outage')));
     const articles = new URL(document.getElementById('search-articles').href);
     assert.deepEqual([articles.searchParams.get('q'), articles.searchParams.get('window'), articles.searchParams.get('topic')],
@@ -204,6 +206,26 @@ test('a scoped search opens development results and can save the followed-update
   } finally {
     window.close();
   }
+});
+
+test('an anonymous Research Desk keeps radar preferences local without requesting private routes', async () => {
+  const { window } = new JSDOM(markup, { url: 'https://informa.test/research.html', runScripts: 'outside-only' });
+  const calls = [];
+  window.readingGroups = readingGroups;
+  window.fetch = async (path) => {
+    calls.push(path);
+    return { ok: true, json: async () => path === '/api/mail/config' ? { verified: false } : {} };
+  };
+  try {
+    mountResearch(window);
+    await flush();
+    window.document.getElementById('radar-save').click();
+    await flush();
+    assert.equal(calls.filter(path => path === '/api/mail/config').length, 2);
+    assert.equal(calls.includes('/api/mail/radar'), false);
+    assert.match(window.document.getElementById('radar-status').textContent, /Verify your email/);
+    assert.ok(window.localStorage.getItem('informa-radar-v1'));
+  } finally { window.close(); }
 });
 
 test('article analysis keeps citations in the Research Desk and preserves original attribution', async () => {

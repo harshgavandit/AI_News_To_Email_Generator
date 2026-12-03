@@ -518,7 +518,6 @@ async function beginCuriosityVerification(article) {
     status("mail-status", "");
     $("mail-dialog").showModal();
     $("mail-address").focus();
-    await loadCaptcha();
   } catch (error) {
     state.pending = null;
     state.curiosityPendingScheduledId = "";
@@ -2538,9 +2537,8 @@ for (const mode of ["email", "webhook"])
     for (const peer of ["email", "webhook"])
       $(`delivery-${peer}`).setAttribute("aria-pressed", String(peer === mode));
   });
-let captchaWidget,
-  captchaToken = "",
-  captchaLoader;
+let captchaLoader;
+let mailVerification;
 let mailBusy = false;
 let mailOpener;
 const deliveryButtons = ["send", "webhook-send", "delivery-owner"];
@@ -2561,12 +2559,8 @@ function mailStep(step) {
         ? "Enter the code sent to " + state.pending?.email + ". It expires after 10 minutes."
         : "Your inbox is verified. Retry delivery to " + destination + ".";
 }
-async function showCaptcha() {
-  captchaToken = "";
-  if (captchaWidget !== undefined) {
-    window.turnstile.reset(captchaWidget);
-    return;
-  }
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
   captchaLoader ??= new Promise((resolve, reject) => {
     const script = node("script");
     const fail = () => {
@@ -2578,38 +2572,50 @@ async function showCaptcha() {
     };
     const timer = setTimeout(fail, 12000);
     window.onBriefTurnstileLoad = () => {
+      if (typeof window.turnstile?.render !== "function") {
+        fail();
+        return;
+      }
       clearTimeout(timer);
       delete window.onBriefTurnstileLoad;
-      resolve();
+      resolve(window.turnstile);
     };
     script.src =
       "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onBriefTurnstileLoad";
     script.onerror = fail;
     document.head.append(script);
   });
-  await captchaLoader;
-  if (captchaWidget !== undefined || !$("mail-dialog").open || $("request-code").hidden) return;
-  captchaWidget = window.turnstile.render("#mail-captcha", {
-    sitekey: state.mail.site_key,
-    action: "verify_email",
-    callback: (token) => {
-      captchaToken = token;
-    },
-    "expired-callback": () => {
-      captchaToken = "";
-    },
-    "error-callback": () => {
-      captchaToken = "";
-    },
-  });
+  return captchaLoader;
 }
-async function loadCaptcha() {
-  $("retry-captcha").hidden = true;
+async function verifyMailBrowser(signal) {
+  const turnstile = await loadTurnstile();
+  if (signal.aborted) return null;
+  let widget, timer;
   try {
-    await showCaptcha();
-  } catch (error) {
-    $("retry-captcha").hidden = false;
-    status("mail-status", error.message, true);
+    return await new Promise((resolve, reject) => {
+      const failed = () => {
+        reject(new Error("The security check could not finish. Try sending the verification code again."));
+        return true;
+      };
+      timer = setTimeout(failed, 90000);
+      signal.addEventListener("abort", () => resolve(null), { once: true });
+      widget = turnstile.render("#mail-captcha", {
+        sitekey: state.mail.site_key,
+        action: "verify_email",
+        "response-field": false,
+        retry: "never",
+        "refresh-expired": "never",
+        "refresh-timeout": "never",
+        callback: resolve,
+        "expired-callback": failed,
+        "timeout-callback": failed,
+        "unsupported-callback": failed,
+        "error-callback": failed,
+      });
+    });
+  } finally {
+    clearTimeout(timer);
+    if (widget != null) turnstile.remove(widget);
   }
 }
 async function performDelivery() {
@@ -2678,7 +2684,6 @@ async function beginDelivery(pending) {
     status("mail-status", "");
     $("mail-dialog").showModal();
     $("mail-address").focus();
-    await loadCaptcha();
   } catch (error) {
     status(
       $("mail-dialog").open ? "mail-status" : pending.statusId,
@@ -2737,9 +2742,9 @@ $("mail-dialog").addEventListener("cancel", (event) => {
 });
 $("mail-dialog").addEventListener("close", () => {
   if ($("mail-dialog").open) return;
+  mailVerification?.abort();
   $("mail-code").value = "";
   $("owner-key").value = "";
-  captchaToken = "";
   if (state.pending) {
     if (state.pending.kind === "curiosity")
       status("curiosity-status", "Inbox verification was closed. Your card selection was not changed.");
@@ -2770,34 +2775,42 @@ function submitMail(event, task, message) {
   event.preventDefault();
   return runMailAction(task, message);
 }
-$("retry-captcha").addEventListener("click", () =>
-  runMailAction(loadCaptcha, "Loading security check…"),
-);
-$("request-code").addEventListener("submit", (event) =>
-  submitMail(event, async () => {
-    if (!captchaToken) throw new Error("Complete the security check first.");
-    const token = captchaToken;
-    const email = $("mail-address").value.trim();
-    captchaToken = "";
-    try {
+$("request-code").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (mailVerification || mailBusy || !$("mail-dialog").open || !state.pending) return;
+  const verification = new AbortController();
+  mailVerification = verification;
+  const field = $("mail-address");
+  const button = $("request-code").querySelector('button[type="submit"]');
+  const email = field.value.trim();
+  button.disabled = true;
+  field.disabled = true;
+  status("mail-status", "Completing the browser security check…");
+  try {
+    const token = await verifyMailBrowser(verification.signal);
+    if (!token || verification.signal.aborted || !$("mail-dialog").open) return;
+    await runMailAction(async () => {
       await jsonPost("/api/mail/challenge", {
         email,
         captcha: token,
       });
       if (state.pending) state.pending.email = email;
-      $("mail-address").value = email;
+      field.value = email;
       mailStep("verify-code");
       $("mail-code").focus();
       status(
         "mail-status",
         "Check your inbox for the six-digit verification code.",
       );
-    } catch (error) {
-      await loadCaptcha();
-      throw error;
-    }
-  }, "Requesting verification code…"),
-);
+    }, "Requesting verification code…");
+  } catch (error) {
+    if (!verification.signal.aborted && $("mail-dialog").open) status("mail-status", error.message, true);
+  } finally {
+    button.disabled = false;
+    field.disabled = false;
+    mailVerification = null;
+  }
+});
 $("verify-code").addEventListener("submit", (event) =>
   submitMail(event, async () => {
     await jsonPost("/api/mail/verify", { code: $("mail-code").value });
@@ -2832,7 +2845,6 @@ for (const id of ["different-email", "resend-code"])
     $("mail-address").focus();
     if (id === "different-email") $("mail-address").select();
     status("mail-status", "");
-    await loadCaptcha();
   }, "Resetting verification…"));
 $("owner-email-form").addEventListener("submit", (event) =>
   submitMail(event, async () => {

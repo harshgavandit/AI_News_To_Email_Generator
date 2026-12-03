@@ -587,15 +587,19 @@ byId("package-check-form").addEventListener("submit", async (event) => {
 });
 byId("radar-save").addEventListener("click", async () => {
   const button = byId("radar-save");
+  const inboxRequired = "Verify your email from the home page first. Radar preferences stay in this browser until you save them to a verified inbox.";
   button.disabled = true;
   try {
     rememberRadar();
+    const { verified } = await api("/api/mail/config");
+    if (!verified) {
+      byId("radar-status").textContent = inboxRequired;
+      return;
+    }
     const data = await api("/api/mail/radar", radarProfile(), undefined, "PUT");
     byId("radar-status").textContent = data.notice;
   } catch (error) {
-    byId("radar-status").textContent = error.status === 401
-      ? "Verify your email from the home page first. Radar preferences stay in this browser until you save them to a verified inbox."
-      : readableError(error);
+    byId("radar-status").textContent = error.status === 401 ? inboxRequired : readableError(error);
   } finally { button.disabled = false; }
 });
 
@@ -608,7 +612,9 @@ try {
   radarHasLocalFollows = Array.isArray(saved?.followed_events);
   loadRadarProfile(saved);
 } catch { /* Use the page defaults. */ }
-const radarPreferencesReady = api("/api/mail/radar").then(({ profile, seen }) => {
+const radarPreferencesReady = api("/api/mail/config").then(async ({ verified }) => {
+  if (!verified) return;
+  const { profile, seen } = await api("/api/mail/radar");
   const localFollows = followedEvents;
   inboxFeedback = profile?.feedback;
   inboxTechnologies = profile?.followed_technologies || [];

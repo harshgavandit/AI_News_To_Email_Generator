@@ -241,8 +241,26 @@ def main() -> None:
                         )
                         errors: list[str] = []
                         page.on("pageerror", lambda error: errors.append(str(error)))
+                        page.on(
+                            "console",
+                            lambda message: (
+                                errors.append(
+                                    f"{message.location['url']}: {message.text}"
+                                )
+                                if message.type == "error"
+                                else None
+                            ),
+                        )
                         page.goto(url, wait_until="domcontentloaded")
                         expect(page).to_have_title(re.compile("Informa AI"))
+                        for family in ("Instrument Sans", "Instrument Serif"):
+                            assert page.evaluate(
+                                """async family => {
+                                    const faces = await document.fonts.load(`16px "${family}"`);
+                                    return faces.some(face => face.status === "loaded");
+                                }""",
+                                family,
+                            ), f"{family} did not decode in Chromium"
                         expect(
                             page.get_by_role("link", name="Read today’s brief")
                         ).to_be_visible()
