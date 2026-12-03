@@ -106,6 +106,7 @@ Each card has `title`, `company`, `publisher`, `publisher_detail`, `author`, `pu
 
 - `POST /api/feedback` accepts `kind: "coverage"` with a short description and an optional original link in the message. Catch-up votes use `update_yes` and `update_no`. The existing consent setting applies to optional analytics and is separate from a reader choosing to send feedback.
 - Owners can review reports through `GET /api/admin/feedback?kind=coverage`. To inspect a reported link, send `{"url":"https://publisher.example/article"}` to `POST /api/admin/coverage-review` with the owner bearer key. It checks retained articles, development grouping, current Top 5 rank, and feeds on that host. It reads the archive and never fetches the reported URL. An absent match can also mean that the article is outside retention or has another permalink.
+- Set `FEEDBACK_NOTIFY_EMAIL` to the owner's inbox to email copies of new written submissions through the configured mail provider. Feedback is saved first and remains available in the owner API if email fails or the app reaches its outbound quota or its limit of 10 feedback email attempts per UTC day. One-click votes stay in the database.
 - The scheduled upkeep report shows anonymous first-visit, story, follow, brief and seven-day return counts from consenting browsers. These are aggregate event counts, and cannot be joined into individual reader histories.
 
 ## Reading and recommendations

@@ -13,6 +13,7 @@ from app.launch_store import get_store
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("NEWS_DATABASE_URL", f"sqlite:///{tmp_path / 'feedback.sqlite'}")
     monkeypatch.delenv("VERCEL", raising=False)
+    monkeypatch.delenv("FEEDBACK_NOTIFY_EMAIL", raising=False)
     store = get_store()
     store.migrate()
     from app import server
@@ -37,6 +38,51 @@ def test_feedback_is_stored_and_only_the_owner_can_read_it(client):
     assert bug["page"] == "/recap.html" and bug["message"] == "The recap page shows nothing on Safari."
     assert bug["contact"] == "reader@example.com"
     assert [row["kind"] for row in owner(http, kind="useful").json()["feedback"]] == ["useful"]
+
+
+def test_written_feedback_emails_only_the_configured_owner(client, monkeypatch):
+    http, store = client
+    sent = []
+    monkeypatch.setenv("FEEDBACK_NOTIFY_EMAIL", "owner@example.test")
+    monkeypatch.setattr(feedback.public_mail, "has_transport", lambda: True)
+
+    def send(*args):
+        with store.engine.connect() as conn:
+            saved = conn.scalar(feedback.select(feedback.feedback_rows.c.id))
+        assert args[-1] == f"feedback-{saved}"
+        sent.append(args)
+
+    monkeypatch.setattr(feedback.public_mail, "send_message", send)
+    assert http.post("/api/feedback", json={
+        "kind": "bug", "message": "The recap is blank.", "page": "/recap.html",
+        "contact": "reader@example.test",
+    }).status_code == 204
+    assert http.post("/api/feedback", json={"kind": "useful"}).status_code == 204
+    assert http.post("/api/feedback", json={"message": "Bot message", "website": "spam"}).status_code == 204
+    [(recipient, subject, text, html, _)] = sent
+    assert recipient == "owner@example.test"
+    assert subject == "New feedback for Informa AI"
+    assert html is None
+    assert text == "Feedback type: bug\nPage: /recap.html\nReply email: reader@example.test\n\nThe recap is blank."
+
+
+def test_feedback_is_kept_when_email_fails_or_hits_daily_limit(client, monkeypatch, caplog):
+    http, _ = client
+    attempts = []
+    monkeypatch.setenv("FEEDBACK_NOTIFY_EMAIL", "owner@example.test")
+    monkeypatch.setattr(feedback.public_mail, "has_transport", lambda: True)
+    monkeypatch.setattr(feedback, "MAX_DAILY_ALERTS", 1)
+
+    def fail(*args):
+        attempts.append(args)
+        raise OSError("Private provider details")
+
+    monkeypatch.setattr(feedback.public_mail, "send_message", fail)
+    for message in ("First message", "Second message"):
+        assert http.post("/api/feedback", json={"message": message}).status_code == 204
+    assert owner(http).json()["count"] == 2
+    assert len(attempts) == 1
+    assert "feedback_email_failed" in caplog.text and "Private provider details" not in caplog.text
 
 
 def test_missing_coverage_and_update_feedback_have_separate_owner_counts(client):

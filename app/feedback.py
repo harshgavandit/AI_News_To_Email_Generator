@@ -4,6 +4,8 @@ Stored: the page path, the kind, the message, an optional reply address and the 
 browser details or account. Messages are kept 180 days; only the owner can read them.
 """
 from datetime import UTC, datetime
+import logging
+import os
 import re
 import secrets
 import time
@@ -12,16 +14,22 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import Column, Float, String, Table, Text, delete, func, inspect, select
+from sqlalchemy.exc import SQLAlchemyError
 
+from app import public_mail
 from app.launch_store import get_store, schema
+from app.mail_capacity import mail_capacity
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 feedback_rows = Table("brief_feedback", schema,
     Column("id", String(24), primary_key=True), Column("created", Float, nullable=False, index=True),
     Column("day", String(10), nullable=False), Column("kind", String(16), nullable=False),
     Column("page", String(120), nullable=False), Column("message", Text, nullable=False),
     Column("contact", String(200), nullable=False, default=""))
 RETENTION_DAYS = 180
+VOTE_KINDS = {"useful", "not_useful", "update_yes", "update_no"}
+MAX_DAILY_ALERTS = 10
 PAGE = re.compile(r"^/[A-Za-z0-9._/-]{0,119}$")
 EMAIL = re.compile(r"^[^@\s<>]{1,64}@[^@\s<>]{1,180}\.[A-Za-z]{2,24}$")
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -88,11 +96,39 @@ def ensure(store):
 def record(store, body: Feedback, now=None):
     ensure(store)
     now = now or time.time()
+    ident = secrets.token_hex(12)
     with store.engine.begin() as conn:
         conn.execute(feedback_rows.insert().values(
-            id=secrets.token_hex(12), created=now, day=datetime.fromtimestamp(now, UTC).date().isoformat(),
+            id=ident, created=now, day=datetime.fromtimestamp(now, UTC).date().isoformat(),
             kind=body.kind, page=body.page, message=body.message, contact=body.contact))
         conn.execute(delete(feedback_rows).where(feedback_rows.c.created < now - RETENTION_DAYS * 86400))
+    return ident
+
+
+def notify_owner(store, ident: str, feedback: Feedback) -> None:
+    recipient = os.getenv("FEEDBACK_NOTIFY_EMAIL", "").strip()
+    if feedback.kind in VOTE_KINDS or not recipient:
+        return
+    if not EMAIL.fullmatch(recipient) or not public_mail.has_transport():
+        logger.warning("feedback_email_unavailable id=%s", ident)
+        return
+    try:
+        day = public_mail.day()
+        if not store.admit([
+            ("outbound", day, mail_capacity().outbound),
+            ("feedback_email", day, MAX_DAILY_ALERTS),
+        ]):
+            logger.info("feedback_email_limit_reached id=%s", ident)
+            return
+        body = (
+            f"Feedback type: {feedback.kind}\n"
+            f"Page: {feedback.page}\n"
+            f"Reply email: {feedback.contact or 'Not provided'}\n\n"
+            f"{feedback.message}"
+        )
+        public_mail.send_message(recipient, "New feedback for Informa AI", body, None, f"feedback-{ident}")
+    except (OSError, SQLAlchemyError) as error:
+        logger.warning("feedback_email_failed id=%s error_type=%s", ident, type(error).__name__)
 
 
 def summary(store, since_day):
@@ -116,12 +152,13 @@ def send_feedback(body: Feedback, request: Request):
     rate_limit(request, "feedback", 6)
     if body.website:
         return Response(status_code=204)  # quietly drop bot submissions
-    if body.kind not in {"useful", "not_useful", "update_yes", "update_no"} and len(body.message) < 3:
+    if body.kind not in VOTE_KINDS and len(body.message) < 3:
         raise HTTPException(422, "Write a few words so we know what to fix or build.")
     store = get_store()
     if not store:
         raise HTTPException(503, "Feedback can't be saved right now. Try again later.")
-    record(store, body)
+    ident = record(store, body)
+    notify_owner(store, ident, body)
     return Response(status_code=204)
 
 
