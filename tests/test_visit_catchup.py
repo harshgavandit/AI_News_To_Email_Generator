@@ -160,28 +160,31 @@ def test_explicit_synthesis_validates_citations_and_retains_evidence_on_failure(
 
 
 def test_full_catchup_keeps_long_publisher_excerpts_out_of_provider_schema(archive, monkeypatch):
-    store, client = archive
-    for i, feed in enumerate(("the-verge", "wired", "bbc-tech", "ars-technica", "techcrunch", "9to5google",
-                              "tech-eu", "itnews-au")):
-        publish(store, f"story-{i}", f"Cloud safety policy released for region {i}", feed=feed,
-                excerpt=f"The publisher reported development {i} and " + "detailed technical information " * 11 + ".")
+    _, client = archive
+    evidence = [
+        {"id": f"story-{i}", "title": f"Technology development {i}", "publisher": f"Publisher {i}",
+         "excerpt": f"The publisher reported development {i} and " + "detailed technical information " * 9 + "is available."}
+        for i in range(8)
+    ]
+    monkeypatch.setattr(visit_catchup, "select_rows", lambda *_: evidence)
     monkeypatch.setattr(research, "ai_enabled", lambda: True)
     monkeypatch.setattr(research, "reserve", lambda *_: True)
+    sent = []
 
     def respond(payload, _system, schema, **_kwargs):
         rows = json.loads(payload)["evidence"]
-        assert len(rows) == 8
-        assert all(len(row["excerpt"]) > 256 for row in rows)
-        encoded_schema = json.dumps(schema.model_json_schema())
-        assert "detailed technical information" not in encoded_schema
-        assert schema.model_json_schema()["$defs"]["ResearchClaim"]["properties"]["quotes"]["items"] == {"type": "string"}
-        quote = rows[0]["excerpt"][:70]
+        sent.append((rows, schema.model_json_schema()))
+        quote = rows[0]["excerpt"]
         return json.dumps({"status": "answered", "limitations": "Based on the cited report.",
                            "claims": [{"kind": "fact", "text": quote, "source_ids": [rows[0]["id"]], "quotes": [quote]}]})
 
     monkeypatch.setattr(research, "generate_response", respond)
     response = client.post(ENDPOINT, json={"analyze": True})
     assert response.status_code == 200, response.text
+    [(rows, schema)] = sent
+    assert len(rows) == 8 and all(len(row["excerpt"]) > 256 for row in rows)
+    assert "detailed technical information" not in json.dumps(schema)
+    assert schema["$defs"]["ResearchClaim"]["properties"]["quotes"]["items"] == {"type": "string"}
     assert response.json()["answer"]["status"] == "answered"
 
 
