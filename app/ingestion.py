@@ -266,7 +266,7 @@ def record_check(store, source, items, status):
 # Vercel production deployment reuse the catalog for two minutes. That deployment never checks
 # feeds itself (GitHub does), so the data behind it changes only when GitHub writes.
 PUBLIC_CATALOG_TTL = 120
-_public_catalogs = {}
+_public_catalogs: dict[tuple[str, bool], tuple[float, list[dict[str, object]]]] = {}
 _public_catalogs_lock = threading.Lock()
 
 
