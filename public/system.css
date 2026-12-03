@@ -98,8 +98,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
 @keyframes sys-sheen { from { background-position: 140% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
 
 /* ---------- Workspace sidebar ---------- */
-.workspace-links button, .workspace-links .workspace-nav-link { border-radius: 10px; transition: background-color 160ms, color 160ms, transform 160ms var(--sys-curve); }
-.workspace-links button:hover, .workspace-links .workspace-nav-link:hover { background: color-mix(in srgb, var(--sage) 70%, transparent); transform: translateX(2px); }
+.workspace-links button { border-radius: 10px; transition: background-color 160ms, color 160ms, transform 160ms var(--sys-curve); }
+.workspace-links button:hover { background: color-mix(in srgb, var(--sage) 70%, transparent); transform: translateX(2px); }
 .workspace-links button[aria-current="page"] {
   background: linear-gradient(90deg, var(--sage), transparent); box-shadow: inset 3px 0 0 var(--green);
   font-weight: 650;
