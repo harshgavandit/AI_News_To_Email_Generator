@@ -69,8 +69,8 @@ jobs:
           # Production behaviour: no local diagnostics in stored text.
           VERCEL: '1'
           PUBLIC_ORIGIN: https://getinformdaily.com
-          PUBLIC_EMAIL_ENABLED: ${{ vars.PUBLIC_EMAIL_ENABLED }}
-          MAIL_PILOT_MODE: ${{ vars.MAIL_PILOT_MODE }}
+          PUBLIC_EMAIL_ENABLED: ${{ secrets.PUBLIC_EMAIL_ENABLED }}
+          MAIL_PILOT_MODE: ${{ secrets.MAIL_PILOT_MODE }}
           MAIL_SESSION_SECRET: ${{ secrets.MAIL_SESSION_SECRET }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           MY_EMAIL: ${{ secrets.MY_EMAIL }}
@@ -129,14 +129,14 @@ jobs:
           JOB: ${{ inputs.intelligence_only && 'intelligence' || (github.event_name == 'schedule' && 'hourly' || 'mail') }}
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-          NEWS_AI_VECTORS: ${{ vars.NEWS_AI_VECTORS }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          NEWS_AI_VECTORS: ${{ secrets.NEWS_AI_VECTORS }}
           NEWS_PUSH_VAPID_PRIVATE_KEY: ${{ secrets.NEWS_PUSH_VAPID_PRIVATE_KEY }}
           # Production behaviour: no local diagnostics in stored text.
           VERCEL: '1'
           PUBLIC_ORIGIN: https://getinformdaily.com
-          PUBLIC_EMAIL_ENABLED: ${{ vars.PUBLIC_EMAIL_ENABLED }}
-          MAIL_PILOT_MODE: ${{ vars.MAIL_PILOT_MODE }}
+          PUBLIC_EMAIL_ENABLED: ${{ secrets.PUBLIC_EMAIL_ENABLED }}
+          MAIL_PILOT_MODE: ${{ secrets.MAIL_PILOT_MODE }}
           MAIL_SESSION_SECRET: ${{ secrets.MAIL_SESSION_SECRET }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           MY_EMAIL: ${{ secrets.MY_EMAIL }}
