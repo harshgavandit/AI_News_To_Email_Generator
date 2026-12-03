@@ -150,3 +150,36 @@ def test_finished_sweep_sends_morning_mail_from_the_runner(monkeypatch):
     assert run_publisher_sweep.main(["--run", "full"]) == 0 and sent == [True]
     monkeypatch.setattr(run_site_jobs, "deliver_mail", lambda: 1)
     assert run_publisher_sweep.main(["--run", "full"]) == 1
+
+
+def test_recheck_fetches_named_sources_and_reports_each(archive, monkeypatch, capsys):  # noqa: F811
+    from app.sources import BY_ID
+
+    store, _ = archive
+    fetched = []
+
+    def read(feed, **kwargs):
+        fetched.append(feed.id)
+        if feed.id == "bbc-tech":
+            return [], {"available": True}
+        return [], {"available": False, "error": "feed_redirected"}
+
+    monkeypatch.setattr(ingestion, "read_feed", read)
+    monkeypatch.setenv("NEWS_DATABASE_URL", "sqlite://")
+    assert run_publisher_sweep.main(["--recheck", "bbc-tech, github-blog,bbc-tech"]) == 1
+    out = capsys.readouterr().out
+    assert fetched == ["bbc-tech", "github-blog"], "each named source once"
+    assert "::notice::" in out and f"{BY_ID['github-blog'].label} (github-blog): feed_redirected" in out
+    assert store.source_state(include_archive=False)["github-blog"]["error"] == "feed_redirected"
+    assert run_publisher_sweep.main(["--recheck", "not-a-source"]) == 1
+    assert "Unknown: not-a-source" in capsys.readouterr().out
+
+
+def test_manual_runs_do_the_full_hourly_job_and_the_follow_up_backs_it_up():
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8"))
+    site = workflow["jobs"]["site-jobs"]
+    assert "'47 */2 * * *'" in site["if"] and "'7 * * * *'" in site["if"]
+    assert site["steps"][-1]["env"]["JOB"] == "${{ inputs.intelligence_only && 'intelligence' || 'hourly' }}"
+    assert "recheck" in workflow[True]["workflow_dispatch"]["inputs"]

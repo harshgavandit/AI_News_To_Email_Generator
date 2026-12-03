@@ -211,3 +211,9 @@ Most remaining Vercel CPU came from rebuilding payloads that are identical for e
 - **Curiosity Cards.** Each candidate's identity is computed once (`_SeenIdentities`), and stored languages are restored before the candidate check. The shelf is identical and builds about twice as fast when it has to be built here.
 
 On a cold instance with snapshots present, the home page's API calls take about 0.9 s of server time in total, down from about 10.1 s. With the CDN, most requests never reach Python.
+
+### Manual runs and re-checking a source
+
+- **Run workflow** with *feeds only* unticked runs the full hourly job: due morning mail, the intelligence update and the shared snapshots.
+- The **recheck** input takes up to 20 comma-separated source ids, such as `github-blog,github-history-react`. Only those sources are fetched, immediately, and each result goes into the job summary. Use it to confirm a feed fix without waiting for the next sweep. The result is recorded like any check, so an open sweep skips those sources.
+- GitHub skipped the hourly schedule for several hours after the workflow changed on 3 December. The two-hourly follow-up (`47 */2`) therefore also runs the hourly job; leases stop overlapping work.
