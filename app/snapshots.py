@@ -46,9 +46,7 @@ def read(store, key, max_age=MAX_AGE, now=None):
             ).first()
     except SQLAlchemyError as error:
         # Before GitHub's first build the table may not exist yet.
-        logger.info(
-            "snapshot_unavailable key=%s error_type=%s", key, type(error).__name__
-        )
+        logger.info("snapshot_unavailable error_type=%s", type(error).__name__)
         return None
     if row is None or now - row.built > max_age:
         return None

@@ -100,9 +100,16 @@ def test_site_serves_the_snapshot_without_computing(tmp_path, monkeypatch):
     assert client.get("/api/curiosity/cards?limit=12").json()["cards"]
 
 
-def test_old_or_missing_snapshots_fall_back_to_computing(tmp_path, monkeypatch):
+def test_old_or_missing_snapshots_fall_back_to_computing(tmp_path, monkeypatch, caplog):
     store = archive(tmp_path, monkeypatch)
-    assert snapshots.read(store, "headlines") is None, "no table yet"
+    with caplog.at_level("INFO", logger=snapshots.__name__):
+        assert snapshots.read(store, "headlines") is None, "no table yet"
+    messages = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == snapshots.__name__
+    ]
+    assert messages == ["snapshot_unavailable error_type=OperationalError"]
     snapshots.write(
         store,
         "headlines",
