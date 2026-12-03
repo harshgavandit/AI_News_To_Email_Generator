@@ -1422,8 +1422,10 @@
     "id": "open-source-github",
     "group": "open-source-github",
     "label": "GitHub Open Source",
-    "url": "https://github.blog/open-source/feed/",
+    "url": "https://blog.github.com/feed/?category_name=open-source",
+    "article_paths": ["/open-source/"],
     "hosts": [
+      "blog.github.com",
       "github.blog"
     ],
     "topic": "software",
@@ -5526,8 +5528,10 @@
     "id": "github-engineering",
     "group": "github-engineering",
     "label": "GitHub Engineering",
-    "url": "https://github.blog/engineering/feed/",
+    "url": "https://blog.github.com/feed/?category_name=engineering",
+    "article_paths": ["/engineering/"],
     "hosts": [
+      "blog.github.com",
       "github.blog"
     ],
     "kind": "engineering",
@@ -21950,8 +21954,10 @@
     "id": "github-availability",
     "group": "github-availability",
     "label": "GitHub Availability Reports",
-    "url": "https://github.blog/tag/github-availability-report/feed/",
+    "url": "https://blog.github.com/feed/?tag=github-availability-report",
+    "article_paths": ["/news-insights/company-news/github-availability-report"],
     "hosts": [
+      "blog.github.com",
       "github.blog"
     ],
     "topic": "software",

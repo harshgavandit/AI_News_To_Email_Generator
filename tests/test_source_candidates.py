@@ -8,6 +8,12 @@ from scripts import promote_sources
 PACK = "docs/research/source-candidates-2026-11-21.json"
 
 
+def moved_urls():
+    """Feed addresses corrected after review because the publisher moved them (dated record in docs/research)."""
+    with open("docs/research/source-moves-2026-12-03.json", encoding="utf-8") as handle:
+        return {row["id"]: row["url"] for row in json.load(handle)}
+
+
 def load_rows():
     with open(PACK, encoding="utf-8") as handle:
         return json.load(handle)
@@ -24,7 +30,7 @@ def test_candidate_pack_is_valid_new_and_english():
     for row in rows:
         # Either still a candidate, or promoted under the same id (unchanged, or corrected in the recheck pack).
         if row["id"] in by_id:
-            assert by_id[row["id"]] in (row["url"], rechecked.get(row["id"]))
+            assert by_id[row["id"]] in (row["url"], rechecked.get(row["id"]), moved_urls().get(row["id"]))
         else:
             assert row["url"].rstrip("/") not in known_urls
         assert row["language"] == "en" and row["url"].startswith("https://")
@@ -353,7 +359,7 @@ def test_round_nine_real_world_pack_promotes_exactly_the_validated_feeds():
             continue  # Re-checked with a corrected feed URL in round ten.
         assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
-            assert promoted[row["id"]] == row["url"]
+            assert promoted[row["id"]] in (row["url"], moved_urls().get(row["id"]))
 
 
 def test_round_ten_india_pack_promotes_the_browser_checked_feeds():
@@ -367,3 +373,9 @@ def test_round_ten_india_pack_promotes_the_browser_checked_feeds():
         source = promoted[row["id"]]
         assert source.url == row["url"] and source.region == "India" and source.kind == "engineering"
         assert source.require_english and source.enabled
+
+
+def test_recorded_moves_match_the_catalog():
+    current = {source.id: source.url for source in DEFAULT_SOURCES}
+    for ident, url in moved_urls().items():
+        assert current[ident] == url, ident

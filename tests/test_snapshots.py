@@ -229,3 +229,17 @@ def test_reader_catalog_is_reused_only_on_vercel_production(tmp_path, monkeypatc
     ingestion.public_source_catalog(store)
     ingestion.public_source_catalog(store)
     assert len(calls) == 3
+
+
+def test_source_catalog_is_served_from_the_snapshot(tmp_path, monkeypatch):
+    store = archive(tmp_path, monkeypatch)
+    statuses = snapshots.build_all(store)
+    assert statuses["sources"].startswith("built")
+    expected = json.loads(json.dumps(server.compute_sources(store), default=str))
+    monkeypatch.setattr(
+        server,
+        "compute_sources",
+        lambda store_: (_ for _ in ()).throw(AssertionError("computed")),
+    )
+    response = TestClient(server.app).get("/api/sources")
+    assert response.status_code == 200 and response.json() == expected

@@ -28,6 +28,10 @@ const errorLabels = {
   api_unavailable: "Publisher API unavailable",
   rate_limited: "Publisher temporarily rate-limited checks",
   fetch_failed: "Feed could not be reached",
+  feed_redirected: "Feed moved to another address",
+  redirect_loop: "Feed redirects in a loop",
+  request_rejected: "Publisher rejected the feed request",
+  protocol_error: "Publisher's server closed the connection early",
   parser_failed: "Feed response could not be read",
 };
 const pageSize = 36;

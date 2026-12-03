@@ -1,6 +1,7 @@
 """Fetch only reviewed RSS/Atom URLs, with bounded downloads and per-feed snapshots."""
 import asyncio
 import hashlib
+import logging
 import re
 import socket
 import ssl
@@ -59,6 +60,17 @@ class FeedResponse:
 
 PRERELEASE = re.compile(r"(?:(?<=[\d.\-_+])|(?<=\d )|(?<![\w-])(?=nightly|canary))(?:alpha|beta|rc|nightly|canary|dev|pre(?:view|release)?)(?:[.\-_]?\d+)?(?![a-z])", re.I)
 
+logger = logging.getLogger(__name__)
+
+
+class FeedRedirectRejected(ValueError):
+    """The publisher redirected the feed to another host, an insecure URL or a credentialed URL."""
+
+
+class FeedRedirectLoop(ValueError):
+    """More redirects than a feed request follows."""
+
+
 def feed_validator_headers(etag, last_modified):
     headers = {}
     if isinstance(etag, str) and ETAG.fullmatch(etag):
@@ -78,6 +90,9 @@ def feed_failure(status_code):
         return "feed_not_found"
     if status_code >= 500:
         return "upstream_unavailable"
+    if 400 <= status_code < 500:
+        # 400, 405, 406, 451 and similar: the server refused this request; retrying at once won't help.
+        return "request_rejected"
     return "fetch_failed"
 
 
@@ -100,6 +115,12 @@ def http_failure(error):
 def transport_failure(error):
     if isinstance(error, (TimeoutError, httpx.TimeoutException)):
         return "fetch_timeout"
+    if isinstance(error, FeedRedirectRejected):
+        return "feed_redirected"
+    if isinstance(error, FeedRedirectLoop):
+        return "redirect_loop"
+    if isinstance(error, httpx.RemoteProtocolError):
+        return "protocol_error"
     cause = error
     for _ in range(8):  # HTTPX wraps the original network exception.
         if isinstance(cause, socket.gaierror):
@@ -175,7 +196,10 @@ async def fetch_with_deadline(url, validators=None, *, extra_headers=None):
                                 or destination.scheme != "https" or destination.username or destination.password
                                 or destination.port not in (None, 443)
                                 or (destination.hostname or "").removeprefix("www.") != (origin.hostname or "").removeprefix("www.")):
-                            raise ValueError("Unexpected feed redirect")
+                            # Hosts only: enough to update the reviewed feed address, never a query string.
+                            logger.warning("feed_redirect_rejected from_host=%s to_host=%s to_scheme=%s",
+                                           origin.hostname, destination.hostname, destination.scheme)
+                            raise FeedRedirectRejected("Unexpected feed redirect")
                         url = target
                         continue
                     response.raise_for_status()
@@ -186,7 +210,7 @@ async def fetch_with_deadline(url, validators=None, *, extra_headers=None):
                             raise ValueError("Feed download limit exceeded")
                     fingerprint = feed_validator_headers(response.headers.get("etag"), response.headers.get("last-modified"))
                     return FeedResponse(bytes(body), url, fingerprint.get("If-None-Match"), fingerprint.get("If-Modified-Since"))
-    raise ValueError("Too many feed redirects")
+    raise FeedRedirectLoop("Too many feed redirects")
 
 
 def read_feed(task, *, validators=None, known_urls=()):
