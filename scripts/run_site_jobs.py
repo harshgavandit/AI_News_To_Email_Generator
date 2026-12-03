@@ -4,6 +4,7 @@ Usage:
   python -m scripts.run_site_jobs hourly   # due morning briefs, then the intelligence update
   python -m scripts.run_site_jobs mail     # due morning briefs only
   python -m scripts.run_site_jobs recap    # last week's recap snapshot
+  python -m scripts.run_site_jobs snapshots  # shared front-page payloads (also hourly and after sweeps)
 
 Vercel only serves pages and API requests. Everything on a schedule (publisher sweeps,
 morning mail, watches and alerts, the AI index and briefing, device alerts and the weekly
@@ -169,6 +170,20 @@ def intelligence():
     return 0
 
 
+def build_snapshots():
+    """Shared front-page payloads the site reads instead of computing (app.snapshots)."""
+    from app import server, snapshots
+
+    statuses = snapshots.build_all(server.source_store())
+    logger.info("Snapshots: %s", statuses)
+    summary("Front-page snapshots", statuses)
+    failed = [key for key, status in statuses.items() if status == "failed"]
+    if failed:
+        # The site computes these itself, as before, until the next run builds them.
+        print(f"::warning::Snapshots not rebuilt: {', '.join(failed)}. The site computes them meanwhile.")
+    return 0
+
+
 def recap():
     from app import editor_agent, server, weekly_recap
 
@@ -198,7 +213,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("job", choices=("hourly", "mail", "intelligence", "recap"))
+    parser.add_argument("job", choices=("hourly", "mail", "intelligence", "recap", "snapshots"))
     args = parser.parse_args(argv)
     if not os.getenv("NEWS_DATABASE_URL"):
         print(
@@ -208,11 +223,15 @@ def main(argv=None):
     try:
         if args.job == "recap":
             return recap()
+        if args.job == "snapshots":
+            return build_snapshots()
         codes = []
         if args.job in ("hourly", "mail"):
             codes.append(deliver_mail())
         if args.job in ("hourly", "intelligence"):
             codes.append(intelligence())
+        if args.job == "hourly":
+            codes.append(build_snapshots())
         return max(codes)
     except OperationalError as error:
         from scripts.run_publisher_sweep import database_error

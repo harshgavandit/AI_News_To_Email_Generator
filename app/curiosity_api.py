@@ -25,6 +25,7 @@ from app.cache import Cache
 from app.curiosity import (COLLECTIONS, LESSONS, FORMATS, curiosity_collections, curiosity_lessons, LEVELS, MAX_CURIOSITY_CARDS, ORIGINS, PROBLEM_LABELS, SEEDS_BY_ID, SORTS, THEME_LABELS,
                            _card, build_curiosity_cards, build_curiosity_media, curiosity_facets, filter_cards, saved_curiosity_article)
 from app.launch_store import get_store
+from app import snapshots
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -43,9 +44,15 @@ def _version(cards):
     return hashlib.sha256("\n".join(card["id"] for card in cards).encode()).hexdigest()[:16]
 
 
+def build_shelf(store):
+    """The whole shelf. GitHub builds it after each run (app.snapshots); the site reads that copy."""
+    cards = build_curiosity_cards(store, limit=MAX_CURIOSITY_CARDS)
+    return {"cards": cards, "version": _version(cards), "facets": curiosity_facets(cards)}
+
+
 def _rebuild_shelf():
-    cards = build_curiosity_cards(get_store(), limit=MAX_CURIOSITY_CARDS)
-    value = {"cards": cards, "version": _version(cards), "facets": curiosity_facets(cards)}
+    store = get_store()
+    value = snapshots.read(store, "curiosity-shelf") or build_shelf(store)
     _shelf_cache.put("shelf", value, ttl=SHELF_TTL, stale=SHELF_STALE)
     return value
 
@@ -108,6 +115,8 @@ def _conditional(request: Request, response: Response, payload, max_age):
     """Weak ETag over the response body; a matching If-None-Match gets an empty 304."""
     etag = 'W/"' + hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()[:24] + '"'
     headers = {"ETag": etag, "Cache-Control": f"public, max-age={max_age}, stale-while-revalidate={max_age * 5}",
+               # Public and cookie-free: the CDN answers repeat requests without running Python.
+               "Vercel-CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
                "Vary": "Accept-Encoding"}
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304, headers=headers)

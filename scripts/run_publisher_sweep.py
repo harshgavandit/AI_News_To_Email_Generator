@@ -149,6 +149,11 @@ def main(argv=None):
                          f"| {summary['status']} | {summary.get('checked', 0)} | {summary.get('healthy', 0)} | "
                          f"{summary.get('remaining') or 0} | {summary.get('batches', 0)} |\n")
     code = outcome(args.run, summary)
+    if summary.get("checked"):
+        # New stories: rebuild what the site serves to every reader, so Vercel need not.
+        from scripts.run_site_jobs import build_snapshots
+
+        build_snapshots()
     if not args.feeds_only and args.run == "full" and code == 0 and summary["status"] == "refreshed" and summary.get("checked"):
         if not start_morning_mail():
             code = 1

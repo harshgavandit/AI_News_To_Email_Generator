@@ -262,6 +262,30 @@ def record_check(store, source, items, status):
                      if "observed_entries" in status else None))
 
 
+# Reader-facing reads (brief freshness, catch-up coverage notes, the public source list) on the
+# Vercel production deployment reuse the catalog for two minutes. That deployment never checks
+# feeds itself (GitHub does), so the data behind it changes only when GitHub writes.
+PUBLIC_CATALOG_TTL = 120
+_public_catalogs: dict[tuple[str, bool], tuple[float, list[dict[str, object]]]] = {}
+_public_catalogs_lock = threading.Lock()
+
+
+def public_source_catalog(store, *, include_archive=True):
+    if store is None or os.getenv("VERCEL_ENV") != "production":
+        return source_catalog(store, include_archive=include_archive)
+    key, now = (str(store.engine.url), include_archive), time.monotonic()
+    cached = _public_catalogs.get(key)
+    if cached and cached[0] > now:
+        return cached[1]
+    with _public_catalogs_lock:
+        cached = _public_catalogs.get(key)
+        if cached and cached[0] > now:
+            return cached[1]
+        value = source_catalog(store, include_archive=include_archive)
+        _public_catalogs[key] = (now + PUBLIC_CATALOG_TTL, value)
+        return value
+
+
 def source_catalog(store=None, *, include_archive=True):
     states = store.source_state(include_archive=include_archive) if store else {}
     now = datetime.now(UTC)

@@ -200,3 +200,14 @@ Vercel builds the latest commit and serves pages and API requests. It starts no 
 - Secrets: `NEWS_DATABASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `NEWS_AI_VECTORS`, `PUBLIC_EMAIL_ENABLED`, `MAIL_PILOT_MODE`, `MAIL_SESSION_SECRET`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MY_EMAIL`, `APP_PASSWORD`, `NEWS_PUSH_VAPID_PRIVATE_KEY`. The settings are kept as secrets too, so one place holds everything the jobs read.
 - `GITHUB_SWEEP_TOKEN` can be deleted from Vercel and revoked on GitHub. `CRON_SECRET` is no longer used by any schedule.
 
+
+## Shared front-page payloads are built on GitHub (3 December)
+
+Most remaining Vercel CPU came from rebuilding payloads that are identical for every reader whenever a fresh instance started. A cold `/api/curiosity/cards` took 7–8 seconds (a quadratic duplicate check plus language detection), and the brief, headlines and trending took 0.4–0.6 seconds each.
+
+- **Snapshots** (`app/snapshots.py`, table `brief_snapshots`). GitHub builds the headlines, signals, trending topics, the three brief variants (24 h × 5 and 10 stories, 168 h × 15), the Curiosity Cards shelf (with its cached model summaries) and the catch-up event pool after every sweep, priority check and hourly run (`python -m scripts.run_site_jobs snapshots`). The site reads a snapshot on an in-process cache miss and computes the payload itself, as before, when a snapshot is missing or older than three hours.
+- **CDN.** The public, cookie-free reads (brief, headlines, signals, trending, sources, the home news page and Curiosity Cards) send `Vercel-CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=3600`. Searches, cursors and personal requests are never shared.
+- **Per-reader requests.** Catch-up starts from the shared event snapshot (each request gets its own copy). On the production deployment, reader-facing freshness notes reuse the source catalog for two minutes (`public_source_catalog`). GitHub and local runs always read it live.
+- **Curiosity Cards.** Each candidate's identity is computed once (`_SeenIdentities`), and stored languages are restored before the candidate check. The shelf is identical and builds about twice as fast when it has to be built here.
+
+On a cold instance with snapshots present, the home page's API calls take about 0.9 s of server time in total, down from about 10.1 s. With the CDN, most requests never reach Python.

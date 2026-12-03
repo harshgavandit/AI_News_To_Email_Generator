@@ -15,6 +15,7 @@ from app import (
 from app.coverage import TOPICS, public_article
 from app.provenance import source_history
 from app.launch_store import get_store
+from app import snapshots
 from app.research import evidence_record
 
 router = APIRouter()
@@ -208,6 +209,20 @@ def explanation(body: ai_insights.ExplainRequest, request: Request, response: Re
             "evidence": evidence}
 
 
+# The developments every reader's catch-up starts from: the same for everyone, so GitHub builds the
+# home page's window as a snapshot. Each request gets its own copy because catch-up annotates events.
+CATCHUP_POOL_LIMIT = 240
+SNAPSHOT_EVENT_HOURS = (720,)
+
+
+def shared_event_pool(store, hours):
+    if hours in SNAPSHOT_EVENT_HOURS:
+        pool = snapshots.read(store, f"events:{hours}")
+        if pool is not None:
+            return pool
+    return event_intelligence.catalog(store, hours=hours, limit=CATCHUP_POOL_LIMIT)
+
+
 @router.post("/api/intelligence/catchup")
 def catch_up(body: ai_insights.CatchupRequest, request: Request, response: Response):
     from app.server import admit_expensive
@@ -217,8 +232,8 @@ def catch_up(body: ai_insights.CatchupRequest, request: Request, response: Respo
         raise HTTPException(503, "Developments are still being indexed. Try again shortly.")
     admit_expensive(store, request, "home-catch-up" if body.summary_only else "catch-up",
                     30 if body.summary_only else 10, 600)
-    result = ai_insights.catchup(store, body.profile, body.seen, hours=body.hours,
-                                 since=body.since, allow_generate=not body.summary_only)
+    result = ai_insights.catchup(store, body.profile, body.seen, hours=body.hours, since=body.since,
+                                 allow_generate=not body.summary_only, pool=shared_event_pool(store, body.hours))
     source_ids = {row.get("source_id") for event in result["events"] for row in event["articles"]}
     result["coverage_freshness"] = reader_freshness.coverage_snapshot(store, topics=body.profile.topics, source_ids=source_ids)
     if (brief := result.pop("brief", None)) and not body.summary_only:

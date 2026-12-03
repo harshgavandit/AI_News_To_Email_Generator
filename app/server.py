@@ -50,7 +50,7 @@ from app.web_digest import build_digest
 from app.world_edition import build_world, select_world
 from app.services.email import send_email
 from app.ingestion import (PRIORITY_SOURCE_IDS, PRIORITY_WINDOW, SWEEP_CATCHUP, SWEEP_INTERVAL, SWEEP_WINDOW,
-                           feed_freshness, latest_priority_check, latest_sweep, refresh_sources,
+                           feed_freshness, latest_priority_check, latest_sweep, public_source_catalog, refresh_sources,
                            source_catalog, sweep_plan)
 from app.headlines import HEADLINE_HOURS, build_headlines, frontpage_signals
 from app.briefing import build_briefing
@@ -61,6 +61,7 @@ from app.query_understanding import understand as understand_query
 from app.story_coverage import compare_coverage
 from app.trending import extract_trending
 from app.launch_store import get_store
+from app import snapshots
 from app.public_mail import router as mail_router
 from app.selection import select_candidates
 from app.sources import BY_ID, GROUPS, KINDS, LANGUAGES
@@ -452,14 +453,16 @@ def readiness():
     if not store:
         return JSONResponse({"status": "unavailable", "reason": "archive_not_configured"}, status_code=503)
     store.ensure_discovery_schema()
-    freshness = feed_freshness(source_catalog(store, include_archive=False))
+    freshness = feed_freshness(public_source_catalog(store, include_archive=False))
     available = freshness["counts"]["fresh"] > 0
     return JSONResponse({"status": freshness["status"], "freshness": freshness}, status_code=200 if available else 503)
 
 
 @app.get("/api/sources")
-def sources():
-    return {"sources": source_catalog(get_store()), **discovery_options()}
+def sources(response: Response):
+    # The catalog and its check times change only when GitHub checks publishers.
+    response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
+    return {"sources": public_source_catalog(get_store()), **discovery_options()}
 
 
 def collect_news():
@@ -779,73 +782,90 @@ def semantic_related(store, raw, *, exclude, limit=4):
     return selected
 
 
+# Shared payloads change only when GitHub checks publishers or runs the hourly update, so the CDN
+# may serve them for five minutes and keep serving the last copy for an hour while one function
+# run refreshes it. Most reader requests then never reach Python.
+SHARED_CDN = "public, s-maxage=300, stale-while-revalidate=3600"
+# The brief variants the site requests: the email and Global Top 5 (5), the weekday brief (10)
+# and the weekend brief (15 over a week). GitHub builds these as snapshots.
+SNAPSHOT_BRIEFINGS = ((24, 5), (24, 10), (168, 15))
+
+
+def shared_payload(cache, key, snapshot_key, compute, *, has_content, ttl):
+    """In-process cache, then GitHub's snapshot, then computing it here as before."""
+    data, _ = cache.get(key)
+    if data is None:
+        with cache.key_lock(key):
+            data, _ = cache.get(key)
+            if data is None:
+                data = (snapshots.read(get_store(), snapshot_key) if snapshot_key else None) or compute()
+                if has_content(data):
+                    cache.put(key, data, ttl=ttl)
+    return data
+
+
+def compute_headlines(store):
+    rows = store.headline_candidates(HEADLINE_HOURS, include_primary=True) if store else collect_news()["articles"]
+    data = build_headlines(rows)
+    data["signals"] = frontpage_signals(rows, data)
+    return data
+
+
 @app.get("/api/headlines")
 def headlines(response: Response):
     store = get_store()
     key = hashlib.sha256(str(store.engine.url if store else "rss").encode()).hexdigest()
-    data, _ = _headline_cache.get(key)
-    if data is None:
-        with _headline_cache.key_lock(key):
-            data, _ = _headline_cache.get(key)
-            if data is None:
-                rows = store.headline_candidates(HEADLINE_HOURS, include_primary=True) if store else collect_news()["articles"]
-                data = build_headlines(rows)
-                data["signals"] = frontpage_signals(rows, data)
-                if data["articles"]:
-                    _headline_cache.put(key, data, ttl=60)
+    data = shared_payload(_headline_cache, key, "headlines", lambda: compute_headlines(store),
+                          has_content=lambda value: bool(value.get("articles")), ttl=60)
     response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
     if data["articles"]:
-        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=30"
+        response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
     return data
+
+
+def compute_signals(store):
+    from app.signals import priority_signals
+    rows = store.headline_candidates(24, include_primary=True, per_source=40) if store else collect_news()["articles"]
+    return priority_signals(rows)
 
 
 @app.get("/api/signals")
 def signals(response: Response):
-    from app.signals import priority_signals
     store = get_store()
     key = hashlib.sha256(str(store.engine.url if store else "rss").encode()).hexdigest()
-    data, _ = _signals_cache.get(key)
-    if data is None:
-        with _signals_cache.key_lock(key):
-            data, _ = _signals_cache.get(key)
-            if data is None:
-                rows = store.headline_candidates(24, include_primary=True, per_source=40) if store else collect_news()["articles"]
-                data = priority_signals(rows)
-                _signals_cache.put(key, data, ttl=60)
+    data = shared_payload(_signals_cache, key, "signals", lambda: compute_signals(store),
+                          has_content=lambda value: value is not None, ttl=60)
     response.headers["Cache-Control"] = "public, max-age=30"
+    response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
     return data
+
+
+def compute_trending(store):
+    return extract_trending(intelligence_candidates(store, 48))
 
 
 @app.get("/api/trending")
 def trending(response: Response):
     store = get_store()
     key = hashlib.sha256(str(store.engine.url if store else "rss").encode()).hexdigest()
-    data, _ = _trending_cache.get(key)
-    if data is None:
-        with _trending_cache.key_lock(key):
-            data, _ = _trending_cache.get(key)
-            if data is None:
-                rows = intelligence_candidates(store, 48)
-                data = extract_trending(rows)
-                if data["trending"]:
-                    _trending_cache.put(key, data, ttl=120)
+    data = shared_payload(_trending_cache, key, "trending",
+                          lambda: compute_trending(store),
+                          has_content=lambda value: bool(value.get("trending")), ttl=120)
     response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
     if data and data.get("trending"):
-        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=60"
+        response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
     return data
+
+
+def compute_briefing(store, hours, limit):
+    return build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
 
 
 def cached_briefing(store, hours, limit=5):
     key = hashlib.sha256(json.dumps([str(store.engine.url) if store else "rss", hours, limit, "significance-v1"]).encode()).hexdigest()
-    data, _ = _briefing_cache.get(key)
-    if data is None:
-        with _briefing_cache.key_lock(key):
-            data, _ = _briefing_cache.get(key)
-            if data is None:
-                data = build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
-                if data["articles"]:
-                    _briefing_cache.put(key, data, ttl=60)
-    return data
+    snapshot_key = f"briefing:{hours}:{limit}" if (hours, limit) in SNAPSHOT_BRIEFINGS else ""
+    return shared_payload(_briefing_cache, key, snapshot_key, lambda: compute_briefing(store, hours, limit),
+                          has_content=lambda value: bool(value["articles"]), ttl=60)
 
 
 @app.get("/api/briefing")
@@ -855,8 +875,8 @@ def daily_briefing(response: Response, hours: Annotated[int, Query(ge=12, le=168
     data = cached_briefing(store, hours, limit)
     response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
     if data["articles"]:
-        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=600"
-    return {**data, "freshness": feed_freshness(source_catalog(store, include_archive=False))}
+        response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
+    return {**data, "freshness": feed_freshness(public_source_catalog(store, include_archive=False))}
 
 
 def source_store():
@@ -1278,7 +1298,8 @@ def news_page(request, response, background, hours, source, force, region, q, ki
             # Reuse common views. Arbitrary search terms and cursors stay out of shared Redis.
             cacheable = not q and not cursor
             edge_cacheable = (cacheable and not force and source == "all" and kind == "all" and not publisher
-                              and not region and not coverage and not language and not subject and sort == "latest" and limit in (12, 24)
+                              and not region and not coverage and not language and not subject and sort == "latest"
+                              and limit in (12, 24, 50)
                               and not request.headers.get("authorization"))
             cached, stale = _news_cache.get(key) if cacheable and not force else (None, False)
             if cached is not None:
@@ -1291,7 +1312,7 @@ def news_page(request, response, background, hours, source, force, region, q, ki
                 result = refresh_cached_page(store, filters, key if cacheable else None, force=force)
             if edge_cacheable and result["freshness"]["counts"]["fresh"]:
                 response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
-                response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=30, stale-while-revalidate=30"
+                response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
             return result
 
         fingerprint = page_fingerprint(hours, source, q, kind, publisher, topic, region, sort, coverage, language, subject)
