@@ -456,7 +456,11 @@ def readiness():
     store.ensure_discovery_schema()
     freshness = feed_freshness(public_source_catalog(store, include_archive=False))
     available = freshness["counts"]["fresh"] > 0
-    return JSONResponse({"status": freshness["status"], "freshness": freshness}, status_code=200 if available else 503)
+    # Uptime checks and the status badge share one answer per minute instead of each running Python.
+    headers = {"Cache-Control": "public, max-age=0, must-revalidate",
+               "Vercel-CDN-Cache-Control": "public, s-maxage=60, stale-while-revalidate=300"} if available else None
+    return JSONResponse({"status": freshness["status"], "freshness": freshness},
+                        status_code=200 if available else 503, headers=headers)
 
 
 def compute_sources(store):
@@ -597,8 +601,11 @@ def archive_research(body: ResearchRequest, request: Request):
 
 
 @app.get("/api/intelligence/daily")
-def research_daily():
+def research_daily(response: Response):
     store = get_store()
+    # The same for every reader; GitHub writes the saved brief, so the CDN answers repeat requests.
+    response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+    response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
     saved = research_service.recent_research_brief(store) if store else None
     source_edition = None
     if store and not saved:
@@ -795,7 +802,7 @@ def semantic_related(store, raw, *, exclude, limit=4):
 # Shared payloads change only when GitHub checks publishers or runs the hourly update, so the CDN
 # may serve them for five minutes and keep serving the last copy for an hour while one function
 # run refreshes it. Most reader requests then never reach Python.
-SHARED_CDN = "public, s-maxage=300, stale-while-revalidate=3600"
+SHARED_CDN = snapshots.EDGE_CACHE
 # The brief variants the site requests: the email and Global Top 5 (5), the weekday brief (10)
 # and the weekend brief (15 over a week). GitHub builds these as snapshots.
 SNAPSHOT_BRIEFINGS = ((24, 5), (24, 10), (168, 15))
@@ -1311,15 +1318,18 @@ def news_page(request, response, background, hours, source, force, region, q, ki
                               and not region and not coverage and not language and not subject and sort == "latest"
                               and limit in (12, 24, 50)
                               and not request.headers.get("authorization"))
+            # The home page and the command center ask for these; GitHub stores them after each run.
+            stored = news_snapshot_key(filters) if edge_cacheable else None
             cached, stale = _news_cache.get(key) if cacheable and not force else (None, False)
             if cached is not None:
                 response.headers["X-Cache"] = "STALE" if stale else "HIT"
                 if stale:
-                    background.add_task(refresh_cached_page, store, filters, key)
+                    background.add_task(refresh_cached_page, store, filters, key, snapshot_key=stored)
                 result = cached
             else:
                 response.headers["X-Cache"] = "MISS"
-                result = refresh_cached_page(store, filters, key if cacheable else None, force=force)
+                result = refresh_cached_page(store, filters, key if cacheable else None, force=force,
+                                             snapshot_key=stored)
             if edge_cacheable and result["freshness"]["counts"]["fresh"]:
                 response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
                 response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
@@ -1368,20 +1378,43 @@ def news_page(request, response, background, hours, source, force, region, q, ki
         raise HTTPException(400, "This page cursor has expired or changed. Reload stories to start again.") from None
 
 
-def refresh_cached_page(store, filters, key, *, force=False):
+NEWS_SNAPSHOT_LIMITS = (12, 24, 50)
+
+
+def home_news_filters(limit):
+    """The unfiltered latest-24-hours page, exactly as the news handler builds its filters."""
+    return dict(hours=TimeWindow.day, source="all", query="", kind="all", publisher="", limit=limit, cursor=None,
+                topic="all", region="", sort="latest", coverage="", language="", subject="")
+
+
+def build_home_news(store, limit):
+    """What GitHub stores for the home page: the page without its source catalog (see refresh_cached_page)."""
+    page = load_archive_page(store, home_news_filters(limit))
+    return {key: value for key, value in page.items() if key != "sources"}
+
+
+def news_snapshot_key(filters):
+    """GitHub's stored copy for this page, or None when the page is not one GitHub builds."""
+    limit = filters["limit"]
+    return f"news:24:{limit}" if limit in NEWS_SNAPSHOT_LIMITS and filters == home_news_filters(limit) else None
+
+
+def refresh_cached_page(store, filters, key, *, force=False, snapshot_key=None):
     if key:
         with _news_cache.key_lock(key):
             cached, stale = _news_cache.get(key) if not force else (None, False)
             if cached is not None and not stale:
                 return cached
-            result = load_archive_page(store, filters)
+            stored = snapshots.read(store, snapshot_key) if snapshot_key and not force else None
+            # GitHub stores the page without the ~1 MB catalog, which has its own stored copy.
+            result = {**stored, "sources": public_source_catalog(store)} if stored else load_archive_page(store, filters)
             _news_cache.put(key, result, ttl=NEWS_PAGE_TTL, stale=NEWS_PAGE_TTL)
             return result
     return load_archive_page(store, filters)
 
 
 def load_archive_page(store, filters):
-    catalog = source_catalog(store)
+    catalog = public_source_catalog(store)
     page = store.page(**filters)
     freshness = feed_freshness(catalog, **{name: filters[name] for name in FEED_FILTERS})
     active = [item for item in catalog if item["enabled"]]

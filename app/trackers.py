@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 import re
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
+from app import snapshots
 from app.cache import Cache
 from app.coverage import public_article
 from app.feeds import latin_headline
@@ -262,11 +263,22 @@ def tracker(request: Request, response: Response, kind: str,
     key = f"{kind}:{days}"
     cached, _ = _tracker_cache.get(key)
     if cached is None:
-        cached = build(kind, days)
+        # The trackers page asks for each board's default window; GitHub stores those after each run.
+        stored = snapshots.read(get_store(), snapshot_key(kind)) if days == KINDS[kind][1] else None
+        cached = stored or build(kind, days)
         _tracker_cache.put(key, cached, ttl=TRACKER_TTL, stale=0)
     response.headers["Cache-Control"] = "public, max-age=120"
-    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=900"
+    response.headers["Vercel-CDN-Cache-Control"] = snapshots.EDGE_CACHE
     return cached
+
+
+def snapshot_key(kind):
+    return f"tracker:{kind}"
+
+
+def snapshot_builders():
+    """Snapshot key -> builder for each board at its default window (app.snapshots)."""
+    return {snapshot_key(kind): (lambda store, kind=kind: build(kind, KINDS[kind][1], store=store)) for kind in KINDS}
 
 
 @router.get("/api/trackers")
