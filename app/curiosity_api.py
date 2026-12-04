@@ -116,12 +116,16 @@ def _conditional(request: Request, response: Response, payload, max_age):
     etag = 'W/"' + hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()[:24] + '"'
     headers = {"ETag": etag, "Cache-Control": f"public, max-age={max_age}, stale-while-revalidate={max_age * 5}",
                # Public and cookie-free: the CDN answers repeat requests without running Python.
-               "Vercel-CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+               "Vercel-CDN-Cache-Control": snapshots.EDGE_CACHE,
                "Vary": "Accept-Encoding"}
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304, headers=headers)
     response.headers.update(headers)
     return payload
+
+
+def build_media(store):
+    return {"media": build_curiosity_media(store)}
 
 
 @router.get("/api/curiosity/media")
@@ -138,7 +142,8 @@ def curiosity_media(request: Request, response: Response):
                 store = get_store()
                 if store is None:
                     raise HTTPException(503, "The media archive is temporarily unavailable.")
-                payload = {"media": build_curiosity_media(store)}
+                # GitHub stores the picks after each run; compute here only when no copy exists.
+                payload = snapshots.read(store, "curiosity-media") or build_media(store)
                 _media_cache.put(key, payload, ttl=600, stale=3600)
             except (HTTPException, SQLAlchemyError):
                 if payload is None:
@@ -322,14 +327,23 @@ def popular_cards(store, days=30, limit=6):
     return picks
 
 
+POPULAR_DAYS = 30
+
+
+def popular_snapshot_key(days=POPULAR_DAYS):
+    return f"curiosity-popular:{days}"
+
+
 @router.get("/api/curiosity/popular")
-def curiosity_popular(request: Request, response: Response, days: Annotated[int, Query(ge=1, le=90)] = 30):
+def curiosity_popular(request: Request, response: Response, days: Annotated[int, Query(ge=1, le=90)] = POPULAR_DAYS):
     """Most-opened cards in the window, by rank only (counts are not published)."""
     key = str(days)
     cards, _ = _popular_cache.get(key)
     if cards is None:
         try:
-            cards = {"cards": popular_cards(get_store(), days=days)}
+            store = get_store()
+            stored = snapshots.read(store, popular_snapshot_key(days)) if days == POPULAR_DAYS else None
+            cards = stored or {"cards": popular_cards(store, days=days)}
         except Exception as error:
             logger.warning("curiosity_popular_failed error_type=%s", type(error).__name__)
             cards = {"cards": []}

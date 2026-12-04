@@ -366,7 +366,8 @@ def test_followed_updates_mail_skips_unrelated_reports_and_repeat_coverage(tmp_p
     radar_store.save_profile(store, mailbox, profile.model_dump())
     def load():
         return event_intelligence.catalog(store)
-    brief = mail_schedule.personalized_morning_brief(store, mailbox, {}, load)
+    brief, reason = mail_schedule.personalized_morning_brief(store, mailbox, {}, load)
+    assert reason is None
     assert brief["followed_updates"] is True
     assert [item["digest_id"] for item in brief["articles"]] == ["gpu-news"]
     assert "Mentions a company you follow: NVIDIA" in brief["markdown"]
@@ -374,4 +375,4 @@ def test_followed_updates_mail_skips_unrelated_reports_and_repeat_coverage(tmp_p
     store.reserve_delivery("followed-delivery", [("mail:followed", "today", 3)],
                            event_mailbox=mailbox, event_history=brief["_catchup"])
     store.record_delivery("followed-delivery", "provider-accepted")
-    assert mail_schedule.personalized_morning_brief(store, mailbox, {}, load) is None
+    assert mail_schedule.personalized_morning_brief(store, mailbox, {}, load) == (None, "no_material_updates")

@@ -257,7 +257,8 @@ def respond(response, payload, store):
     from app.editor_store import approved_note
 
     response.headers["Cache-Control"] = "public, max-age=60, must-revalidate"
-    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=60, must-revalidate"
+    # Recaps change once a week; an approved editor note shows within five minutes.
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=86400"
     return {**payload, "weeks": available(store), "editor_note": approved_note(store, payload["week"])}
 
 

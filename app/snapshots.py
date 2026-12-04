@@ -6,8 +6,10 @@ checks in between) or runs the hourly intelligence update. GitHub builds them af
 those runs (``scripts.run_site_jobs snapshots``) and stores them here, so a cold Vercel
 instance reads one row instead of ranking thousands of stories.
 
-Reads never fail a request: a missing table, a missing row or a snapshot older than
-``MAX_AGE`` returns ``None`` and the site computes the payload itself, as it always did.
+The site serves a stored copy however old it is: the stories behind it change only when GitHub runs,
+so recomputing an "old" copy on Vercel would only repeat GitHub's work on the same data. Reads never
+fail a request: a missing table, a missing row or a copy older than ``MAX_AGE`` (a month: GitHub has
+stopped entirely) returns ``None`` and the site computes the payload itself, as it always did.
 """
 
 import json
@@ -21,8 +23,12 @@ from app.launch_store import schema
 
 logger = logging.getLogger(__name__)
 
-# GitHub rebuilds every hour; three hours tolerates skipped or late scheduled runs.
-MAX_AGE = 3 * 3600
+# GitHub rebuilds every hour. Age alone is no reason to recompute on Vercel (see above).
+MAX_AGE = 30 * 24 * 3600
+
+# Shared, cookie-free responses: the CDN serves them for 15 minutes and then keeps serving the last
+# copy for a day while one request refreshes it, so Python runs about once per quarter hour per URL.
+EDGE_CACHE = "public, s-maxage=900, stale-while-revalidate=86400"
 
 snapshots = Table(
     "brief_snapshots",
@@ -76,8 +82,8 @@ def write(store, key, payload, now=None):
 
 def builders():
     """Snapshot key -> function(store) returning the payload, or None when there is nothing to store."""
-    from app import event_intelligence, server
-    from app.curiosity_api import build_shelf
+    from app import event_intelligence, ingestion, server, trackers
+    from app.curiosity_api import POPULAR_DAYS, build_media, build_shelf, popular_cards, popular_snapshot_key
     from app.insight_api import CATCHUP_POOL_LIMIT, SNAPSHOT_EVENT_HOURS
 
     def keep(compute, has_content):
@@ -103,6 +109,26 @@ def builders():
             for hours, limit in server.SNAPSHOT_BRIEFINGS
         },
         "curiosity-shelf": keep(build_shelf, lambda data: bool(data["cards"])),
+        # Built after the shelf: popular picks look cards up on it.
+        "curiosity-media": build_media,
+        popular_snapshot_key(): lambda store: {"cards": popular_cards(store, days=POPULAR_DAYS)},
+        **{
+            ingestion.catalog_snapshot_key(include_archive): keep(
+                lambda store, include_archive=include_archive: ingestion.source_catalog(
+                    store, include_archive=include_archive
+                ),
+                bool,
+            )
+            for include_archive in (True, False)
+        },
+        **{
+            server.news_snapshot_key(server.home_news_filters(limit)): keep(
+                lambda store, limit=limit: server.build_home_news(store, limit),
+                lambda data: bool(data["articles"]),
+            )
+            for limit in server.NEWS_SNAPSHOT_LIMITS
+        },
+        **trackers.snapshot_builders(),
         **{
             f"events:{hours}": keep(
                 lambda store, hours=hours: event_intelligence.catalog(

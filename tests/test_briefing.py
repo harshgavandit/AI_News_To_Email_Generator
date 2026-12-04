@@ -49,6 +49,6 @@ def test_briefing_api_is_bounded_and_independent_of_ai(monkeypatch):
         response = client.get("/api/briefing")
         assert response.status_code == 200
         assert response.json()["articles"][0]["id"] == "real-record"
-        assert response.headers["Vercel-CDN-Cache-Control"] == "public, s-maxage=300, stale-while-revalidate=3600"
+        assert response.headers["Vercel-CDN-Cache-Control"] == "public, s-maxage=900, stale-while-revalidate=86400"
         assert client.get("/api/briefing?hours=99999").status_code == 422
     server._briefing_cache.clear()

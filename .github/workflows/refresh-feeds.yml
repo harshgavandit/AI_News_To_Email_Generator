@@ -125,7 +125,10 @@ jobs:
     # GitHub skipped the hourly schedule for hours after workflow changes on 3 December, so the
     # two-hourly follow-up (which kept firing) runs these too. Leases stop overlapping work and a
     # brief is sent once per day however many runs start.
-    if: github.event.schedule == '7 * * * *' || github.event.schedule == '47 */2 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.intelligence_only || (!inputs.feeds_only && inputs.run != 'priority')))
+    # Waits for the publisher check in the same run, so morning briefs carry the news it found.
+    # always() keeps this job running when the check was skipped or failed.
+    needs: refresh
+    if: always() && (github.event.schedule == '7 * * * *' || github.event.schedule == '47 */2 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.intelligence_only || (!inputs.feeds_only && inputs.run != 'priority'))))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

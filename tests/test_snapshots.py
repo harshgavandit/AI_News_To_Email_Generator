@@ -243,3 +243,69 @@ def test_source_catalog_is_served_from_the_snapshot(tmp_path, monkeypatch):
     )
     response = TestClient(server.app).get("/api/sources")
     assert response.status_code == 200 and response.json() == expected
+
+
+def test_an_old_snapshot_is_still_served_instead_of_recomputed(tmp_path, monkeypatch):
+    # Stories change only when GitHub runs, so a copy from two days ago is still the right answer.
+    store = archive(tmp_path, monkeypatch)
+    snapshots.write(store, "headlines", {"articles": [{"id": "kept"}]}, now=time.time() - 2 * 86400)
+    assert snapshots.read(store, "headlines") == {"articles": [{"id": "kept"}]}
+
+
+def test_github_builds_every_shared_page_the_site_reads(tmp_path, monkeypatch):
+    from app import trackers
+
+    store = archive(tmp_path, monkeypatch)
+    statuses = snapshots.build_all(store)
+    for key in ("catalog:archive", "catalog:public", "news:24:12", "news:24:24", "news:24:50",
+                "curiosity-media", "curiosity-popular:30", *(f"tracker:{kind}" for kind in trackers.KINDS)):
+        assert statuses[key].startswith("built"), (key, statuses[key])
+
+
+def test_home_news_trackers_and_curiosity_lists_never_compute_on_the_site(tmp_path, monkeypatch):
+    from app import trackers
+
+    store = archive(tmp_path, monkeypatch)
+    monkeypatch.setattr(trackers, "get_store", lambda: store)
+    snapshots.build_all(store)
+    for cache in (server._news_cache, trackers._tracker_cache, curiosity_api._media_cache,
+                  curiosity_api._popular_cache):
+        monkeypatch.setattr(cache, "get", lambda *a, **k: (None, False))
+
+    def computed(*args, **kwargs):
+        raise AssertionError("computed on the site although GitHub stored it")
+
+    monkeypatch.setattr(server, "load_archive_page", computed)
+    monkeypatch.setattr(trackers, "build", computed)
+    monkeypatch.setattr(curiosity_api, "build_curiosity_media", computed)
+    monkeypatch.setattr(curiosity_api, "popular_cards", computed)
+    client = TestClient(server.app)
+    home = client.get("/api/news?hours=24&source=all&topic=all&region=&publisher=&q=&kind=all&sort=latest&limit=12")
+    assert home.status_code == 200 and {a["id"] for a in home.json()["articles"]} >= {"outage", "chips"}
+    assert home.json()["sources"] and "sources" not in snapshots.read(store, "news:24:12")
+    assert client.get("/api/news?hours=24&limit=50&sort=latest&catalog=0").status_code == 200
+    for kind in trackers.KINDS:
+        assert client.get(f"/api/trackers/{kind}").status_code == 200, kind
+    assert client.get("/api/curiosity/media").status_code == 200
+    assert client.get("/api/curiosity/popular").status_code == 200
+
+
+def test_production_catalog_reads_githubs_copy(tmp_path, monkeypatch):
+    from app import ingestion
+
+    store = archive(tmp_path, monkeypatch)
+    snapshots.write(store, "catalog:public", [{"id": "from-github"}])
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    monkeypatch.setattr(ingestion, "_public_catalogs", {})
+    monkeypatch.setattr(ingestion, "source_catalog", Mock(side_effect=AssertionError("computed")))
+    assert ingestion.public_source_catalog(store, include_archive=False) == [{"id": "from-github"}]
+    # Without a stored copy the site still computes it.
+    monkeypatch.setattr(ingestion, "source_catalog", Mock(return_value=[{"id": "live"}]))
+    assert ingestion.public_source_catalog(store, include_archive=True) == [{"id": "live"}]
+
+
+def test_filtered_news_pages_are_not_served_from_the_home_copy():
+    assert server.news_snapshot_key(server.home_news_filters(12)) == "news:24:12"
+    assert server.news_snapshot_key({**server.home_news_filters(12), "topic": "ai"}) is None
+    assert server.news_snapshot_key({**server.home_news_filters(12), "hours": server.TimeWindow.week}) is None
+    assert server.news_snapshot_key(server.home_news_filters(7)) is None

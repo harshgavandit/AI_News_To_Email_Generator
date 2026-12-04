@@ -281,9 +281,18 @@ def public_source_catalog(store, *, include_archive=True):
         cached = _public_catalogs.get(key)
         if cached and cached[0] > now:
             return cached[1]
-        value = source_catalog(store, include_archive=include_archive)
+        # GitHub stores the catalog after every check (app.snapshots); building it here reads every
+        # source's state and archive counts, so the site computes it only when no stored copy exists.
+        from app import snapshots
+
+        value = (snapshots.read(store, catalog_snapshot_key(include_archive))
+                 or source_catalog(store, include_archive=include_archive))
         _public_catalogs[key] = (now + PUBLIC_CATALOG_TTL, value)
         return value
+
+
+def catalog_snapshot_key(include_archive):
+    return "catalog:archive" if include_archive else "catalog:public"
 
 
 def source_catalog(store=None, *, include_archive=True):

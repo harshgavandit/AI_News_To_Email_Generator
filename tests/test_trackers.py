@@ -114,5 +114,5 @@ def test_tracker_api_validation_and_caching(client):
     assert http.get("/api/trackers/nope").status_code == 404
     assert http.get("/api/trackers/releases", params={"days": 31}).status_code == 422
     response = http.get("/api/trackers/releases", params={"days": 3})
-    assert response.json()["days"] == 3 and "s-maxage=300" in response.headers["vercel-cdn-cache-control"]
+    assert response.json()["days"] == 3 and "s-maxage=900" in response.headers["vercel-cdn-cache-control"]
     assert [item["id"] for item in http.get("/api/trackers").json()["trackers"]] == list(trackers.KINDS)

@@ -112,6 +112,7 @@ def deliver_mail():
         summary("Morning mail", {"status": "waiting", "reason": error.detail})
         return 0
     shown = {key: result.get(key) for key in ("status", "sent", "unconfirmed")}
+    shown.update({f"not sent: {reason}": count for reason, count in (result.get("skipped") or {}).items()})
     logger.info("Morning mail: %s", shown)
     backlog = server.source_store().mail_backlog(time.time())
     summary(

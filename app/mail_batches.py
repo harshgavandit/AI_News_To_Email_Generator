@@ -4,6 +4,7 @@ import logging
 import os
 import secrets
 import time
+from collections import Counter
 from datetime import UTC, datetime
 
 import httpx
@@ -70,7 +71,8 @@ def dispatch_batch(store, row):
 
 def run_batch_worker(store, generate_fn, *, maximum=MAX_BATCHES_PER_TICK):
     from app.mail_schedule import (morning_curiosity, next_morning, with_unsubscribe,
-                                   build_unsubscribe_url, morning_event_loader, personalized_morning_brief)
+                                   build_unsubscribe_url, log_morning_mail_skips, morning_event_loader,
+                                   personalized_morning_brief)
 
     sender = batch_sender()
     lease = store.claim_refresh(scope=WORKER_LEASE)
@@ -79,6 +81,7 @@ def run_batch_worker(store, generate_fn, *, maximum=MAX_BATCHES_PER_TICK):
         return result
     started = time.monotonic()
     brief = None
+    skipped: Counter[str] = Counter()
     load_events = morning_event_loader(store)
     try:
         for index in range(maximum):
@@ -97,9 +100,10 @@ def run_batch_worker(store, generate_fn, *, maximum=MAX_BATCHES_PER_TICK):
 
                 def message_for(subscription):
                     url = build_unsubscribe_url(subscription["mailbox"])
-                    content = personalized_morning_brief(store, subscription["mailbox"], brief, load_events)
+                    content, reason = personalized_morning_brief(store, subscription["mailbox"], brief, load_events)
                     next_run = next_morning(subscription["timezone"], moment)
                     if content is None:
+                        skipped[reason or "brief_unavailable"] += 1
                         return None, next_run
                     history = content.get("_catchup")
                     content = with_unsubscribe(content, url, scheduled=True)
@@ -124,6 +128,7 @@ def run_batch_worker(store, generate_fn, *, maximum=MAX_BATCHES_PER_TICK):
                 break
             if index + 1 < maximum:
                 time.sleep(0.25)  # Leave headroom for instant mail on the same provider account.
-        return result | store.mail_backlog(time.time())
+        log_morning_mail_skips(skipped)
+        return result | store.mail_backlog(time.time()) | ({"skipped": dict(skipped)} if skipped else {})
     finally:
         store.finish_refresh(lease, scope=WORKER_LEASE)

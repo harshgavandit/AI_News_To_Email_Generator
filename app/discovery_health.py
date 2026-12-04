@@ -7,7 +7,8 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 
 from app.coverage import TOPICS, public_article
 from app.intelligence import SUBJECTS
-from app.ingestion import feed_freshness, source_catalog, ingestion_health
+from app import snapshots
+from app.ingestion import feed_freshness, ingestion_health, public_source_catalog, source_catalog
 from app.news_signals import SIGNALS, story_signals
 from app.launch_store import get_store
 from app.news import canonical_url
@@ -26,7 +27,7 @@ def source_health(source_id: str, response: Response, hours: Annotated[int, Quer
     store = get_store()
     if not store:
         raise HTTPException(503, "The persistent archive is unavailable.")
-    current = next(source for source in source_catalog(store) if source["id"] == source_id)
+    current = next(source for source in public_source_catalog(store) if source["id"] == source_id)
     response.headers["Cache-Control"] = "no-store"
     return {"source": current, "history": store.source_health_history(source_id, hours)}
 
@@ -37,14 +38,15 @@ def export_sources():
     head = SubElement(root, "head")
     SubElement(head, "title").text = "Informa AI reviewed source feeds"
     body = SubElement(root, "body")
-    catalog = source_catalog(get_store(), include_archive=False)
+    catalog = public_source_catalog(get_store(), include_archive=False)
     for key, label in FORMATS.items():
         category = SubElement(body, "outline", text=label, title=label)
         for feed in catalog:
             if feed["enabled"] and feed["format"] == key and feed["integration"] == "rss":
                 SubElement(category, "outline", type="rss", text=feed["label"], title=feed["label"], xmlUrl=feed["feed_url"])
     return Response(tostring(root, encoding="utf-8", xml_declaration=True), media_type="text/x-opml",
-                    headers={"Content-Disposition": 'attachment; filename="informa-sources.opml"', "Cache-Control": "no-store"})
+                    headers={"Content-Disposition": 'attachment; filename="informa-sources.opml"',
+                             "Cache-Control": "public, max-age=3600", "Vercel-CDN-Cache-Control": snapshots.EDGE_CACHE})
 
 
 @router.get("/coverage")
@@ -129,7 +131,7 @@ def check_article(url: Annotated[str, Query(min_length=10, max_length=2048)], re
     host = urlsplit(canonical).hostname.removeprefix("www.")
     known = {entry.id for entry in BY_ID.values() if host in {domain.removeprefix("www.") for domain in entry.hosts}}
     articles = store.lookup_url(canonical)
-    feeds = [feed for feed in source_catalog(store) if feed["id"] in known]
+    feeds = [feed for feed in public_source_catalog(store) if feed["id"] in known]
     status = ("indexed" if articles else "unsupported_source" if not feeds else
               "awaiting_sync" if any(feed["freshness"] == "pending" for feed in feeds) else
               "source_unavailable" if all(feed["freshness"] in {"failed", "paused"} for feed in feeds) else "not_in_archive")
