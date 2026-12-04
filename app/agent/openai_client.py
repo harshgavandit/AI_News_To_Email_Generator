@@ -18,7 +18,7 @@ TASK_TIERS = {
     "editor_judge": "fast",
     "watch_agent_draft": "fast", "watch_judge": "fast",
     "watch_draft": "fast", "explain": "fast", "technical_brief": "fast", "curate": "fast", "email_intro": "fast",
-    "query_understanding": "fast", "audio_script": "fast", "ask_answer": "standard",
+    "query_understanding": "fast", "audio_script": "fast", "ask_answer": "standard", "brief_note": "fast",
     "search": "standard", "analyze": "standard", "brief": "standard", "visit_catchup": "standard",
     "technology": "standard", "project": "standard", "digest": "standard", "general": "standard",
     "compare": "deep", "global_compare": "deep",
@@ -57,7 +57,7 @@ def route_model(task: str = "general") -> str:
 REASONING_DEFAULTS = {"fast": "medium", "standard": "medium", "deep": "medium"}
 # Tasks that a reader waits on and that are mostly careful rewriting, not open-ended reasoning.
 # NEWS_AI_REASONING_<TIER> still overrides these.
-TASK_REASONING = {"ask_answer": "low", "audio_script": "low"}
+TASK_REASONING = {"ask_answer": "low", "audio_script": "low", "brief_note": "low"}
 REASONING_LEVELS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
 REASONING_HEADROOM = 2000  # Reasoning tokens count against max_completion_tokens.
 

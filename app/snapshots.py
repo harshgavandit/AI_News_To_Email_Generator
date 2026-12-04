@@ -141,9 +141,28 @@ def builders():
     }
 
 
+def write_brief_notes(store):
+    """Write AI "Why it matters" notes for the stories in every brief before the briefs are stored."""
+    from app import brief_notes, research, server
+
+    if not research.ai_enabled():
+        return "AI unavailable"
+    articles = []
+    for hours, limit in server.SNAPSHOT_BRIEFINGS:
+        articles += server.compute_briefing(store, hours, limit)["articles"]
+    counts = brief_notes.refresh(store, articles)
+    return f"{counts['written']} written, {counts['failed']} kept rule-based, {counts['kept']} stored"
+
+
 def build_all(store):
     """Build every snapshot; one failing builder never stops the others. Returns key -> status."""
     statuses = {}
+    started = time.monotonic()
+    try:
+        statuses["brief notes"] = write_brief_notes(store) + f" in {time.monotonic() - started:.1f}s"
+    except Exception as error:  # noqa: BLE001 - the briefs still build with rule-based notes
+        logger.warning("brief_notes_failed error_type=%s", type(error).__name__)
+        statuses["brief notes"] = "failed"
     for key, build in builders().items():
         started = time.monotonic()
         try:

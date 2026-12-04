@@ -61,7 +61,7 @@ from app.query_understanding import understand as understand_query
 from app.story_coverage import compare_coverage
 from app.trending import extract_trending
 from app.launch_store import get_store
-from app import snapshots
+from app import brief_notes, snapshots
 from app.public_mail import router as mail_router
 from app.selection import select_candidates
 from app.sources import BY_ID, GROUPS, KINDS, LANGUAGES
@@ -875,7 +875,10 @@ def trending(response: Response):
 
 
 def compute_briefing(store, hours, limit):
-    return build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
+    data = build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
+    # GitHub writes checked AI notes for brief stories (app.brief_notes); stories without one keep the rule-based note.
+    brief_notes.apply(data["articles"], brief_notes.load(store))
+    return data
 
 
 def cached_briefing(store, hours, limit=5):
