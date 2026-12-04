@@ -29,11 +29,20 @@ function listItems(target, entries, empty) {
   list.replaceChildren(...(entries.length ? entries : [el("li", "muted", empty)]));
 }
 
+// "2026-11-23" -> "Nov 23, 2026", read as a calendar date (no time-zone shift).
+export function readableDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+  if (!match) return String(value || "");
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
 export function renderRecap(data) {
   byId("recap-title").textContent = data.title;
+  const [start, end] = [readableDate(data.start), readableDate(data.end)];
   byId("recap-range").textContent = data.complete === false
-    ? `Notable headlines between ${data.start} and ${data.end}.`
-    : `Stories between ${data.start} and ${data.end}, ranked by how many publishers reported them.`;
+    ? `Notable headlines from ${start} to ${end}.`
+    : `Stories from ${start} to ${end}, ranked by how many publishers reported them.`;
   document.title = `${data.title} | Informa AI`;
   const stats = byId("recap-stats");
   stats.replaceChildren(...[["AI models", data.stats.models], ["Exploited bugs", data.stats.exploited],

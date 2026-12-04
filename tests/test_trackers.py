@@ -116,3 +116,12 @@ def test_tracker_api_validation_and_caching(client):
     response = http.get("/api/trackers/releases", params={"days": 3})
     assert response.json()["days"] == 3 and "s-maxage=900" in response.headers["vercel-cdn-cache-control"]
     assert [item["id"] for item in http.get("/api/trackers").json()["trackers"]] == list(trackers.KINDS)
+
+
+def test_model_names_drop_trailing_words_like_update():
+    from app.trackers import model_names, trim_name
+
+    assert trim_name("Nemotron update") == "Nemotron" and trim_name("Nemotron-Ultra") == "Nemotron-Ultra"
+    row = {"title": "Amazon's open-weight AI debut, Nvidia's Nemotron update mark U.S. bid to attract developers",
+           "cleanSummary": "Nvidia launches an update."}
+    assert model_names(row, False) == ["Nemotron"]

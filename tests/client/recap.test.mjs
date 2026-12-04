@@ -60,3 +60,9 @@ test('the recap page renders the week, switches weeks and keeps links safe', asy
     dom.window.close();
   }
 });
+
+test('recap dates read as calendar dates', async () => {
+  const { readableDate } = await import(`../../public/recap-page.js?d=${Date.now()}`);
+  assert.equal(readableDate('2026-11-23'), 'Nov 23, 2026');
+  assert.equal(readableDate('soon'), 'soon');
+});

@@ -491,7 +491,7 @@ test('returning readers open Catch up and can mark cited updates as read', async
     assert.equal(document.getElementById('edition-start').dataset.editionView, 'catchup');
     assert.equal(document.getElementById('edition-followed').hidden, false);
     const edition = document.getElementById('edition-freshness');
-    assert.match(edition.textContent, /Latest source check.*Next full sweep/);
+    assert.match(edition.textContent, /Sources last checked.*Next full check/);
     assert.doesNotMatch(edition.textContent, /Coverage partial|2 of 3/);
     assert.equal(results.querySelector('a').href, article.url);
     document.getElementById('home-catchup-mark').click();
@@ -755,4 +755,14 @@ test('coverage comparison shows source evidence and sorts timestamps without reo
     dialog.close();
     assert.equal(document.activeElement, trigger);
   } finally { env.close(); }
+});
+
+test("source check times read naturally, without seconds", async () => {
+  const { moment } = await import("../../public/reader-freshness.js");
+  const now = new Date(2026, 11, 4, 19, 0);
+  assert.match(moment(new Date(2026, 11, 4, 8, 26, 14).toISOString(), now), /^today at 8:26\s?AM$/i);
+  assert.match(moment(new Date(2026, 11, 5, 8, 0).toISOString(), now), /^tomorrow at 8:00\s?AM$/i);
+  assert.match(moment(new Date(2026, 11, 3, 20, 0).toISOString(), now), /^yesterday at/);
+  assert.doesNotMatch(moment(new Date(2026, 10, 20, 9, 5, 33).toISOString(), now), /:33/);
+  assert.equal(moment(null, now), "No recorded check");
 });
