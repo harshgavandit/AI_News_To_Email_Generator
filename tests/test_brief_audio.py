@@ -228,3 +228,25 @@ def test_workflow_publishes_only_from_github_and_only_on_change():
     assert "actions/deploy-pages@" in workflow and "name: github-pages" in workflow
     vercel = Path("vercel.json").read_text()
     assert "media-src 'self' https://harshgavandit.github.io" in vercel
+
+
+def test_the_weekly_recap_is_narrated_with_its_week(tmp_path, monkeypatch):
+    from app import weekly_recap
+
+    store = store_with_brief(tmp_path, [])
+    monkeypatch.setattr(weekly_recap, "latest", lambda store_: {"week": "2026-W48", "top_stories": [
+        {"id": "r1", "title": "CrowdStrike agrees to acquire Zscaler", "first_publisher": "TechCrunch",
+         "summary": "A record security deal."}]})
+    site = tmp_path / "site"
+    summary, voice = run(store, site)
+    manifest = json.loads((site / "brief-audio" / "recap.json").read_text())
+    assert manifest["week"] == "2026-W48" and [clip["id"] for clip in manifest["stories"]] == ["r1"]
+    assert "weekly recap" in manifest["intro"]["text"] and summary["editions"]["recap"]["stories"] == 1
+
+
+def test_morning_email_links_to_the_narrated_brief():
+    from app.web_digest import safe_email_html
+
+    digest = {"introduction": {"greeting": "Good morning", "introduction": "Today"}, "articles": []}
+    assert "listen=1" in safe_email_html(digest, scheduled=True)
+    assert "listen=1" not in safe_email_html(digest)

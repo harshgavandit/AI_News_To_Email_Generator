@@ -26,7 +26,7 @@ import { bindCardTracking } from "./curiosity-events.js";
 import { createSearchSuggestions } from "./search-suggest.js";
 import { addMute, mutedReason, muteCount, readMutes, removeMute, withoutMuted } from "./reader-mutes.js";
 import { briefContext, briefPlan, progressText, speechScript, whyLines } from "./daily-brief.js";
-import { briefPlaylist, loadBriefAudio, playClips } from "./brief-audio.js";
+import { briefPlaylist, loadBriefAudio, pickVoice, playClips, storyClips } from "./brief-audio.js";
 
 const $ = (id) => document.getElementById(id);
 const views = ["feed", "for-you", "saved", "briefing", "catchup"];
@@ -1435,6 +1435,14 @@ async function loadBriefing() {
     state.briefing = data.articles;
     renderBriefResearch(data.research || []);
     $("briefing-listen").hidden = !data.articles.length;
+    // The morning email's "Listen" link: browsers need a tap to start audio, so bring the button forward.
+    const params = new URLSearchParams(location.search);
+    if (params.get("listen") === "1" && data.articles.length) {
+      params.delete("listen");
+      history.replaceState(history.state, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
+      $("briefing-listen").scrollIntoView({ block: "center", behavior: "smooth" });
+      $("briefing-listen").focus({ preventScroll: true });
+    }
     if (!lastCatchup && data.articles.length) {
       lastCatchup = Date.now();
       markCatchupCheckpoint(window.localStorage, lastCatchup);
@@ -1591,6 +1599,8 @@ function speakBriefWithBrowser(stories) {
   }
   briefSpeech = new SpeechSynthesisUtterance(script);
   briefSpeech.lang = "en";
+  briefSpeech.voice = pickVoice(window.speechSynthesis.getVoices(), "en");
+  briefSpeech.rate = 0.97;
   briefSpeech.addEventListener("end", stopBriefSpeech);
   briefSpeech.addEventListener("error", stopBriefSpeech);
   window.speechSynthesis.cancel();
@@ -3566,7 +3576,45 @@ function renderAudio() {
 function cancelSpeech() {
   clearTimeout(audio.timer);
   audio.utterance = null;
+  if (audio.element) {
+    audio.element.pause();
+    audio.element = null;
+  }
   window.speechSynthesis?.cancel();
+}
+
+// Stories in today's or this week's brief were voiced on GitHub; play those clips instead of the browser voice.
+let narratedStories = null;
+async function narratedClips() {
+  if (!narratedStories || Date.now() - narratedStories.at > 10 * 60_000) {
+    narratedStories = { at: Date.now(), clips: await storyClips().catch(() => new Map()) };
+  }
+  return narratedStories.clips;
+}
+
+function playStoryClip(index, url, fallback) {
+  const element = new Audio(url);
+  audio.element = element;
+  const current = () => audio.element === element;
+  element.addEventListener("playing", () => {
+    if (!current()) return;
+    clearTimeout(audio.timer);
+    audio.status = "playing";
+    renderAudio();
+  });
+  element.addEventListener("ended", () => {
+    if (!current()) return;
+    audio.element = null;
+    if (audio.index + 1 < audio.playlist.length) speakStory(audio.index + 1);
+    else stopAudio();
+  });
+  const failed = () => {
+    if (!current()) return;
+    audio.element = null;
+    fallback();
+  };
+  element.addEventListener("error", failed);
+  element.play()?.catch?.(failed);
 }
 
 function stopAudio() {
@@ -3589,10 +3637,30 @@ function speakStory(index) {
   cancelSpeech();
   audio.index = index;
   const article = audio.playlist[index];
+  audio.status = "starting";
+  renderAudio();
+  const clip = audio.clips?.get(String(article.id));
+  if (clip) {
+    audio.timer = setTimeout(() => speakStoryWithBrowser(article), 9_000);
+    playStoryClip(index, clip, () => speakStoryWithBrowser(article));
+    return;
+  }
+  speakStoryWithBrowser(article);
+}
+
+function speakStoryWithBrowser(article) {
+  cancelSpeech();
+  if (!speechAvailable) {
+    audio.status = "error";
+    renderAudio();
+    return;
+  }
   const excerpt = publishedExcerpt(article);
   const publisher = article.sourceName || article.publisher;
   const utterance = new SpeechSynthesisUtterance([article.title, publisher, excerpt].filter(Boolean).join(". "));
   utterance.lang = article.language || document.documentElement.lang;
+  utterance.voice = pickVoice(window.speechSynthesis.getVoices(), utterance.lang);
+  utterance.rate = 0.97;
   audio.utterance = utterance;
   audio.status = "starting";
   renderAudio();
@@ -3628,21 +3696,28 @@ function speakStory(index) {
   }
 }
 
-function startAudio(articles, trigger) {
+async function startAudio(articles, trigger) {
   const playlist = articles.filter((article) => article?.title);
   if (!playlist.length) return;
-  audio.generation++;
+  const generation = ++audio.generation;
   audio.playlist = playlist;
   audio.origin = trigger;
+  audio.index = 0;
+  audio.status = "starting";
+  renderAudio();
+  audio.clips = await narratedClips();
+  if (generation !== audio.generation) return; // Stopped or replaced while the clips were loading.
   speakStory(0);
 }
 
 function toggleAudioPause() {
   if (audio.status === "paused") {
-    window.speechSynthesis.resume();
+    if (audio.element) audio.element.play()?.catch?.(() => {});
+    else window.speechSynthesis.resume();
     audio.status = "playing";
   } else if (audio.status === "playing") {
-    window.speechSynthesis.pause();
+    if (audio.element) audio.element.pause();
+    else window.speechSynthesis.pause();
     audio.status = "paused";
   }
   renderAudio();

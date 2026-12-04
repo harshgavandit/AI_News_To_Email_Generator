@@ -5,10 +5,19 @@ import time
 from functools import lru_cache
 
 from dotenv import load_dotenv
-from openai import APIConnectionError, APIStatusError, NotFoundError, OpenAI, PermissionDeniedError, RateLimitError
 from pydantic import BaseModel
 
 load_dotenv()
+
+# The openai package adds about 0.4 s to every cold start of the site, and most requests never call a
+# model, so it is imported on first use. Tests may replace OpenAI with a fake client factory.
+OpenAI = None
+
+
+def _openai():
+    import openai
+
+    return openai
 
 DEFAULT_MODEL = "gpt-6-luna"  # gpt-4o-mini shuts down on 14 Jan 2027.
 REQUEST_TIMEOUT_SECONDS = 45
@@ -18,7 +27,7 @@ TASK_TIERS = {
     "editor_judge": "fast",
     "watch_agent_draft": "fast", "watch_judge": "fast",
     "watch_draft": "fast", "explain": "fast", "technical_brief": "fast", "curate": "fast", "email_intro": "fast",
-    "query_understanding": "fast", "audio_script": "fast",
+    "query_understanding": "fast", "audio_script": "fast", "ask_answer": "standard", "brief_note": "fast",
     "search": "standard", "analyze": "standard", "brief": "standard", "visit_catchup": "standard",
     "technology": "standard", "project": "standard", "digest": "standard", "general": "standard",
     "compare": "deep", "global_compare": "deep",
@@ -55,6 +64,9 @@ def route_model(task: str = "general") -> str:
 
 
 REASONING_DEFAULTS = {"fast": "medium", "standard": "medium", "deep": "medium"}
+# Tasks that a reader waits on and that are mostly careful rewriting, not open-ended reasoning.
+# NEWS_AI_REASONING_<TIER> still overrides these.
+TASK_REASONING = {"ask_answer": "low", "audio_script": "low", "brief_note": "low"}
 REASONING_LEVELS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
 REASONING_HEADROOM = 2000  # Reasoning tokens count against max_completion_tokens.
 
@@ -68,7 +80,8 @@ def reasoning_effort(model: str, task: str = "general") -> str | None:
     if not (name.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")) and "chat" not in name):
         return None
     tier = tier_for(task)
-    value = (os.getenv(f"NEWS_AI_REASONING_{tier.upper()}") or REASONING_DEFAULTS[tier]).strip().lower()
+    value = (os.getenv(f"NEWS_AI_REASONING_{tier.upper()}") or TASK_REASONING.get(task)
+             or REASONING_DEFAULTS[tier]).strip().lower()
     if value not in REASONING_LEVELS:
         value = REASONING_DEFAULTS[tier]
     if value == "none" and any(family in name for family in ("-sol", "-astra")):
@@ -82,8 +95,9 @@ def fallback_model(primary: str) -> str | None:
 
 
 @lru_cache(maxsize=1)
-def get_client() -> OpenAI:
-    return OpenAI(api_key=get_openai_api_key(), timeout=REQUEST_TIMEOUT_SECONDS, max_retries=0)
+def get_client():
+    factory = OpenAI or _openai().OpenAI
+    return factory(api_key=get_openai_api_key(), timeout=REQUEST_TIMEOUT_SECONDS, max_retries=0)
 
 
 def _record(task, model, usage=None, *, ok=True, store=None):
@@ -100,13 +114,15 @@ def _record(task, model, usage=None, *, ok=True, store=None):
 
 def _fallback_worthy(error) -> bool:
     """Errors where another model may succeed. Authentication and quota errors affect every model."""
-    if isinstance(error, (NotFoundError, PermissionDeniedError)):
+    openai = _openai()
+    if isinstance(error, (openai.NotFoundError, openai.PermissionDeniedError)):
         return True
-    if isinstance(error, RateLimitError):
+    if isinstance(error, openai.RateLimitError):
         body = getattr(error, "body", None)
         code = (body.get("code") or (body.get("error") or {}).get("code")) if isinstance(body, dict) else None
         return code != "insufficient_quota"
-    return isinstance(error, APIConnectionError) or (isinstance(error, APIStatusError) and error.status_code >= 500)
+    return isinstance(error, openai.APIConnectionError) or (
+        isinstance(error, openai.APIStatusError) and error.status_code >= 500)
 
 
 def _complete(model, messages, max_tokens, response_model, task="general", *, timeout=None):
@@ -139,7 +155,7 @@ def generate_bounded_response(prompt, system, schema, *, task, max_tokens, input
         content, usage = _complete(model, messages, max_tokens, schema, task, timeout=timeout)
     except Exception as error:
         usage = getattr(getattr(error, "completion", None), "usage", None)
-        if usage is None and isinstance(error, APIConnectionError):
+        if usage is None and isinstance(error, _openai().APIConnectionError):
             # A timed out call may still have been billed by the provider.
             ai_usage.record(task, model, input_bound, max_tokens, ok=False, store=store)
         else:
@@ -167,10 +183,13 @@ def generate_response(prompt: str, system_prompt: str = "Return JSON.", response
                 content, usage = _complete(current, messages, max_tokens, response_model, task)
                 _record(task, current, usage)
                 return content
-            except (APIConnectionError, APIStatusError) as error:
+            except Exception as error:
+                openai = _openai()
+                if not isinstance(error, (openai.APIConnectionError, openai.APIStatusError)):
+                    raise
                 last_error = error
                 _record(task, current, ok=False)
-                transient = isinstance(error, APIConnectionError) or error.status_code >= 500
+                transient = isinstance(error, openai.APIConnectionError) or error.status_code >= 500
                 if attempt or not transient:
                     break
                 time.sleep(0.35)

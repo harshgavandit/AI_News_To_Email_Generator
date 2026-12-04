@@ -61,7 +61,7 @@ from app.query_understanding import understand as understand_query
 from app.story_coverage import compare_coverage
 from app.trending import extract_trending
 from app.launch_store import get_store
-from app import snapshots
+from app import brief_notes, snapshots
 from app.public_mail import router as mail_router
 from app.selection import select_candidates
 from app.sources import BY_ID, GROUPS, KINDS, LANGUAGES
@@ -708,24 +708,31 @@ def author_catalog(response: Response, q: Annotated[str, Query(max_length=80)] =
             "basis": "Authors observed in the recent discovery sample. RSS names are scoped to their source feed."}
 
 
+def compute_authors(store):
+    """Author names from the bounded recent sample, for type-ahead suggestions."""
+    authors = {}
+    for row in intelligence_candidates(store):
+        article = public_article(row)
+        key = article.get("author_key")
+        if key and key not in authors and article.get("author"):
+            authors[key] = {"id": key, "name": article["author"], "publisher": article.get("publisher", "")}
+    return {"authors": list(authors.values())}
+
+
 def recent_authors():
-    """Author names from the bounded recent sample, cached briefly for type-ahead use."""
+    """Author names for the search box. Preparing thousands of stories took seconds of CPU, so GitHub
+    stores the list after each run and the site computes it only when no stored copy exists."""
     cached, _ = _suggest_cache.get("authors")
     if cached is not None:
         return cached["authors"]
-    authors = {}
+    store = get_store()
     try:
-        for row in intelligence_candidates(get_store()):
-            article = public_article(row)
-            key = article.get("author_key")
-            if key and key not in authors and article.get("author"):
-                authors[key] = {"id": key, "name": article["author"], "publisher": article.get("publisher", "")}
+        data = snapshots.read(store, "authors") or compute_authors(store)
     except SQLAlchemyError:
         logger.warning("search_suggest_authors_unavailable")
         return []
-    rows = list(authors.values())
-    _suggest_cache.put("authors", {"authors": rows}, ttl=300)
-    return rows
+    _suggest_cache.put("authors", data, ttl=1800)
+    return data["authors"]
 
 
 @app.get("/api/search/suggest")
@@ -875,7 +882,10 @@ def trending(response: Response):
 
 
 def compute_briefing(store, hours, limit):
-    return build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
+    data = build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
+    # GitHub writes checked AI notes for brief stories (app.brief_notes); stories without one keep the rule-based note.
+    brief_notes.apply(data["articles"], brief_notes.load(store))
+    return data
 
 
 def cached_briefing(store, hours, limit=5):

@@ -37,7 +37,7 @@ test("why it matters shows only the parts the server provided, in reading order"
 test("the spoken brief reads headlines and what happened, then signs off", () => {
   const script = speechScript([{ title: "Cloud outage", publisher: "BBC", why: { happened: "Sites went down." } }],
     briefPlan(new Date(2026, 11, 2)));
-  assert.match(script, /Story 1\. Cloud outage\. Sites went down\. From BBC\./);
+  assert.match(script, /^Here's your Informa brief for the last 24 hours: one story\. First, Cloud outage\. Sites went down\. That's from BBC\./);
   assert.match(script, /You’re caught up\.$/);
   assert.equal(speechScript([], briefPlan()), "");
 });

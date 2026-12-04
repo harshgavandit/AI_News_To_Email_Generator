@@ -25,12 +25,18 @@ test('the recap page renders the week, switches weeks and keeps links safe', asy
     const { startRecap } = await import(`../../public/recap-page.js?t=${Date.now()}`);
     const fetcher = async (url) => {
       calls.push(url);
+      if (url.endsWith('/brief-audio/recap.json')) {
+        return { ok: true, status: 200, json: async () => ({ week: '2026-W47', intro: { url: 'clips/i.mp3' }, outro: { url: 'clips/o.mp3' },
+          stories: [{ id: 'a'.repeat(32), url: 'clips/a.mp3' }] }) };
+      }
       if (url === '/api/recap/2026-W40') return { ok: false, status: 404, json: async () => ({}) };
       const week = url.endsWith('W46') ? '2026-W46' : '2026-W47';
       return { ok: true, status: 200, json: async () => recap(week, `This week in tech: ${week}`) };
     };
     await startRecap({ fetcher, win: dom.window });
     const doc = dom.window.document;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(doc.getElementById('recap-listen').hidden, false, 'the latest recap is narrated');
     assert.equal(doc.getElementById('recap-title').textContent, 'This week in tech: 2026-W47');
     assert.match(doc.querySelector('#recap-top li').textContent, /7 publishers · first reported by TechCrunch/);
     assert.equal(doc.querySelector('#recap-top a').getAttribute('href'), `https://getinformdaily.com/development.html?id=${'a'.repeat(32)}`);
@@ -44,7 +50,8 @@ test('the recap page renders the week, switches weeks and keeps links safe', asy
     select.dispatchEvent(new dom.window.Event('change'));
     await new Promise((resolve) => setTimeout(resolve, 10));
     assert.equal(new URL(dom.window.location.href).searchParams.get('week'), '2026-W46');
-    assert.deepEqual(calls, ['/api/recap', '/api/recap/2026-W46']);
+    assert.deepEqual(calls.filter((url) => url.startsWith('/api/')), ['/api/recap', '/api/recap/2026-W46']);
+    assert.equal(doc.getElementById('recap-listen').hidden, true, 'older weeks have no narration');
     dom.window.history.replaceState(null, '', '/recap.html?week=2026-W40');
     await startRecap({ fetcher, win: dom.window });
     assert.match(doc.getElementById('recap-status').textContent, /isn't ready yet/);
@@ -52,4 +59,10 @@ test('the recap page renders the week, switches weeks and keeps links safe', asy
     for (const key of ['document', 'location']) delete globalThis[key];
     dom.window.close();
   }
+});
+
+test('recap dates read as calendar dates', async () => {
+  const { readableDate } = await import(`../../public/recap-page.js?d=${Date.now()}`);
+  assert.equal(readableDate('2026-11-23'), 'Nov 23, 2026');
+  assert.equal(readableDate('soon'), 'soon');
 });

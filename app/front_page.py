@@ -66,6 +66,9 @@ ACTIONS = {
     "outage": "If you depend on this service, check its status page before troubleshooting your own systems.",
 }
 RELEASE_ACTION = "Read the release notes before upgrading."
+# A patch is advice only for stories about something that can be patched, not for security policy,
+# arrests, funding or breaches of a company's own systems.
+PATCHABLE = re.compile(r"\b(?:cve-\d|vulnerabilit|zero-day|0-day|exploit|patch|flaw|security update|advisory)", re.I)
 
 
 def english_reader(article: Mapping) -> bool:
@@ -243,7 +246,8 @@ def why_it_matters(article: Mapping, publishers: int = 1) -> dict | None:
         if article.get("topic") in TOPIC_AUDIENCE
         else []
     )
-    if "security" in signals:
+    story = f'{article.get("title") or ""} {article.get("cleanSummary") or article.get("description") or ""}'
+    if "security" in signals and PATCHABLE.search(story):
         action = ACTIONS["security"]
     elif "outage" in signals or article.get("topic") == "outages":
         action = ACTIONS["outage"]

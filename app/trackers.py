@@ -112,10 +112,21 @@ def generic_names(title):
     return names
 
 
+TRAILING = {"model", "models", "update", "updates", "family", "series", "team", "release", "launch", "app", "api"}
+
+
+def trim_name(name):
+    words = re.split(r"(?<=\w)([ -])(?=\w)", name)
+    while len(words) > 2 and words[-1].casefold() in TRAILING:
+        words = words[:-2]
+    return "".join(words)
+
+
 def model_names(row, official):
     """Model names a headline announces, or [] when it is not a launch."""
     title = row["title"]
-    known = [match.group(0) for match in MODEL.finditer(title)]
+    # "Nvidia's Nemotron update" names Nemotron: drop trailing words like "update" or "model" from a match.
+    known = [trim_name(match.group(0)) for match in MODEL.finditer(title)]
     if official:
         return list(dict.fromkeys(known + generic_names(title))) if OFFICIAL_LAUNCH.search(title) else []
     if not LAUNCH.search(title + " " + (row.get("cleanSummary") or "")[:200]):

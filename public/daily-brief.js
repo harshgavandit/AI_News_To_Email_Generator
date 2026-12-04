@@ -40,12 +40,18 @@ export function whyLines(why) {
 }
 
 // Text for the browser's built-in speech synthesis: headline and what happened, in order.
+// Written for the ear: spoken transitions instead of "Story 1", and the publisher named naturally.
 export function speechScript(articles, plan) {
-  const stories = (articles || []).map((article, index) => {
-    const happened = article.why?.happened || "";
-    return `Story ${index + 1}. ${article.title}.${happened ? ` ${happened}` : ""} From ${article.publisher}.`;
+  const list = articles || [];
+  const stories = list.map((article, index) => {
+    const lead = index === 0 ? "First," : index === list.length - 1 && list.length > 1 ? "And finally," : index % 2 ? "Next," : "Also,";
+    const title = String(article.title || "").replace(/[.!?]+$/, "");
+    const happened = String(article.why?.happened || "").trim();
+    const detail = happened && happened.toLowerCase() !== title.toLowerCase() ? ` ${happened.replace(/\s*…$/, ".")}` : "";
+    return `${lead} ${title}.${detail} That's from ${article.publisher}.`;
   });
   if (!stories.length) return "";
-  return [`Your Informa brief for ${plan.label}. ${stories.length} stories.`, ...stories, "That’s the brief. You’re caught up."]
+  const count = stories.length === 1 ? "one story" : `${stories.length} stories`;
+  return [`Here's your Informa brief for ${plan.label}: ${count}.`, ...stories, "That’s the brief. You’re caught up."]
     .join(" ");
 }

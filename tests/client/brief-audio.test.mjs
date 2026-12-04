@@ -90,3 +90,22 @@ test("a failure before anything was heard lets the caller fall back; stop is sil
   assert.equal(called, false);
   assert.equal(FakeAudio.instances.at(-1).paused, true);
 });
+
+test("the browser fallback picks the most natural installed voice for the language", async () => {
+  const { pickVoice, storyClips } = await import("../../public/brief-audio.js");
+  const voices = [
+    { name: "eSpeak English", lang: "en", localService: true },
+    { name: "Microsoft Aria Online (Natural) - English (United States)", lang: "en-US", localService: false },
+    { name: "Google Deutsch", lang: "de-DE", localService: false },
+  ];
+  assert.match(pickVoice(voices, "en").name, /Natural/);
+  assert.equal(pickVoice(voices, "de-DE").name, "Google Deutsch");
+  assert.equal(pickVoice(voices, "ja"), null);
+  const manifests = {
+    "day.json": { stories: [{ id: "1", url: "clips/a.mp3" }] },
+    "week.json": { stories: [{ id: "1", url: "clips/b.mp3" }, { id: "2", url: "clips/c.mp3" }] },
+  };
+  const clips = await storyClips({ fetcher: async (url) => ({ ok: true, json: async () => manifests[url.split("/").pop()] }) });
+  assert.deepEqual([...clips.keys()], ["1", "2"]);
+  assert.equal(clips.get("1"), `${AUDIO_BASE}clips/a.mp3`);
+});

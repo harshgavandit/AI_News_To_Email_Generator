@@ -1,5 +1,14 @@
-function moment(value) {
-  return value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString() : "No recorded check";
+// "today at 8:26 PM", "tomorrow at 8:00 AM", "Dec 2 at 9:15 AM": readable, in the reader's time zone, no seconds.
+export function moment(value, now = new Date()) {
+  if (!value || Number.isNaN(Date.parse(value))) return "No recorded check";
+  const date = new Date(value);
+  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const day = (offset) => { const other = new Date(now); other.setDate(other.getDate() + offset); return other.toDateString(); };
+  if (date.toDateString() === day(0)) return `today at ${time}`;
+  if (date.toDateString() === day(-1)) return `yesterday at ${time}`;
+  if (date.toDateString() === day(1)) return `tomorrow at ${time}`;
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return `${date.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) })} at ${time}`;
 }
 
 export function coverageWarning(snapshot) {
@@ -16,14 +25,14 @@ export function coverageWarning(snapshot) {
 export function nextSweepText(snapshot) {
   const next = Date.parse(snapshot?.next_full_sweep_at);
   return Number.isFinite(next) && next > Date.now()
-    ? `Next full sweep: ${moment(snapshot.next_full_sweep_at)} (your local time).`
+    ? `Next full check: ${moment(snapshot.next_full_sweep_at)}.`
     : "";
 }
 
 export function editionFreshnessText(snapshot) {
   if (!snapshot?.counts?.enabled) return "";
   return [
-    snapshot.checked_at ? `Latest source check: ${moment(snapshot.checked_at)}.` : "",
+    snapshot.checked_at ? `Sources last checked ${moment(snapshot.checked_at)}.` : "",
     nextSweepText(snapshot)].filter(Boolean).join(" ");
 }
 
@@ -35,7 +44,7 @@ export function freshnessNotice(snapshot, doc = document, { compact = false } = 
   const scope = doc.createElement("strong");
   scope.textContent = snapshot.scope;
   const summary = doc.createElement("p");
-  summary.textContent = [`Latest recorded check: ${moment(snapshot.checked_at)}.`, coverageWarning(snapshot),
+  summary.textContent = [`Sources last checked ${moment(snapshot.checked_at)}.`, coverageWarning(snapshot),
     nextSweepText(snapshot)].filter(Boolean).join(" ");
   if (compact) {
     const detail = doc.createElement("details");

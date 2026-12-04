@@ -8,7 +8,6 @@ import re
 import time
 from typing import Annotated, Literal, TypedDict
 
-from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -447,6 +446,9 @@ def graph(
 
     def deliver_node(state: State) -> State:
         return {"delivered": deliver(state["checked"]) if deliver else 0}
+
+    # Imported here: langgraph adds about half a second to every cold start of the site.
+    from langgraph.graph import END, START, StateGraph
 
     workflow = StateGraph(State)
     for name, node in (

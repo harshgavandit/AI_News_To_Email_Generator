@@ -8,6 +8,18 @@ from app.intelligence import GENERIC_TERMS, deduplicate, references
 from app.sources import BY_ID
 
 
+
+ACRONYMS = {"ai", "aws", "gpu", "gpus", "cpu", "ios", "llm", "llms", "api", "apis", "ev", "evs", "vr", "ar", "uk", "us",
+            "eu", "5g", "6g", "nasa", "ibm", "amd", "tsmc", "sec", "ftc", "fcc", "pc", "tv", "ui", "ux", "saas", "m&a"}
+
+
+def display_tag(tag, spellings=None):
+    """How publishers write the tag most often; all-lowercase tags get title case and known acronyms."""
+    best = (spellings or Counter()).most_common(1)[0][0] if spellings else tag
+    if best != best.lower():
+        return best
+    return " ".join(word.upper() if word in ACRONYMS else word[:1].upper() + word[1:] for word in best.split())
+
 def publisher_family(article):
     source = BY_ID.get(article.get("source_id"))
     return source.publisher_family if source else article.get("source") or article.get("source_id")
@@ -111,9 +123,14 @@ def extract_trending(articles, *, hours=48, limit=10):
                         **momentum(mentions)})
 
     observed = defaultdict(list)
+    spellings = defaultdict(Counter)
     for article in pool:
         # Archive and API feeds expose these tags through the same search document as the headline.
-        tags = {search_text(tag) for tag in article.get("tags", ())}
+        tags = set()
+        for original in article.get("tags", ()):
+            tag = search_text(original)
+            tags.add(tag)
+            spellings[tag][" ".join(str(original).split())] += 1
         for tag in sorted(tags - GENERIC_TAGS - curated_tags):
             if 3 <= len(tag) <= 40 and len(tag.split()) <= 4 and any(char.isalpha() for char in tag):
                 observed[tag].append(article)
@@ -121,7 +138,7 @@ def extract_trending(articles, *, hours=48, limit=10):
         publishers = {publisher_family(article) for article in mentions if publisher_family(article)}
         if len(publishers) >= 3:
             category = Counter(topic_for(article) for article in mentions).most_common(1)[0][0]
-            results.append({"tag": tag, "category": category, "count": len(mentions), "query": tag,
+            results.append({"tag": display_tag(tag, spellings[tag]), "category": category, "count": len(mentions), "query": tag,
                             "source_count": len(publishers), "basis": "publisher_tags", **momentum(mentions)})
 
     results.sort(key=lambda row: (row["momentum"] != "rising", -row["source_count"], -row["count"], row["query"]))

@@ -16,7 +16,6 @@ from typing import Literal, TypedDict
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -611,6 +610,9 @@ class DeepGraph:
         return {"result": outcome("insufficient")}
 
     def invoke(self) -> dict:
+        # Imported here: langgraph adds about half a second to every cold start of the site.
+        from langgraph.graph import END, START, StateGraph
+
         graph = StateGraph(State)
         for name in ("plan", "search", "read", "assess", "write", "check"):
             graph.add_node(name, getattr(self, name))
