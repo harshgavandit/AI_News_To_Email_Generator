@@ -1,4 +1,5 @@
 """Single gateway for OpenAI calls: task-based model routing, fallback, budgets and usage accounting."""
+import base64
 import os
 import time
 from functools import lru_cache
@@ -17,7 +18,7 @@ TASK_TIERS = {
     "editor_judge": "fast",
     "watch_agent_draft": "fast", "watch_judge": "fast",
     "watch_draft": "fast", "explain": "fast", "technical_brief": "fast", "curate": "fast", "email_intro": "fast",
-    "query_understanding": "fast",
+    "query_understanding": "fast", "audio_script": "fast",
     "search": "standard", "analyze": "standard", "brief": "standard", "visit_catchup": "standard",
     "technology": "standard", "project": "standard", "digest": "standard", "general": "standard",
     "compare": "deep", "global_compare": "deep",
@@ -177,6 +178,29 @@ def generate_response(prompt: str, system_prompt: str = "Return JSON.", response
             continue
         raise last_error
     raise last_error
+
+
+def generate_speech(text, *, system, voice, model, timeout=120):
+    """Spoken audio for ``text`` as MP3 bytes plus the model's transcript of what it said.
+
+    Uses an audio model through Chat Completions: the Speech endpoint's models shut down on 6 January 2027.
+    """
+    from app import ai_usage
+    if not ai_usage.within_budget():
+        raise BudgetExceeded("The daily AI budget was reached.")
+    client = get_client().with_options(timeout=timeout, max_retries=1)
+    try:
+        completion = client.chat.completions.create(
+            model=model, modalities=["text", "audio"], audio={"voice": voice, "format": "mp3"},
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": text}], store=False)
+    except Exception as error:
+        _record("audio_narration", model, getattr(getattr(error, "completion", None), "usage", None), ok=False)
+        raise
+    _record("audio_narration", model, completion.usage)
+    audio = completion.choices[0].message.audio
+    if audio is None or not audio.data:
+        raise ValueError("The model returned no audio.")
+    return base64.b64decode(audio.data), audio.transcript or ""
 
 
 def embed_texts(texts, *, model="text-embedding-3-small", dimensions=None, timeout=8):

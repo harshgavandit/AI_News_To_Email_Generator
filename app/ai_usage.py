@@ -21,6 +21,8 @@ DEFAULT_PRICES = {
     "gpt-6-luna": (0.10, 0.50), "gpt-6.1-terra": (1.00, 5.00), "gpt-6.1-sol": (2.00, 10.00), "gpt-6.2-sol": (2.00, 10.00),
     "gpt-6.2-astra": (8.00, 40.00), "gpt-6-astra": (10.00, 50.00),
     "text-embedding-3-small": (0.02, 0.0), "text-embedding-3-large": (0.13, 0.0),
+    # Narration output is almost all audio tokens, priced at the audio rate.
+    "gpt-audio-1.5": (2.50, 64.00),
 }
 BUCKETS = ("calls", "failures", "prompt", "completion")
 _spend = {"day": None, "usd": 0.0, "checked": 0.0}
