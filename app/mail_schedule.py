@@ -265,28 +265,33 @@ def morning_curiosity(store, mailbox, brief, moment=None, timezone_str=None):
 
 
 def personalized_morning_brief(store, mailbox, fallback, load_events):
+    """Return the brief and, when it should be skipped, the reason."""
     from app import ai_insights, radar_store
     followed_only = False
     try:
         saved = radar_store.profiles(store, [mailbox]).get(mailbox)
         if not saved:
-            return fallback
+            return fallback, None
         followed_only = saved.get("delivery_mode") == "material_updates"
         profile = ai_insights.RadarProfile.model_validate(saved)
         seen = radar_store.histories(store, [mailbox]).get(mailbox, {})
         result = ai_insights.catchup(store, profile, seen, hours=24, allow_generate=False,
                                      pool=load_events(), followed_only=followed_only)
         if result.get("brief"):
-            return result["brief"]
-        if result["status"] in {"empty", "caught_up"} and followed_only:
-            # The reader asked for material updates only, so a day without one sends nothing.
-            return None
+            return result["brief"], None
+        if followed_only:
+            return None, "no_material_updates" if result.get("status") in {"empty", "caught_up"} else "radar_unavailable"
         # Nothing new for this reader's radar: the daily brief still arrives with the day's news.
     except Exception as error:
         logger.warning("radar_mail_fallback error_type=%s", type(error).__name__)
         if followed_only:
-            return None
-    return fallback
+            return None, "radar_unavailable"
+    return fallback, None
+
+
+def log_morning_mail_skips(skipped):
+    if skipped:
+        logger.warning("morning_mail_skipped %s", " ".join(f"{key}={value}" for key, value in sorted(skipped.items())))
 
 
 def morning_event_loader(store):
@@ -343,9 +348,9 @@ def run_due_subscriptions(generate_fn):
 
         ident = public_mail.digest_key(f"daily:{mailbox}:{sub['next_run']}")
         day = public_mail.day()
-        content = personalized_morning_brief(store, mailbox, brief, load_events)
+        content, reason = personalized_morning_brief(store, mailbox, brief, load_events)
         if content is None:
-            skip("no_material_updates")
+            skip(reason or "brief_unavailable")
             store.reschedule_subscription(mailbox, next_run)
             continue
         history = content.get("_catchup")
@@ -378,6 +383,5 @@ def run_due_subscriptions(generate_fn):
             # Ambiguous transport error or failure: prevent duplicate by rescheduling to next morning
             unconfirmed += 1
 
-    if skipped:
-        logger.warning("morning_mail_skipped %s", " ".join(f"{key}={value}" for key, value in sorted(skipped.items())))
+    log_morning_mail_skips(skipped)
     return {"sent": sent, "unconfirmed": unconfirmed, **({"skipped": skipped} if skipped else {})}
