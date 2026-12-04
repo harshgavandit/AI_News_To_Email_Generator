@@ -185,6 +185,8 @@ class Control:
     search_queries: list[str] = field(default_factory=list)
     reason: str | None = None
     fallback: dict | None = None
+    # Which way each decision went, so an evaluation can say why a case went unanswered.
+    trace: list[str] = field(default_factory=list)
 
     def remaining(self) -> float:
         return 0.0 if self.stopped.is_set() else max(0.0, self.deadline - monotonic())
@@ -601,6 +603,10 @@ class DeepGraph:
             900,
             min(10, self.control.remaining() - 4),
         )
+        self.control.trace.append(
+            "assess:none" if assessment is None
+            else "assess:enough" if assessment.enough else "assess:more"
+        )
         if assessment is None:
             if self.control.reason == "unavailable" and len(records) >= 3:
                 # A slow check should not discard sources already read: fall back
@@ -611,6 +617,7 @@ class DeepGraph:
             return {"pending": []}
         if assessment.enough and len(records) >= 3:
             report = checked_report(extractive_draft(records), records)
+            self.control.trace.append(f"fallback:{report['status']}")
             if report["status"] == "answered":
                 self.control.fallback = report
             return {"pending": [], "recover": False, "enough": True}
@@ -663,6 +670,7 @@ class DeepGraph:
         self.control.step("check", "Checking citations…")
         if (draft := state.get("draft")) is not None:
             report = checked_report(draft, state.get("evidence", []))
+            self.control.trace.append(f"draft:{report['status']}")
             if report["status"] == "answered" or not self.control.fallback:
                 return {"result": report}
             # The model judged coverage sufficient but its draft failed the checks:
