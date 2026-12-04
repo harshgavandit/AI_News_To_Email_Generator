@@ -42,6 +42,7 @@ NOT_IN_NAMES = {"that", "the", "a", "an", "with", "for", "and", "of", "to", "in"
                 "layers", "parameters", "version", "update", "ai"}
 LAUNCH_VERBS = {"releases", "launches", "unveils", "debuts", "introduces", "ships", "announces", "introducing", "welcome", "meet"}
 LEAD_WORDS = {"introducing", "welcome", "meet", "announcing", "presenting", "releases", "launches", "unveils", "debuts",
+              "open", "weight", "weights", "source", "sourced",
               "openai", "google", "anthropic", "meta", "microsoft", "nvidia", "amazon", "aws", "alibaba", "apple", "the", "new"}
 OFFICIAL_LAUNCH = re.compile(r"^(?:Introducing|Welcome|Meet|Announcing|Presenting)\b|^[A-Z][^:]{1,40}\d[^:]{0,20}:|\b(?:is|are) (?:now )?(?:available|here|live)\b|"
                              r"\b(?:launch\w*|releas\w*|unveil\w*)\b", re.I)

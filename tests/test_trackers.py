@@ -125,3 +125,9 @@ def test_model_names_drop_trailing_words_like_update():
     row = {"title": "Amazon's open-weight AI debut, Nvidia's Nemotron update mark U.S. bid to attract developers",
            "cleanSummary": "Nvidia launches an update."}
     assert model_names(row, False) == ["Nemotron"]
+
+
+def test_open_weight_is_not_part_of_a_model_name():
+    from app.trackers import generic_names
+
+    assert generic_names("Lab ships Open-Weight SOV-Omni-1-Mini model") == ["SOV-Omni-1-Mini"]

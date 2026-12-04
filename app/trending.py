@@ -13,8 +13,20 @@ ACRONYMS = {"ai", "aws", "gpu", "gpus", "cpu", "ios", "llm", "llms", "api", "api
             "eu", "5g", "6g", "nasa", "ibm", "amd", "tsmc", "sec", "ftc", "fcc", "pc", "tv", "ui", "ux", "saas", "m&a"}
 
 
+# arXiv subject codes arrive as tags ("cs.LG"); readers see the field's name.
+ARXIV = {"cs.lg": "Machine learning research", "cs.ai": "AI research", "cs.cl": "Language AI research",
+         "cs.cv": "Computer vision research", "cs.ro": "Robotics research", "cs.cr": "Security research",
+         "stat.ml": "Machine learning research", "cs.ne": "Neural computing research", "cs.se": "Software engineering research",
+         "cs.dc": "Distributed computing research", "cs.hc": "Human-computer interaction research", "cs.ir": "Search research"}
+
+
 def display_tag(tag, spellings=None):
     """How publishers write the tag most often; all-lowercase tags get title case and known acronyms."""
+    if tag.casefold() in ARXIV:
+        return ARXIV[tag.casefold()]
+    if re.fullmatch(r"[a-z]+\.[a-z]{2}", tag.casefold()):
+        prefix, field = tag.split(".")
+        return f"{prefix.lower()}.{field.upper()}"
     best = (spellings or Counter()).most_common(1)[0][0] if spellings else tag
     if best != best.lower():
         return best

@@ -28,7 +28,9 @@ from app.launch_store import articles, feed_checks, feed_diagnostics, sources
 from app.sources import BY_ID, LANGUAGES
 
 logger = logging.getLogger(__name__)
-RUN_SECONDS = 12
+# The editor runs in GitHub's hourly job, not on Vercel, so it can wait for a model reviewing a full batch.
+RUN_SECONDS = 60
+JUDGE_SECONDS = 30
 MAX_CANDIDATES = 18
 ARRIVALS = 80
 SOURCE_CHANGES = 120
@@ -681,7 +683,7 @@ def review(
                 "rule_ids": rule_ids,
             }
         try:
-            result = (model or model_call)(store, items, min(7, left - 0.4))
+            result = (model or model_call)(store, items, min(JUDGE_SECONDS, left - 0.4))
             return {
                 "decisions": Judgment.model_validate_json(result).decisions
                 + fallback(ruled),
