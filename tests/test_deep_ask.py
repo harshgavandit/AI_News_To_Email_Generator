@@ -399,3 +399,21 @@ def test_broad_second_pass_still_requires_relevant_evidence(archive, enough):
     assert control.rounds == 2 and result["stories_read"] == 3
     assert result["status"] == ("answered" if enough else "insufficient")
     assert stages.count("assess") == 2
+
+
+def test_written_claims_need_an_exact_quote_and_no_new_numbers():
+    evidence = found_evidence()
+    draft = deep_ask.extractive_draft(evidence)
+    draft.sections[0].claims = [
+        deep_ask.Claim(source_id=evidence[0]["id"], text="Two research labs received Cascade's accelerator.",
+                       quote="shipped its accelerator to two research laboratories"),
+        deep_ask.Claim(source_id=evidence[0]["id"], text="Cascade shipped 40 accelerators.",
+                       quote="shipped its accelerator to two research laboratories"),
+        deep_ask.Claim(source_id=evidence[0]["id"], text="Cascade cancelled the accelerator.",
+                       quote="Cascade cancelled the accelerator"),
+    ]
+    report = deep_ask.checked_report(draft, evidence)
+    assert report["status"] == "answered"
+    texts = " ".join(section["text"] for section in report["sections"])
+    assert "Two research labs received Cascade's accelerator." in texts
+    assert "40" not in texts and "cancelled" not in texts
