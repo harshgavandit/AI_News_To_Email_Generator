@@ -197,7 +197,12 @@ class Control:
             self.notify(name, message)
 
     def finish(self, result: dict) -> dict:
-        return {**result, "steps_used": len(self.stages), "stories_read": self.stories}
+        return {
+            **result,
+            "steps_used": len(self.stages),
+            "stories_read": self.stories,
+            **({"trace": list(self.trace)} if self.trace else {}),
+        }
 
     def stop_result(self) -> dict:
         return self.finish(self.fallback or limited("time_limit"))
@@ -409,11 +414,39 @@ def excerpt_sentences(excerpt: str) -> list[str]:
     ]
 
 
-def extractive_draft(evidence: list[dict]) -> Draft:
+def on_topic(evidence: list[dict], question: str) -> list[dict]:
+    """Stories that share the question's subject, best first.
+
+    Each question term counts by how many stories mention it, so the subject most stories
+    share (a company, a product) outweighs incidental words; stories scoring under half of
+    the best are dropped when at least three remain.
+    """
+    terms = [
+        term
+        for term in research.keywords(question)
+        if len(term) >= 2 and term not in SEARCH_FILLER
+    ]
+    if not terms:
+        return evidence
+    texts = [search_text(f'{row.get("title", "")} {row.get("excerpt", "")}') for row in evidence]
+    spread = {
+        term: sum(research.contains_term(text, term) for text in texts) for term in terms
+    }
+    scores = [
+        sum(spread[term] for term in terms if research.contains_term(text, term))
+        for text in texts
+    ]
+    best = max(scores, default=0)
+    ranked = sorted(zip(scores, range(len(evidence))), key=lambda pair: -pair[0])
+    kept = [evidence[i] for score, i in ranked if best and score * 2 >= best]
+    return kept if len(kept) >= 3 else [evidence[i] for _, i in ranked]
+
+
+def extractive_draft(evidence: list[dict], question: str = "") -> Draft:
     """A checked fallback when the model found coverage but writing hit a limit."""
     selected = []
     timeline = []
-    for row in evidence:
+    for row in on_topic(evidence, question) if question else evidence:
         for text in excerpt_sentences(row["excerpt"]):
             if (
                 guardrails.check_claims(
@@ -611,12 +644,12 @@ class DeepGraph:
             if self.control.reason == "unavailable" and len(records) >= 3:
                 # A slow check should not discard sources already read: fall back
                 # to the checked extractive report built from them.
-                report = checked_report(extractive_draft(records), records)
+                report = checked_report(extractive_draft(records, self.body.question), records)
                 if report["status"] == "answered":
                     self.control.fallback = report
             return {"pending": []}
         if assessment.enough and len(records) >= 3:
-            report = checked_report(extractive_draft(records), records)
+            report = checked_report(extractive_draft(records, self.body.question), records)
             self.control.trace.append(f"fallback:{report['status']}")
             if report["status"] == "answered":
                 self.control.fallback = report

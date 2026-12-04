@@ -476,3 +476,21 @@ def test_fallback_keeps_a_final_sentence_without_a_full_stop_but_not_a_cut_off_o
     assert deep_ask.excerpt_sentences(
         "During the testimony this week we learned that restricted chips were funneled to China, and that…"
     ) == []
+
+
+def test_fallback_report_prefers_stories_on_the_question_subject():
+    rows = [
+        {"id": f"s{i}", "title": title, "excerpt": excerpt, "publisher": "P",
+         "url": f"https://example.com/{i}",
+         "published_at": f"2026-12-0{i + 1}T00:00:00+00:00"}
+        for i, (title, excerpt) in enumerate([
+            ("Google expands Search AI Mode", "Google released new Search AI Mode integrations for personalized responses."),
+            ("Anthropic publishes cryptography papers", "Anthropic released four theoretical papers on lattice cryptography this week."),
+            ("Anthropic delays pretraining", "Anthropic is delaying pretraining of its next generation of models by six weeks."),
+            ("Anthropic opens Tokyo office", "Anthropic opened an office in Tokyo to support enterprise customers in Japan."),
+        ])
+    ]
+    kept = deep_ask.on_topic(rows, "What has Anthropic released or changed in the last few weeks?")
+    assert [row["id"] for row in kept] == ["s1", "s2", "s3"]
+    draft = deep_ask.extractive_draft(rows, "What has Anthropic released or changed recently?")
+    assert all(claim.source_id != "s0" for section in draft.sections for claim in section.claims)
