@@ -559,9 +559,15 @@ class DeepGraph:
                 ],
             },
             900,
-            min(7, self.control.remaining() - 4),
+            min(10, self.control.remaining() - 4),
         )
         if assessment is None:
+            if self.control.reason == "unavailable" and len(records) >= 3:
+                # A slow check should not discard sources already read: fall back
+                # to the checked extractive report built from them.
+                report = checked_report(extractive_draft(records), records)
+                if report["status"] == "answered":
+                    self.control.fallback = report
             return {"pending": []}
         if assessment.enough and len(records) >= 3:
             report = checked_report(extractive_draft(records), records)
