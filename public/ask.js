@@ -86,9 +86,13 @@ export function mountAsk(root, { fetcher = globalThis.fetch, track = countUse, r
         ? await readDeepResponse(response, message => { status.textContent = message; })
         : await response.json();
       const rendered = (deep ? renderDeepReport : renderCheckedAnswer)(answer, result, text, { report });
-      status.textContent = rendered
-        ? (deep ? "Research report ready." : "Answer ready.")
-        : (deep ? result.summary : result.answer) || "Not enough coverage to answer this.";
+      if (rendered) {
+        status.textContent = !deep ? "Answer ready." : result.report_kind === "extractive"
+          ? "The written report couldn’t be completed. Showing checked source excerpts."
+          : "Research report ready.";
+      } else {
+        status.textContent = (deep ? result.summary : result.answer) || "Not enough coverage to answer this.";
+      }
       track(feature, rendered ? "answered" : result.reason === "unavailable" ? "error" : "unanswered");
     } catch {
       status.textContent = deep

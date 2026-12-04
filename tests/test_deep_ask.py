@@ -6,6 +6,8 @@ import json
 from time import monotonic, sleep
 
 from fastapi.testclient import TestClient
+from openai import LengthFinishReasonError
+from openai.types.chat import ChatCompletion
 import pytest
 from sqlalchemy import event
 
@@ -66,6 +68,7 @@ def test_graph_gap_loop_limits_and_citation_chain(archive):
         model=deep_stub(PLAN, FOLLOW_UP),
     )
     assert result["status"] == "answered", result
+    assert result["report_kind"] == "written"
     assert control.rounds == 2 and control.queries == 3
     assert result["steps_used"] == 6 and result["stories_read"] == 3
     assert 0 < control.tokens <= deep_ask.MAX_TOKENS
@@ -305,7 +308,8 @@ def test_wall_time_returns_checked_fallback(monkeypatch):
             deep_ask.DeepRequest(question=QUESTION), None, control
         )
         assert monotonic() - started < 0.16
-        assert result == fallback and control.stopped.is_set()
+        assert result == {**fallback, "report_kind": "extractive", "fallback_reason": "time_limit"}
+        assert control.stopped.is_set()
 
     asyncio.run(run())
 
@@ -313,6 +317,7 @@ def test_wall_time_returns_checked_fallback(monkeypatch):
 def test_stub_evaluation_hits_targets():
     report = run_deep()
     assert report["total_cases"] >= 20 and report["passed"], report["metrics"]
+    assert all(case["report_kind"] == "written" for case in report["cases"] if case["status"] == "answered")
 
 
 def test_typographic_copies_snap_to_source_and_bad_claims_drop_alone():
@@ -339,9 +344,10 @@ def test_failed_model_draft_falls_back_to_checked_extract(archive):
         if task == "deep_write":
             return json.dumps(
                 {
-                    "summary": [{"source_id": "cascade-1", "text": "Invented."}],
-                    "sections": [],
-                    "timeline": [],
+                    "sections": [{"heading": "Key developments", "claims": [
+                        {"source_id": "cascade-1", "text": "Cascade closed all its labs.",
+                         "quote": "Cascade closed all its labs."}
+                    ]}],
                 }
             )
         return stub(payload, instructions, schema, task=task, **options)
@@ -350,11 +356,63 @@ def test_failed_model_draft_falls_back_to_checked_extract(archive):
         archive, deep_ask.DeepRequest(question=QUESTION), model=unsupported
     )
     assert result["status"] == "answered", result
-    assert "Invented" not in json.dumps(result)
+    assert result["report_kind"] == "extractive" and result["fallback_reason"] == "citation_validation"
+    assert "closed all its labs" not in json.dumps(result)
     assert {c["id"] for c in result["citations"]} <= {
         "cascade-1",
         "cascade-2",
         "cascade-3",
+    }
+
+
+def test_truncated_provider_report_is_labelled_and_next_request_can_write(archive):
+    stub = deep_stub(PLAN, FOLLOW_UP)
+    caps = []
+
+    def model(payload, instructions, schema, *, task, **options):
+        if task == "deep_write":
+            caps.append(options["max_tokens"])
+            if len(caps) == 1:
+                raise LengthFinishReasonError(completion=ChatCompletion.model_construct())
+        return stub(payload, instructions, schema, task=task, **options)
+
+    body = deep_ask.DeepRequest(question=QUESTION)
+    fallback = deep_ask.research_archive(archive, body, model=model)
+    assert fallback["report_kind"] == "extractive"
+    assert fallback["fallback_reason"] == "completion_limit"
+    assert "deep_write:completion_limit" in fallback["trace"]
+    report = deep_ask.research_archive(archive, body, model=model)
+    assert report["report_kind"] == "written" and not report["cached"]
+    assert caps == [6400, 6400]
+    assert len(report["timeline"]) == 3
+
+
+def test_writer_reserves_completion_tokens_with_long_publisher_excerpts():
+    evidence = found_evidence()
+    for i in range(deep_ask.MAX_STORIES - len(evidence)):
+        evidence.append({
+            **evidence[0],
+            "id": f"long-{i}",
+            "title": f"Cascade reported a manufacturing update at facility {i}",
+            "excerpt": ("Later reports described supply and manufacturing. " * 14)[:650],
+        })
+    control = deep_ask.Control(tokens=11_000)
+    stub = deep_stub([], [])
+    received = []
+
+    def model(payload, instructions, schema, *, task, **options):
+        received.extend(json.loads(payload)["evidence"])
+        assert set(schema.model_fields) == {"sections"}
+        assert options["max_tokens"] == 6400
+        return stub(payload, instructions, schema, task=task, **options)
+
+    graph = deep_ask.DeepGraph(None, deep_ask.DeepRequest(question=QUESTION), control, model)
+    result = graph.check(graph.write({"evidence": evidence, "enough": True}))["result"]
+    assert result["report_kind"] == "written"
+    assert 3 < len(received) < len(evidence)
+    assert control.tokens <= deep_ask.MAX_TOKENS
+    assert {row["date"] for row in result["timeline"]} == {
+        row["published_at"][:10] for row in evidence[:3]
     }
 
 

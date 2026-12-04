@@ -32,6 +32,7 @@ test("Deep Ask parses split SSE frames, progress, and final JSON", async () => {
 });
 
 for (const page of ["ask", "index"]) {
+  const extractive = page === "index";
   test(page + " sends Deep research with a month window, renders the timeline, and reports deep mode", async () => {
     const html = readFileSync(new URL("../../public/" + page + ".html", import.meta.url), "utf8");
     const dom = new JSDOM(html);
@@ -48,7 +49,10 @@ for (const page of ["ask", "index"]) {
           assert.equal(path, "/api/ask/deep");
           assert.equal(options.headers.Accept, "text/event-stream");
           assert.deepEqual(JSON.parse(options.body), { question: "What happened to the chips?", days: 30 });
-          return sse([["step", { message: "Planning…" }], ["done", answer]]);
+          return sse([["step", { message: "Planning…" }], ["done", {
+            ...answer,
+            report_kind: extractive ? "extractive" : "written",
+          }]]);
         },
         track: (...event) => {
           usage.push(event);
@@ -63,7 +67,9 @@ for (const page of ["ask", "index"]) {
       root.querySelector("form").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
       assert.equal(root.querySelector("[data-ask-status]").textContent, "Planning…");
       await finished;
-      assert.match(root.querySelector("[data-ask-status]").textContent, /report ready/i);
+      assert.equal(root.querySelector("[data-ask-status]").textContent, extractive
+        ? "The written report couldn’t be completed. Showing checked source excerpts."
+        : "Research report ready.");
       assert.equal(root.querySelector(".source-checked").textContent, "Source-checked");
       assert.equal(root.querySelector("time").dateTime, "2026-01-04");
       assert.equal(root.querySelector(".deep-report p a").href, answer.citations[0].url);

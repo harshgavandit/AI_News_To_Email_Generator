@@ -44,6 +44,8 @@ SEARCH_FILLER = frozenset(
 )
 GRAPH_RUNS = 1 + 3 * MAX_ROUNDS + 2 + 1
 MAX_TOKENS = 28_000
+# Chat Completions counts reasoning and visible JSON against the same cap.
+WRITE_COMPLETION_TOKENS = 6_400
 Model = Callable[..., str]
 Progress = Callable[[str, str], None]
 
@@ -71,10 +73,10 @@ WRITE_PROMPT = (
     "exact wording for names, places, technical terms and numbers with their units. Never add facts, "
     "numbers, names, dates, links or markers that are not in the excerpt. For each claim give its "
     "source_id and quote: one contiguous passage of 12 to 200 characters copied exactly from that "
-    "source's excerpt that supports the claim; quote the title only when the excerpt is empty. Group distinct findings under three to six different "
-    "editorial headings; write each finding once. Provide a short summary (one to three claims) that "
-    "answers the question directly, and a timeline using each cited excerpt's publication date (first "
-    "ten characters of published_at). If sources do not answer the question, return empty lists."
+    "source's excerpt that supports the claim; quote the title only when the excerpt is empty. "
+    "Return three distinct sections with one or two claims each. Start with the claim that best "
+    "answers the question. Write each finding once. If sources do not answer the question, "
+    "return an empty sections list."
 )
 
 
@@ -128,6 +130,11 @@ class Draft(BaseModel):
     timeline: list[TimelineEntry]
 
 
+class WrittenDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sections: list[Section]
+
+
 class State(TypedDict, total=False):
     pending: list[str]
     visited: list[str]
@@ -136,7 +143,8 @@ class State(TypedDict, total=False):
     rounds: int
     recover: bool
     enough: bool
-    draft: Draft | None
+    draft: WrittenDraft | None
+    written_evidence: list[dict]
     result: dict
 
 
@@ -205,7 +213,12 @@ class Control:
         }
 
     def stop_result(self) -> dict:
-        return self.finish(self.fallback or limited("time_limit"))
+        return self.finish(self.fallback_result("time_limit") or limited("time_limit"))
+
+    def fallback_result(self, reason: str) -> dict | None:
+        if self.fallback:
+            return {**self.fallback, "report_kind": "extractive", "fallback_reason": reason}
+        return None
 
 
 def clean_queries(queries: list[str], visited: list[str], maximum: int) -> list[str]:
@@ -235,7 +248,7 @@ def evidence_payload(records: list[dict]) -> list[dict]:
     ]
 
 
-def checked_report(draft: Draft, evidence: list[dict]) -> dict:
+def checked_report(draft: Draft | WrittenDraft, evidence: list[dict]) -> dict:
     by_id = {row["id"]: row for row in evidence}
     numbers: dict[str, int] = {}
 
@@ -318,9 +331,24 @@ def checked_report(draft: Draft, evidence: list[dict]) -> dict:
             sections.append(Section(heading=section.heading, claims=claims))
             headings.add(section.heading)
 
+    if isinstance(draft, WrittenDraft):
+        # Derive the timeline from verified claims and archive dates. The writer
+        # no longer needs to restate claims or reproduce publication dates.
+        timeline_entries = [
+            TimelineEntry(
+                **claim.model_dump(), date=by_id[claim.source_id]["published_at"][:10]
+            )
+            for section in sections
+            for claim in section.claims
+        ]
+        summary_claims = []
+    else:
+        timeline_entries = draft.timeline
+        summary_claims = kept(draft.summary[:3])
+
     dates: list[TimelineEntry] = []
     events: set[tuple[str, str]] = set()
-    for entry in sorted(draft.timeline[:12], key=lambda item: item.date):
+    for entry in sorted(timeline_entries[:12], key=lambda item: item.date):
         row = by_id.get(entry.source_id)
         if not row or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry.date):
             continue
@@ -332,10 +360,8 @@ def checked_report(draft: Draft, evidence: list[dict]) -> dict:
             dates.append(checked[0])
             events.add(key)
 
-    summary_claims = kept(draft.summary[:3])
     if not summary_claims and sections:
         summary_claims = [sections[0].claims[0]]
-    draft = draft.model_copy(update={"summary": summary_claims})
 
     section_evidence = {
         (claim.source_id, claim.text)
@@ -343,14 +369,14 @@ def checked_report(draft: Draft, evidence: list[dict]) -> dict:
         for claim in section.claims
     }
     if (
-        not 1 <= len(draft.summary) <= 3
+        not summary_claims
         or len(sections) < 3
         or len(section_evidence) < 3
         or not dates
     ):
         return outcome("insufficient")
 
-    summary, _ = format_claims(draft.summary)
+    summary, _ = format_claims(summary_claims)
     rendered_sections = []
     for section in sections:
         text, refs = format_claims(section.claims)
@@ -472,19 +498,24 @@ def extractive_draft(evidence: list[dict], question: str = "") -> Draft:
     )
 
 
+def model_input_bound(prompt: str, instructions: str, schema: type[BaseModel]) -> int:
+    # Using bytes instead of a tokenizer keeps this estimate conservative for
+    # multilingual publisher text and avoids a new runtime dependency.
+    return (
+        len(prompt.encode())
+        + len(instructions.encode())
+        + len(json.dumps(schema.model_json_schema()).encode())
+        + 512
+    )
+
+
 class DeepGraph:
     def __init__(self, store: Store, body: DeepRequest, control: Control, model: Model):
         self.store, self.body, self.control, self.model = store, body, control, model
 
     def complete(self, task, instructions, schema, payload, output, timeout):
         prompt = json.dumps(payload, ensure_ascii=False)
-        bound = (
-            len(prompt.encode())
-            + len(instructions.encode())
-            + len(json.dumps(schema.model_json_schema()).encode())
-            + 512
-            + output
-        )
+        bound = model_input_bound(prompt, instructions, schema) + output
         remaining = self.control.remaining()
         if remaining <= 0.2 or self.control.tokens + bound > MAX_TOKENS:
             self.control.reason = "time_limit" if remaining <= 0.2 else "token_limit"
@@ -507,10 +538,20 @@ class DeepGraph:
         except ValidationError:
             self.control.reason = "invalid_output"
         except Exception as error:
-            self.control.reason = "unavailable"
-            logger.warning(
-                "deep_model_unavailable task=%s type=%s", task, type(error).__name__
+            from openai import LengthFinishReasonError
+
+            self.control.reason = (
+                "completion_limit"
+                if isinstance(error, LengthFinishReasonError)
+                else "unavailable"
             )
+            logger.warning(
+                "deep_model_unavailable task=%s reason=%s type=%s",
+                task,
+                self.control.reason,
+                type(error).__name__,
+            )
+        self.control.trace.append(f"{task}:{self.control.reason}")
         return None
 
     def plan(self, _state: State) -> State:
@@ -641,7 +682,7 @@ class DeepGraph:
             else "assess:enough" if assessment.enough else "assess:more"
         )
         if assessment is None:
-            if self.control.reason == "unavailable" and len(records) >= 3:
+            if self.control.reason in {"unavailable", "completion_limit"} and len(records) >= 3:
                 # A slow check should not discard sources already read: fall back
                 # to the checked extractive report built from them.
                 report = checked_report(extractive_draft(records, self.body.question), records)
@@ -689,35 +730,55 @@ class DeepGraph:
             or self.control.reason
         ):
             return {"draft": None}
+        payload: dict = {"question": self.body.question, "evidence": []}
+        room = MAX_TOKENS - self.control.tokens - WRITE_COMPLETION_TOKENS
+        room -= model_input_bound(
+            json.dumps(payload, ensure_ascii=False), WRITE_PROMPT, WrittenDraft
+        )
+        selected = []
+        for row, item in zip(records, evidence_payload(records), strict=True):
+            size = len(json.dumps(item, ensure_ascii=False).encode()) + 2
+            if size > room:
+                break
+            selected.append(row)
+            payload["evidence"].append(item)
+            room -= size
+        if len(selected) < 3:
+            self.control.reason = "token_limit"
+            self.control.trace.append("deep_write:token_limit")
+            return {"draft": None}
         draft = self.complete(
             "deep_write",
             WRITE_PROMPT,
-            Draft,
-            {"question": self.body.question, "evidence": evidence_payload(records)},
-            3200,
+            WrittenDraft,
+            payload,
+            WRITE_COMPLETION_TOKENS,
             self.control.remaining() - 0.1,
         )
-        return {"draft": draft}
+        return {"draft": draft, "written_evidence": selected}
 
     def check(self, state: State) -> State:
         self.control.step("check", "Checking citations…")
         if (draft := state.get("draft")) is not None:
-            report = checked_report(draft, state.get("evidence", []))
+            report = checked_report(draft, state.get("written_evidence", []))
             self.control.trace.append(f"draft:{report['status']}")
-            if report["status"] == "answered" or not self.control.fallback:
-                return {"result": report}
-            # The model judged coverage sufficient but its draft failed the checks:
-            # return the checked extractive report rather than nothing.
-            return {"result": self.control.fallback}
-        if self.control.fallback:
-            return {"result": self.control.fallback}
+            if report["status"] == "answered":
+                return {"result": {**report, "report_kind": "written"}}
+            return {
+                "result": self.control.fallback_result("citation_validation")
+                or {**report, "reason": "citation_validation"}
+            }
+        if fallback := self.control.fallback_result(
+            self.control.reason or "source_check_incomplete"
+        ):
+            return {"result": fallback}
         if self.control.reason == "daily_limit":
             return {"result": limited()}
         if self.control.reason == "unavailable":
             return {"result": unavailable()}
         if self.control.reason == "invalid_output":
             return {"result": outcome("insufficient", reason="invalid_output")}
-        if self.control.reason == "token_limit":
+        if self.control.reason in {"token_limit", "completion_limit"}:
             return {"result": limited("token_limit")}
         if self.control.remaining() <= 0.2 or self.control.reason == "time_limit":
             return {"result": limited("time_limit")}
@@ -794,7 +855,11 @@ def research_archive(
         result = DeepGraph(
             store, body, active, model or research.generate_bounded_response
         ).invoke()
-        if active.remaining() and result.get("reason") is None:
+        if (
+            active.remaining()
+            and result.get("reason") is None
+            and result.get("report_kind") != "extractive"
+        ):
             _cache.put(key, result, ttl=CACHE_SECONDS)
         return result
     finally:
