@@ -191,18 +191,14 @@ def deep_stub(plan: list[str], follow_up: list[str]):
         if task == "deep_assess":
             return json.dumps({"enough": len(evidence) >= 3, "queries": follow_up})
         claims = [
-            {"source_id": row["id"], "text": row["excerpt"]} for row in evidence[:3]
+            {"source_id": row["id"], "text": row["excerpt"], "quote": row["excerpt"][:200]}
+            for row in evidence[:3]
         ]
         return json.dumps(
             {
-                "summary": claims[:1],
                 "sections": [
                     {"heading": heading, "claims": [claim]}
                     for heading, claim in zip(deep_ask.HEADINGS, claims)
-                ],
-                "timeline": [
-                    {**claim, "date": row["published_at"][:10]}
-                    for claim, row in zip(claims, evidence)
                 ],
             }
         )
@@ -260,6 +256,8 @@ def grade_deep(case: dict, result: dict, control: deep_ask.Control) -> dict:
         "steps": result["steps_used"],
         "stories_read": result["stories_read"],
         "reason": result.get("reason"),
+        "report_kind": result.get("report_kind"),
+        "fallback_reason": result.get("fallback_reason"),
         "search_queries": control.search_queries,
         "rounds": control.rounds,
         "minimum_rounds": case["minimum_rounds"],
@@ -412,11 +410,15 @@ def main() -> int:
         else "Failed: " + ", ".join(report["failed_metrics"])
     )
     if args.deep:
+        answered = [row for row in report["cases"] if row["status"] == "answered"]
+        written = sum(row["report_kind"] == "written" for row in answered)
+        print(f"Deep Ask reports: {written} written, {len(answered) - written} extractive.")
         missed = [
             row
             for row in report["cases"]
             if row["status"] != row["expected_status"]
             or row["facts_found"] < row["required_facts"]
+            or row["report_kind"] == "extractive"
         ]
         if missed:
             print("\n| Case | Expected | Got | Facts | Rounds | Stories | Trace |")
@@ -424,7 +426,7 @@ def main() -> int:
             for row in missed:
                 print(
                     f"| {row['case']} | {row['expected_status']} | {row['status']}"
-                    f"{' (' + row['reason'] + ')' if row.get('reason') else ''} | "
+                    f"{' (' + reason + ')' if (reason := row['reason'] or row['fallback_reason']) else ''} | "
                     f"{row['facts_found']}/{row['required_facts']} | {row['rounds']} | "
                     f"{row['stories_read']} | {' '.join(row.get('trace', []))} |"
                 )
