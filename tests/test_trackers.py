@@ -131,3 +131,11 @@ def test_open_weight_is_not_part_of_a_model_name():
     from app.trackers import generic_names
 
     assert generic_names("Lab ships Open-Weight SOV-Omni-1-Mini model") == ["SOV-Omni-1-Mini"]
+
+
+def test_size_phrases_are_not_models_and_lead_names_are():
+    from app.trackers import generic_names
+
+    assert generic_names("VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs") == ["VisionPsy2"]
+    assert generic_names("A Sub-1B Frontier model that runs on phones") == []
+    assert generic_names("Q3: earnings beat") == []
