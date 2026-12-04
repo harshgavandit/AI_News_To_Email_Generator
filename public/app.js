@@ -26,6 +26,7 @@ import { bindCardTracking } from "./curiosity-events.js";
 import { createSearchSuggestions } from "./search-suggest.js";
 import { addMute, mutedReason, muteCount, readMutes, removeMute, withoutMuted } from "./reader-mutes.js";
 import { briefContext, briefPlan, progressText, speechScript, whyLines } from "./daily-brief.js";
+import { briefPlaylist, loadBriefAudio, playClips } from "./brief-audio.js";
 
 const $ = (id) => document.getElementById(id);
 const views = ["feed", "for-you", "saved", "briefing", "catchup"];
@@ -647,7 +648,7 @@ function updateViewControls() {
   $("story-results-line").hidden = state.view === "catchup";
   $("daily-delivery-slot").hidden = state.view !== "briefing";
   $("brief-research").hidden = state.view !== "briefing" || !$("brief-research-list").children.length;
-  if (state.view !== "briefing") window.speechSynthesis?.cancel?.();
+  if (state.view !== "briefing") state.stopBrief?.();
   document.querySelector(".reading-stream-actions").hidden = state.view === "catchup";
 }
 
@@ -1433,7 +1434,7 @@ async function loadBriefing() {
     }
     state.briefing = data.articles;
     renderBriefResearch(data.research || []);
-    $("briefing-listen").hidden = !data.articles.length || !("speechSynthesis" in window);
+    $("briefing-listen").hidden = !data.articles.length;
     if (!lastCatchup && data.articles.length) {
       lastCatchup = Date.now();
       markCatchupCheckpoint(window.localStorage, lastCatchup);
@@ -1565,26 +1566,56 @@ $("mute-dialog").addEventListener("close", () => muteReturnFocus?.focus?.({ prev
 
 $("briefing-mark-all").addEventListener("click", () => $("mark-all-read").click());
 
+// The brief is read by the narrated clips GitHub publishes; the browser voice covers stories not voiced yet.
 let briefSpeech = null;
+let briefPlayer = null;
+let briefListen = 0;
 function stopBriefSpeech() {
+  briefListen++;
   window.speechSynthesis?.cancel();
+  briefPlayer?.stop();
+  briefPlayer = null;
   briefSpeech = null;
   $("briefing-listen").setAttribute("aria-pressed", "false");
   $("briefing-listen").textContent = "Listen";
+  $("briefing-voice-note").hidden = true;
 }
-$("briefing-listen").addEventListener("click", () => {
-  if (!("speechSynthesis" in window)) return;
-  if (briefSpeech) return stopBriefSpeech();
-  const script = speechScript(visibleStories(), state.briefPlan);
-  if (!script) return;
+state.stopBrief = () => {
+  if (briefSpeech || briefPlayer || $("briefing-listen").getAttribute("aria-pressed") === "true") stopBriefSpeech();
+};
+function speakBriefWithBrowser(stories) {
+  const script = "speechSynthesis" in window ? speechScript(stories, state.briefPlan) : "";
+  if (!script) {
+    stopBriefSpeech();
+    return;
+  }
   briefSpeech = new SpeechSynthesisUtterance(script);
   briefSpeech.lang = "en";
   briefSpeech.addEventListener("end", stopBriefSpeech);
   briefSpeech.addEventListener("error", stopBriefSpeech);
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(briefSpeech);
+}
+$("briefing-listen").addEventListener("click", async () => {
+  if ($("briefing-listen").getAttribute("aria-pressed") === "true") return stopBriefSpeech();
+  const stories = visibleStories();
+  if (!stories.length) return;
+  const listen = ++briefListen;
   $("briefing-listen").setAttribute("aria-pressed", "true");
   $("briefing-listen").textContent = "Stop";
+  const clips = briefPlaylist(await loadBriefAudio(state.briefPlan), stories);
+  if (listen !== briefListen) return; // Stopped while the narration was loading.
+  if (!clips) return speakBriefWithBrowser(stories);
+  $("briefing-voice-note").hidden = false;
+  briefPlayer = playClips(clips, {
+    onEnd: stopBriefSpeech,
+    onError: (heard) => {
+      briefPlayer = null;
+      $("briefing-voice-note").hidden = true;
+      if (heard) stopBriefSpeech();
+      else speakBriefWithBrowser(stories);
+    },
+  });
 });
 
 $("hide-read").addEventListener("click", () => {
