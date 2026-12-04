@@ -85,6 +85,10 @@ Write a short, clear answer as 1 to 5 claims, in plain English a busy reader can
 - When several sources report the same fact, write it once and cite all of them (up to four IDs).
 - For broad questions such as "what did a company announce", give each distinct development its own claim.
 - Each claim is one or two sentences, at most 45 words, in your own words, faithful to the evidence.
+- Keep the evidence's exact wording for the specifics: names, places, product and technical terms, and
+  numbers with their units exactly as the source writes them ("12 million dollars" stays "12 million
+  dollars", "91 percent" stays "91 percent", "25 minutes" stays "25 minutes"). Include every specific
+  detail the question asks about.
 - Never add facts, numbers, names, dates or opinions that are not in the cited evidence. No outside knowledge.
 - Attribute disputed or one-sided reports ("according to ...").
 - No markdown, URLs, citation markers or headings in the text.
