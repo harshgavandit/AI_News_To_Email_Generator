@@ -467,3 +467,12 @@ def test_written_claims_may_quote_the_headline():
     assert "Cascade delivered its chips to laboratories." in " ".join(
         section["text"] for section in report["sections"]
     )
+
+
+def test_fallback_keeps_a_final_sentence_without_a_full_stop_but_not_a_cut_off_one():
+    assert deep_ask.excerpt_sentences(
+        "We take the new Amazon Ergo model for a spin on the 8x NVIDIA GB10 cluster in a real-world example"
+    ) == ["We take the new Amazon Ergo model for a spin on the 8x NVIDIA GB10 cluster in a real-world example"]
+    assert deep_ask.excerpt_sentences(
+        "During the testimony this week we learned that restricted chips were funneled to China, and that…"
+    ) == []
