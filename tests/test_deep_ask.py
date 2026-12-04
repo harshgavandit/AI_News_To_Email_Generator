@@ -417,3 +417,23 @@ def test_written_claims_need_an_exact_quote_and_no_new_numbers():
     texts = " ".join(section["text"] for section in report["sections"])
     assert "Two research labs received Cascade's accelerator." in texts
     assert "40" not in texts and "cancelled" not in texts
+
+
+def test_a_timed_out_source_check_keeps_the_sources_already_read(archive):
+    stub = deep_stub(["cascade technology commercialization"], [])
+    calls = []
+
+    def model(payload, instructions, schema, *, task, **options):
+        if task == "deep_assess":
+            calls.append(len(json.loads(payload)["evidence"]))
+            if len(calls) > 1:
+                raise TimeoutError("slow check")
+            return json.dumps({"enough": False, "queries": []})
+        return stub(payload, instructions, schema, task=task, **options)
+
+    result = deep_ask.research_archive(
+        archive, deep_ask.DeepRequest(question=QUESTION), model=model
+    )
+    assert calls == [0, 3]
+    assert result["status"] == "answered", result
+    assert result["timeline"] and all(entry["date"] for entry in result["timeline"])
