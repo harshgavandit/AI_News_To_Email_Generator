@@ -11,3 +11,12 @@ def test_arxiv_subject_codes_read_as_fields():
     from app.trending import display_tag
 
     assert display_tag("cs.lg") == "Machine learning research" and display_tag("cs.zz") == "cs.ZZ"
+
+
+def test_arxiv_tags_are_recognised_in_their_search_form():
+    from collections import Counter
+
+    from app.trending import display_tag
+
+    assert display_tag("cs lg", Counter({"cs.lg": 4})) == "Machine learning research"
+    assert display_tag("cs ai") == "AI research"
