@@ -96,8 +96,8 @@ def build_world(articles, hours, all_pool=None, *, scope=(), includes_pins=False
     pinned_text = " Pinned stories may be outside these filters." if includes_pins else ""
     intro = {
         "greeting": "Your global technology brief",
-        "introduction": f"The archive window covers the past {window}.{scope_text}{pinned_text} "
-                        "Story labels identify publisher excerpts and headline-only entries.",
+        "introduction": f"The most significant technology stories of the past {window}, ranked by how many "
+                        f"independent publishers reported them, with links to the original reporting.{scope_text}{pinned_text}",
     }
     result = {
         "edition": "world",

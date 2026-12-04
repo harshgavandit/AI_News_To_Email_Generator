@@ -39,7 +39,9 @@ GENERIC_MODEL = re.compile(
     r"\b[A-Z][A-Za-z]+(?:[ -][A-Z][A-Za-z]+){0,2}[ -]v?\d+(?:\.\d+)?B?(?:[ -](?:[A-Z][a-z]+|Mini|Pro|Flash|Max|Lite|Ultra|Nano|Omni))?\b"
     r"|\b[A-Z][A-Za-z]+-\d+(?:\.\d+)?B\b")
 NOT_IN_NAMES = {"that", "the", "a", "an", "with", "for", "and", "of", "to", "in", "on", "runs", "model", "models", "upgraded",
-                "layers", "parameters", "version", "update", "ai"}
+                "layers", "parameters", "version", "update", "ai",
+                # Size and ranking words: "Sub-1B Frontier", "Top 10", "Under 7B" describe models, they are not one.
+                "sub", "under", "over", "up", "top", "best", "first", "frontier", "class", "scale", "size", "sized"}
 LAUNCH_VERBS = {"releases", "launches", "unveils", "debuts", "introduces", "ships", "announces", "introducing", "welcome", "meet"}
 LEAD_WORDS = {"introducing", "welcome", "meet", "announcing", "presenting", "releases", "launches", "unveils", "debuts",
               "open", "weight", "weights", "source", "sourced",
@@ -93,8 +95,12 @@ def model_key(name):
     return re.sub(r"[\s_-]+", " ", name.casefold()).strip()
 
 
+# "VisionPsy2: Pushing the ..." names a model written without a space before its version.
+LEAD_NAME = re.compile(r"^([A-Z][A-Za-z]*[a-z][A-Za-z]*\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+)?)\s*:")
+
+
 def generic_names(title):
-    names = []
+    names = [match.group(1)] if (match := LEAD_NAME.match(title)) else []
     for match in GENERIC_MODEL.finditer(title):
         words = match.group(0).split(" ")
         verbs = [index for index, word in enumerate(words[:-1]) if word.casefold() in LAUNCH_VERBS]

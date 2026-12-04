@@ -9,6 +9,7 @@ import unicodedata
 from pydantic import BaseModel, ConfigDict, Field, create_model, field_validator
 
 from app import event_intelligence, research, stack_intelligence, technology
+from app.news_signals import impact_score
 from app.agent.openai_client import generate_response, get_openai_model, route_model
 from app.coverage import TOPICS
 from app.discovery import search_terms, search_text
@@ -292,7 +293,9 @@ def rank_events(items, profile, seen, *, related_subjects=(), followed_only=Fals
             score -= 2
         updated = datetime.fromisoformat(event.get("updated_at", story["published_at"]))
         age = max(0, (now - updated).total_seconds() / 3600)
-        score += 3 / (1 + age / 12) + min(event["source_count"], 4) * .2
+        # Recency alone put one-publisher listicles above stories many outlets covered; corroboration and
+        # material signals (security, outages, launches) now count as much as freshness.
+        score += 3 / (1 + age / 12) + min(event["source_count"], 5) * .6 + max(0, min(impact_score(story), 4)) * .4
         reasons = (["Matches " + ", ".join(matches[:3])] if matches else
                    ["Relevant to your " + ROLES[profile.role].lower() + " perspective"] if event["topic"] in ROLE_TOPICS[profile.role] else ["Broader technology context"])
         if topic_match:

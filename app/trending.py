@@ -22,12 +22,14 @@ ARXIV = {"cs.lg": "Machine learning research", "cs.ai": "AI research", "cs.cl": 
 
 def display_tag(tag, spellings=None):
     """How publishers write the tag most often; all-lowercase tags get title case and known acronyms."""
-    if tag.casefold() in ARXIV:
-        return ARXIV[tag.casefold()]
-    if re.fullmatch(r"[a-z]+\.[a-z]{2}", tag.casefold()):
-        prefix, field = tag.split(".")
-        return f"{prefix.lower()}.{field.upper()}"
     best = (spellings or Counter()).most_common(1)[0][0] if spellings else tag
+    # Search text drops punctuation ("cs lg"), so check the publisher's own spelling too.
+    for form in (best.casefold(), tag.casefold(), tag.casefold().replace(" ", ".")):
+        if form in ARXIV:
+            return ARXIV[form]
+        if re.fullmatch(r"[a-z]+\.[a-z]{2}", form):
+            prefix, field = form.split(".")
+            return f"{prefix}.{field.upper()}"
     if best != best.lower():
         return best
     return " ".join(word.upper() if word in ACRONYMS else word[:1].upper() + word[1:] for word in best.split())

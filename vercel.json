@@ -121,15 +121,15 @@
     },
     {
       "source": "/projects.html",
-      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://vercel.live; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }]
+      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://vercel.live; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }]
     },
     {
       "source": "/technology.html",
-      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://vercel.live; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }]
+      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://vercel.live; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }]
     },
     {
       "source": "/technologies/:path*",
-      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://vercel.live; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }]
+      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://vercel.live; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }]
     },
     {
       "source": "/sources.html",

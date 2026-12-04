@@ -400,7 +400,7 @@ test('daily briefing navigation, read state and modal brief pins work together',
     document.getElementById('mark-all-read').click();
     assert.equal(document.querySelectorAll('#stories .story').length, 0);
     assert(document.getElementById('stories').textContent.includes('up to date'));
-    assert.match(document.getElementById('briefing-progress-label').textContent, /^You’re caught up · all 2 stories read/);
+    assert.match(document.getElementById('briefing-progress-label').textContent, /^You’re caught up · all 2 stories (from this week )?read/);
     assert.equal(document.getElementById('briefing-mark-all').hidden, true);
     assert.equal(localStorage.getItem('informa-hide-read'), 'true');
     document.getElementById('hide-read').click();

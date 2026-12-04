@@ -41,12 +41,21 @@ COVERAGE_LABELS = {
 }
 
 
+def readable_date(value):
+    """"2026-12-04T10:00:00+00:00" -> "Dec 4, 2026"; anything else as it was."""
+    try:
+        moment = datetime.fromisoformat(str(value or "")[:10])
+    except ValueError:
+        return str(value or "")[:10]
+    return f"{moment:%b} {moment.day}, {moment.year}"
+
+
 def story_attribution(article):
     publisher = article.get("publisher") or article.get("sourceName") or article.get("article_type", "Source")
     region = article.get("region", "")
     status = article.get("research_status") or article.get("coverage")
     return " · ".join(part for part in (
-        publisher, article.get("author"), region if region != "Global" else "", (article.get("published_at") or "")[:10],
+        publisher, article.get("author"), region if region != "Global" else "", readable_date(article.get("published_at")),
         COVERAGE_LABELS.get(status, ""), SUMMARY_LABELS.get(article.get("summary_basis"), ""),
     ) if part)
 
@@ -100,7 +109,7 @@ def development_url(article):
 
 def evidence_label(item):
     return " · ".join(part for part in (item.get("publisher") or "Original source",
-        COVERAGE_LABELS.get(item.get("coverage"), ""), (item.get("published_at") or "")[:10]) if part)
+        COVERAGE_LABELS.get(item.get("coverage"), ""), readable_date(item.get("published_at"))) if part)
 
 
 def digest_markdown(digest):

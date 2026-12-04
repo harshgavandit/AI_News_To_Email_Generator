@@ -574,7 +574,7 @@ def validate_source(source):
         or not all(re.fullmatch(r"[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", host) for host in source.hosts)
         or not source.hosts or not source.label.strip()
         or source.kind not in {"news", "research", "engineering", "video", "podcast", "status"}
-        or source.topic not in {"ai", "software", "startups", "security", "chips", "bigtech", "research", "industry", "outages", "video"}
+        or source.topic not in {"ai", "software", "startups", "security", "chips", "bigtech", "games", "research", "industry", "outages", "video"}
         or source.coverage not in {"reporting", "publisher", "article", "release", "advisory", "preprint", "journal", "discussion", "status"}
         or source.content_format not in {"news", "blog", "newsletter", "paper", "release", "video", "podcast"}
         or source.require_english and source.language.casefold().split("-", 1)[0] != "en"

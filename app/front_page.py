@@ -56,6 +56,7 @@ TOPIC_AUDIENCE = {
     "chips": "hardware buyers and chip designers",
     "startups": "founders and investors",
     "bigtech": "users of the company's products",
+    "games": "players and game developers",
     "ai": "teams building with AI",
     "software": "developers",
     "research": "researchers",
