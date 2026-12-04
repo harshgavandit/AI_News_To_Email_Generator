@@ -9,7 +9,6 @@ import re
 import time
 from typing import TypedDict
 
-from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import case, func, select, tuple_
@@ -736,6 +735,9 @@ def review(
                 store, state["suggestions"], state["checkpoints"], now
             )
         }
+
+    # Imported here: langgraph adds about half a second to every cold start of the site.
+    from langgraph.graph import END, START, StateGraph
 
     graph = StateGraph(ReviewState)
     for name, node in (

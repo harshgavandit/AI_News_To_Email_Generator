@@ -100,6 +100,7 @@ def builders():
             server.compute_headlines, lambda data: bool(data["articles"])
         ),
         "sources": keep(server.compute_sources, lambda data: bool(data["sources"])),
+        "authors": keep(server.compute_authors, lambda data: bool(data["authors"])),
         "signals": keep(server.compute_signals, lambda data: data is not None),
         "trending": keep(
             server.compute_trending, lambda data: bool(data.get("trending"))
