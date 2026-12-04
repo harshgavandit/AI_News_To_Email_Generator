@@ -1117,12 +1117,23 @@ def run_morning_delivery():
         if not feed_freshness(source_catalog(store, include_archive=False))["counts"]["fresh"]:
             raise HTTPException(503, "Sources are stale. Refresh the archive before processing morning briefs.")
         candidates = store.world_candidates(24, GROUPS)
-        selected = select_world(candidates, 5, GROUPS)
+        # The email leads with the same stories, in the same order and with the same checked
+        # "Why it matters" notes, as the Brief page its "Listen" link opens.
+        selected = [morning_story(article) for article in cached_briefing(store, 24, 10)["articles"][:5]]
+        selected = selected or select_world(candidates, 5, GROUPS)
         if not selected:
             raise HTTPException(503, "No current stories are available for morning delivery.")
         return build_world(selected, 24, all_pool=candidates)
 
     return run_due_subscriptions(daily_brief)
+
+
+def morning_story(article):
+    """A brief story with its note in the fields the email shows: what happened, and who it is for."""
+    why = article.get("why") or {}
+    relevant = f"Relevant to {why['relevant_to']}." if why.get("relevant_to") else ""
+    matters = " ".join(part for part in (relevant, why.get("action") or "") if part)
+    return {**article, "keyTakeaway": why.get("happened") or "", "whyItMatters": matters}
 
 
 @app.get("/api/jobs/mail-health")
