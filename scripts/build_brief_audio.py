@@ -6,6 +6,7 @@ Writes ``changed=true|false`` to ``$GITHUB_OUTPUT`` so the workflow deploys only
 hear something new. Never fails the workflow: without a database, an API key or the previous site,
 it reports why and leaves the published narration as it is.
 """
+
 import argparse
 import logging
 import os
@@ -56,10 +57,15 @@ def main(argv=None):
     output("changed", "true" if summary["changed"] else "false")
     lines = ["### Narrated brief", "| Item | Value |", "| --- | --- |"]
     for edition, result in summary["editions"].items():
-        lines.append(f"| {edition} | {result['status']} · {result['stories']} stories |")
-    lines += [f"| newly voiced clips | {summary['voiced']} |", f"| reused clips | {summary['reused']} |",
-              f"| voice | {summary['voice']} ({summary['model']}) |",
-              f"| publish | {'yes' if summary['changed'] else 'no change'} |"]
+        lines.append(
+            f"| {edition} | {result['status']} · {result['stories']} stories |"
+        )
+    lines += [
+        f"| newly voiced clips | {summary['voiced']} |",
+        f"| reused clips | {summary['reused']} |",
+        f"| voice | {summary['voice']} ({summary['model']}) |",
+        f"| publish | {'yes' if summary['changed'] else 'no change'} |",
+    ]
     report(lines)
     return 0
 

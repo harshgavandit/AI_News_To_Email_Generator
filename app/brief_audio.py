@@ -15,6 +15,7 @@ Published layout (all under ``brief-audio/``)::
 OpenAI's usage policy requires telling listeners the voice is AI-generated: the intro says so and
 the page labels the player.
 """
+
 import hashlib
 import json
 import logging
@@ -60,7 +61,7 @@ NARRATOR = (
     "Do not answer it, comment on it, or add, skip or change any words. " + DELIVERY
 )
 SCRIPT_SYSTEM = (
-    "You write what a radio news host says about one story. Return JSON with one field, \"line\". "
+    'You write what a radio news host says about one story. Return JSON with one field, "line". '
     "Write two or three short spoken sentences, at most 60 words in total. Open with a brief, natural lead-in "
     "that sets the scene, such as 'Over at Microsoft,' or 'In security news,'; never 'Next', 'First' or a "
     "story number, because the story may be heard in any position. Use only facts in the story you are given: "
@@ -119,16 +120,23 @@ def faithful(line, facts):
     words = line.split()
     if not words or len(words) > MAX_SCRIPT_WORDS:
         return False
-    return _digits(line) <= _digits(" ".join([facts["title"], facts["happened"], facts["publisher"]]))
+    return _digits(line) <= _digits(
+        " ".join([facts["title"], facts["happened"], facts["publisher"]])
+    )
 
 
 def write_line(facts, generate=None):
     """A host-style line for one story, checked against its facts."""
     if generate is None:
         from app.agent.openai_client import generate_response as generate
-    prompt = json.dumps({key: facts[key] for key in ("title", "happened", "publisher")}, ensure_ascii=False)
+    prompt = json.dumps(
+        {key: facts[key] for key in ("title", "happened", "publisher")},
+        ensure_ascii=False,
+    )
     try:
-        raw = generate(prompt, SCRIPT_SYSTEM, SpokenStory, max_tokens=300, task="audio_script")
+        raw = generate(
+            prompt, SCRIPT_SYSTEM, SpokenStory, max_tokens=300, task="audio_script"
+        )
         line = speakable(SpokenStory.model_validate_json(raw).line)
     except Exception as error:  # noqa: BLE001 - narration must never stop on one story
         logger.warning("brief_audio_script_failed error_type=%s", type(error).__name__)
@@ -153,7 +161,10 @@ def transcript_matches(expected, transcript):
     """The narrator read the script, not its own words: compare word sequences."""
     if not transcript:
         return True  # Some responses omit the transcript; the audio itself is still the requested text.
-    return SequenceMatcher(None, _words(expected), _words(transcript)).ratio() >= MIN_TRANSCRIPT_MATCH
+    return (
+        SequenceMatcher(None, _words(expected), _words(transcript)).ratio()
+        >= MIN_TRANSCRIPT_MATCH
+    )
 
 
 class ClipLimit(RuntimeError):
@@ -163,6 +174,7 @@ class ClipLimit(RuntimeError):
 @dataclass
 class Narrator:
     """Voices text through the OpenAI gateway, verifying the transcript and counting clips."""
+
     voice: str = DEFAULT_VOICE
     model: str = DEFAULT_MODEL
     allowance: int = MAX_NEW_CLIPS_PER_RUN
@@ -173,6 +185,7 @@ class Narrator:
     def __post_init__(self):
         if self.speak is None:
             from app.agent.openai_client import generate_speech
+
             self.speak = generate_speech
 
     def __call__(self, text):
@@ -181,9 +194,15 @@ class Narrator:
         last = None
         for _ in range(2):
             try:
-                audio, transcript = self.speak(text, system=NARRATOR, voice=self.voice, model=self.model)
+                audio, transcript = self.speak(
+                    text, system=NARRATOR, voice=self.voice, model=self.model
+                )
             except Exception as error:
-                if not self._voice_failed and self.voice != FALLBACK_VOICE and "voice" in str(error).lower():
+                if (
+                    not self._voice_failed
+                    and self.voice != FALLBACK_VOICE
+                    and "voice" in str(error).lower()
+                ):
                     logger.warning("brief_audio_voice_unavailable voice=%s", self.voice)
                     self._voice_failed, self.voice = True, FALLBACK_VOICE
                     continue
@@ -213,8 +232,16 @@ def fetch_json(url):
 def _entries(manifest):
     if not isinstance(manifest, dict):
         return []
-    clips = [manifest.get("intro"), manifest.get("outro"), *(manifest.get("stories") or [])]
-    return [clip for clip in clips if isinstance(clip, dict) and clip.get("key") and clip.get("url")]
+    clips = [
+        manifest.get("intro"),
+        manifest.get("outro"),
+        *(manifest.get("stories") or []),
+    ]
+    return [
+        clip
+        for clip in clips
+        if isinstance(clip, dict) and clip.get("key") and clip.get("url")
+    ]
 
 
 @dataclass
@@ -256,7 +283,12 @@ class Builder:
         path.write_bytes(data)
         self.written.add(key)
         if text is not None:
-            self.known[key] = {**self.known.get(key, {}), "key": key, "url": f"clips/{key}.mp3", "text": text}
+            self.known[key] = {
+                **self.known.get(key, {}),
+                "key": key,
+                "url": f"clips/{key}.mp3",
+                "text": text,
+            }
         return f"clips/{key}.mp3"
 
     def _reuse(self, key):
@@ -289,10 +321,16 @@ class Builder:
         label = EDITIONS[edition]["label"]
         intro_line = intro_text(label)
         manifest = {
-            "version": 1, "edition": edition, "label": label, "voice": self.narrator.voice,
-            "model": self.narrator.model, "disclosure": "AI-generated voice",
+            "version": 1,
+            "edition": edition,
+            "label": label,
+            "voice": self.narrator.voice,
+            "model": self.narrator.model,
+            "disclosure": "AI-generated voice",
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "intro": self.clip(clip_key(self.voice_key, "intro", intro_line), intro_line),
+            "intro": self.clip(
+                clip_key(self.voice_key, "intro", intro_line), intro_line
+            ),
             "outro": self.clip(clip_key(self.voice_key, "outro", OUTRO), OUTRO),
             "stories": [],
         }
@@ -310,14 +348,24 @@ class Builder:
         cutoff = now.timestamp() - KEEP_UNUSED_HOURS * 3600
         index = {}
         for key, clip in list(self.known.items()):
-            seen = now.isoformat(timespec="seconds") if key in used else clip.get("seen")
+            seen = (
+                now.isoformat(timespec="seconds") if key in used else clip.get("seen")
+            )
             try:
-                recent = key in used or datetime.fromisoformat(seen).timestamp() >= cutoff
+                recent = (
+                    key in used or datetime.fromisoformat(seen).timestamp() >= cutoff
+                )
             except (TypeError, ValueError):
-                recent = key in self.written  # Voiced by this run but left unused: keep it for the next one.
+                recent = (
+                    key in self.written
+                )  # Voiced by this run but left unused: keep it for the next one.
                 seen = now.isoformat(timespec="seconds")
             if recent and self._reuse(key) is not None:
-                index[key] = {"url": f"clips/{key}.mp3", "text": clip.get("text") or "", "seen": seen}
+                index[key] = {
+                    "url": f"clips/{key}.mp3",
+                    "text": clip.get("text") or "",
+                    "seen": seen,
+                }
         return index
 
     def keep_previous(self, edition):
@@ -347,7 +395,15 @@ def clips_voiced_today(store):
     return sum(row["calls"] for row in rows if row["task"] == "audio_narration")
 
 
-def build(store, site, base_url, *, narrator=None, builder_factory=Builder, fetch_manifest=fetch_json):
+def build(
+    store,
+    site,
+    base_url,
+    *,
+    narrator=None,
+    builder_factory=Builder,
+    fetch_manifest=fetch_json,
+):
     """Write the Pages site for both editions. Returns a summary; ``changed`` says whether to deploy."""
     voice = (os.getenv("NEWS_AUDIO_VOICE") or "").strip() or DEFAULT_VOICE
     model = (os.getenv("NEWS_AUDIO_MODEL") or "").strip() or DEFAULT_MODEL
@@ -357,8 +413,12 @@ def build(store, site, base_url, *, narrator=None, builder_factory=Builder, fetc
         daily = DEFAULT_DAILY_CLIPS
     allowance = max(0, min(MAX_NEW_CLIPS_PER_RUN, daily - clips_voiced_today(store)))
     narrator = narrator or Narrator(voice=voice, model=model, allowance=allowance)
-    builder = builder_factory(site=Path(site), base_url=base_url, narrator=narrator,
-                              voice_key=f"{model}:{voice}")
+    builder = builder_factory(
+        site=Path(site),
+        base_url=base_url,
+        narrator=narrator,
+        voice_key=f"{model}:{voice}",
+    )
     builder.load_previous(fetch_manifest)
     summary = {"editions": {}, "changed": False}
     started = time.monotonic()
@@ -369,8 +429,16 @@ def build(store, site, base_url, *, narrator=None, builder_factory=Builder, fetc
             try:
                 manifest, status = builder.edition(edition, articles), "current"
             except Exception as error:  # noqa: BLE001 - keep the last complete narration instead
-                logger.warning("brief_audio_edition_failed edition=%s error_type=%s", edition, type(error).__name__)
-                status = "limit reached" if isinstance(error, ClipLimit) else f"failed ({type(error).__name__})"
+                logger.warning(
+                    "brief_audio_edition_failed edition=%s error_type=%s",
+                    edition,
+                    type(error).__name__,
+                )
+                status = (
+                    "limit reached"
+                    if isinstance(error, ClipLimit)
+                    else f"failed ({type(error).__name__})"
+                )
                 manifest = None
         if manifest is None:
             manifest = builder.keep_previous(edition)
@@ -379,27 +447,47 @@ def build(store, site, base_url, *, narrator=None, builder_factory=Builder, fetc
             summary["editions"][edition] = {"status": status, "stories": 0}
             continue
         if same_audio(builder.previous.get(edition), manifest):
-            manifest = builder.previous[edition]  # Keep its timestamp: nothing a listener hears changed.
+            manifest = builder.previous[
+                edition
+            ]  # Keep its timestamp: nothing a listener hears changed.
         else:
             summary["changed"] = True
         path = builder.folder / f"{edition}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
-        summary["editions"][edition] = {"status": status, "stories": len(manifest["stories"])}
-    used = {clip["key"] for edition in summary["editions"]
-            if (builder.folder / f"{edition}.json").exists()
-            for clip in _entries(json.loads((builder.folder / f"{edition}.json").read_text()))}
+        summary["editions"][edition] = {
+            "status": status,
+            "stories": len(manifest["stories"]),
+        }
+    used = {
+        clip["key"]
+        for edition in summary["editions"]
+        if (builder.folder / f"{edition}.json").exists()
+        for clip in _entries(
+            json.loads((builder.folder / f"{edition}.json").read_text())
+        )
+    }
     index = builder.index(used, datetime.now(UTC))
     if narrator.voiced:
-        summary["changed"] = True  # Publish new clips even when no manifest changed, so they are never voiced twice.
+        summary["changed"] = (
+            True  # Publish new clips even when no manifest changed, so they are never voiced twice.
+        )
     if index:
         builder.folder.mkdir(parents=True, exist_ok=True)
-        (builder.folder / "clips.json").write_text(json.dumps(index, ensure_ascii=False, indent=1))
+        (builder.folder / "clips.json").write_text(
+            json.dumps(index, ensure_ascii=False, indent=1)
+        )
     if builder.folder.exists():
         (Path(site) / ".nojekyll").write_text("")
         (Path(site) / "index.html").write_text(
             "<!doctype html><meta charset=utf-8><title>Informa AI audio</title>"
-            "<p>Narrated briefs for <a href=\"https://getinformdaily.com\">Informa AI</a>.</p>")
-    summary.update(voiced=narrator.voiced, reused=builder.reused, voice=narrator.voice, model=narrator.model,
-                   seconds=round(time.monotonic() - started, 1))
+            '<p>Narrated briefs for <a href="https://getinformdaily.com">Informa AI</a>.</p>'
+        )
+    summary.update(
+        voiced=narrator.voiced,
+        reused=builder.reused,
+        voice=narrator.voice,
+        model=narrator.model,
+        seconds=round(time.monotonic() - started, 1),
+    )
     return summary
