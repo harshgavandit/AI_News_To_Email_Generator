@@ -33,7 +33,8 @@ SYSTEM = (
     "You explain one technology news story to a busy reader. Return JSON with three fields.\n"
     "happened: one complete sentence (at most 35 words) saying what happened, in plain words.\n"
     "relevant_to: who should care, specific and short (at most 12 words), for example "
-    "'iPhone owners' or 'teams running Acronis backup software'. No sentence, no final full stop.\n"
+    "'iPhone owners' or 'teams running Acronis backup software'. It completes the phrase 'Relevant to', "
+    "so start with a lowercase letter unless the first word is a name. No sentence, no final full stop.\n"
     "action: one practical next step for those readers, only when the story itself implies one "
     "(install a fix for a described vulnerability, check a service's status during an outage, try or "
     "update to a released version). Otherwise an empty string. Never advise patching or updating for "
@@ -48,6 +49,18 @@ class Note(BaseModel):
     happened: str = Field(max_length=400)
     relevant_to: str = Field(max_length=120)
     action: str = Field(max_length=300)
+
+
+# Ordinary first words of an audience; a capital there is sentence case, not a name.
+COMMON_LEADS = {"potential", "prospective", "current", "existing", "anyone", "people", "users", "customers", "teams",
+                "developers", "investors", "companies", "businesses", "organizations", "readers", "fans", "owners",
+                "buyers", "security", "enterprise", "small", "large", "public", "parents", "students", "gamers"}
+
+
+def lowercase_lead(audience):
+    """"Potential investors" -> "potential investors": the line completes "Relevant to"."""
+    first = audience.split(" ", 1)[0] if audience else ""
+    return first.lower() + audience[len(first):] if first.lower() in COMMON_LEADS else audience
 
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -84,6 +97,7 @@ def checked(note, article):
         lines["relevant_to"].rstrip("."),
         lines["action"],
     )
+    audience = lowercase_lead(audience)
     if (
         not happened
         or not happened.endswith((".", "!", "?"))
@@ -140,7 +154,8 @@ def apply(articles, notes):
         if not isinstance(entry, dict) or entry.get("hash") != fingerprint(article):
             continue
         base = article.get("why") or {}
-        article["why"] = {**base, **entry["note"], "basis": BASIS}
+        note = {**entry["note"], "relevant_to": lowercase_lead(entry["note"].get("relevant_to") or "")}
+        article["why"] = {**base, **note, "basis": BASIS}
     return articles
 
 

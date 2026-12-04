@@ -151,3 +151,10 @@ def test_github_writes_notes_before_storing_the_briefs(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(brief_notes, "write", lambda article, generate=None: GOOD)
     assert snapshots.build_all(store)["brief notes"].startswith("1 written")
+
+
+def test_audience_reads_as_part_of_relevant_to():
+    assert brief_notes.lowercase_lead("Potential PRISM investors") == "potential PRISM investors"
+    assert brief_notes.lowercase_lead("DoorDash customers") == "DoorDash customers"
+    note = brief_notes.Note(**{**GOOD, "relevant_to": "Public sector IT leaders"})
+    assert brief_notes.checked(note, POLICY)["relevant_to"] == "public sector IT leaders"
