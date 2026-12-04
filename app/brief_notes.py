@@ -10,6 +10,7 @@ while its headline and excerpt are unchanged, so each story costs one call.
 GitHub writes the notes before building the brief snapshots (``app.snapshots.build_all``); the site
 only reads them. A story without a checked note keeps the rule-based one.
 """
+
 import hashlib
 import json
 import logging
@@ -59,7 +60,9 @@ def _numbers(text):
 
 def story_text(article):
     excerpt = article.get("cleanSummary") or article.get("description") or ""
-    return " ".join(str(article.get("title") or "").split()), " ".join(str(excerpt).split())[:900]
+    return " ".join(str(article.get("title") or "").split()), " ".join(
+        str(excerpt).split()
+    )[:900]
 
 
 def fingerprint(article):
@@ -72,15 +75,29 @@ def checked(note, article):
     """The note with tidy whitespace, or None if any line is unsafe, too long or adds a number."""
     title, excerpt = story_text(article)
     allowed = _numbers(f"{title} {excerpt}")
-    lines = {key: " ".join(getattr(note, key).split()) for key in ("happened", "relevant_to", "action")}
-    happened, audience, action = lines["happened"], lines["relevant_to"].rstrip("."), lines["action"]
-    if not happened or not happened.endswith((".", "!", "?")) or len(happened.split()) > 40:
+    lines = {
+        key: " ".join(getattr(note, key).split())
+        for key in ("happened", "relevant_to", "action")
+    }
+    happened, audience, action = (
+        lines["happened"],
+        lines["relevant_to"].rstrip("."),
+        lines["action"],
+    )
+    if (
+        not happened
+        or not happened.endswith((".", "!", "?"))
+        or len(happened.split()) > 40
+    ):
         return None
     if not audience or len(audience.split()) > 14:
         return None
     if action and (len(action.split()) > 35 or not action.endswith((".", "!"))):
         return None
-    if any(UNSAFE.search(text) or not _numbers(text) <= allowed for text in (happened, audience, action)):
+    if any(
+        UNSAFE.search(text) or not _numbers(text) <= allowed
+        for text in (happened, audience, action)
+    ):
         return None
     return {"happened": happened, "relevant_to": audience, "action": action}
 
@@ -92,10 +109,19 @@ def write(article, generate=None):
     title, excerpt = story_text(article)
     if not title:
         return None
-    prompt = json.dumps({"headline": title, "excerpt": excerpt, "publisher": article.get("publisher") or "",
-                         "topic": article.get("topic") or ""}, ensure_ascii=False)
+    prompt = json.dumps(
+        {
+            "headline": title,
+            "excerpt": excerpt,
+            "publisher": article.get("publisher") or "",
+            "topic": article.get("topic") or "",
+        },
+        ensure_ascii=False,
+    )
     try:
-        note = Note.model_validate_json(generate(prompt, SYSTEM, Note, max_tokens=400, task="brief_note"))
+        note = Note.model_validate_json(
+            generate(prompt, SYSTEM, Note, max_tokens=400, task="brief_note")
+        )
     except Exception as error:  # noqa: BLE001 - the rule-based note stays
         logger.warning("brief_note_failed error_type=%s", type(error).__name__)
         return None
@@ -142,8 +168,14 @@ def refresh(store, articles, *, generate=None, allowance=MAX_NEW_PER_RUN, now=No
             continue
         notes[ident] = {"hash": current, "note": note, "used": now}
         written += 1
-    kept = {ident: entry for ident, entry in notes.items()
-            if isinstance(entry, dict) and now - float(entry.get("used") or 0) < KEEP_SECONDS}
+    kept = {
+        ident: entry
+        for ident, entry in notes.items()
+        if isinstance(entry, dict)
+        and now - float(entry.get("used") or 0) < KEEP_SECONDS
+    }
     if seen or len(kept) != len(notes):
-        snapshots.write(store, KEY, kept)  # One small row; also records which notes are still in use.
+        snapshots.write(
+            store, KEY, kept
+        )  # One small row; also records which notes are still in use.
     return {"written": written, "failed": failed, "kept": len(kept)}

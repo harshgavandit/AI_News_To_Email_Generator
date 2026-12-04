@@ -151,6 +151,7 @@ def test_missing_provider_and_empty_archive(ask_store, monkeypatch):
     monkeypatch.setattr(research, "ai_enabled", lambda: False)
     answer = ask.ask_archive(ask_store, ask.AskRequest(question=QUESTION))
     assert answer["status"] == "insufficient" and answer["reason"] == "unavailable"
+    assert answer["answer"] == "AI analysis is unavailable."
     empty = ask.ask_archive(
         ask_store, ask.AskRequest(question="What happened to the Zebulon observatory?")
     )

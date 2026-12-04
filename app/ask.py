@@ -109,7 +109,7 @@ def _evidence(records: list[dict]) -> list[dict]:
 
 def _insufficient(limitations=guardrails.INSUFFICIENT, **extra) -> dict:
     return {"status": "insufficient", "claims": [], "limitations": limitations,
-            "guardrails": guardrails.outcome("insufficient"), **extra}
+            "guardrails": guardrails.outcome("insufficient", answer=limitations), **extra}
 
 
 def compose_answer(store, question: str, records: list[dict]) -> dict:

@@ -1,5 +1,3 @@
-
-
 def test_publisher_tags_are_shown_the_way_publishers_write_them():
     from collections import Counter
 
