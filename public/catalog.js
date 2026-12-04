@@ -5,6 +5,7 @@ const topicLabels = {
   software: "Software & Cloud",
   chips: "Chips & Hardware",
   bigtech: "Tech Companies",
+  games: "Games & Gaming",
   research: "Research & Science",
   industry: "Industry & Policy",
   outages: "Service Outages",

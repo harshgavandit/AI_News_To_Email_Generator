@@ -15,6 +15,7 @@ TOPICS = {
     "security": "Cybersecurity & Privacy",
     "chips": "Chips & Hardware",
     "bigtech": "Tech Companies",
+    "games": "Games & Gaming",
     "research": "Research & Science",
     "industry": "Industry & Policy",
     "outages": "Service Outages",
@@ -100,6 +101,14 @@ DOMAIN_SIGNALS = (
         r"kv cache|test-time compute|chain-of-thought|transformer architecture|"
         r"intelig[eê]ncia artificial|intelligence artificielle|künstliche intelligenz"
     )),
+    # Game releases, studios and platforms: before this they fell to "Chips & Hardware" or "Industry & Policy".
+    ("games", headline_pattern(
+        r"video ?games?|gaming|gamers?|dlc|esports|game (?:studios?|developers?|publishers?|engines?|pass|awards?)|"
+        r"playstation(?: \d)?|ps[45]|xbox|nintendo|switch 2|steam deck|steam|fortnite|minecraft|roblox|"
+        r"call of duty|halo infinite|gta(?: \d+)?|grand theft auto|hollow knight|silksong|zelda|pok[eé]mon|"
+        r"activision|blizzard|ubisoft|epic games|riot games|bungie|bethesda|rockstar games|ea sports|"
+        r"electronic arts|square enix|capcom|bandai namco|unreal engine|godot"
+    )),
     ("software", headline_pattern(
         r"open[ -]source|developer tools?|software|sdk|browser|operating systems?|"
         r"linux|kubernetes|postgresql|sqlite|databases?|programming languages?|compilers?|rust|"
@@ -121,6 +130,9 @@ SECTION_TOPICS = {
     "security": "security",
     "infosec": "security",
     "privacidade": "security",
+    "gaming": "games",
+    "games": "games",
+    "video games": "games",
     "hardware": "chips",
     "chips": "chips",
     "gadgets": "chips",
