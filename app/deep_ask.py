@@ -69,7 +69,7 @@ WRITE_PROMPT = (
     "exact wording for names, places, technical terms and numbers with their units. Never add facts, "
     "numbers, names, dates, links or markers that are not in the excerpt. For each claim give its "
     "source_id and quote: one contiguous passage of 12 to 200 characters copied exactly from that "
-    "source's title or excerpt that supports the claim. Group distinct findings under three to six different "
+    "source's excerpt that supports the claim; quote the title only when the excerpt is empty. Group distinct findings under three to six different "
     "editorial headings; write each finding once. Provide a short summary (one to three claims) that "
     "answers the question directly, and a timeline using each cited excerpt's publication date (first "
     "ten characters of published_at). If sources do not answer the question, return empty lists."
