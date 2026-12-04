@@ -263,6 +263,7 @@ def grade_deep(case: dict, result: dict, control: deep_ask.Control) -> dict:
         "search_queries": control.search_queries,
         "rounds": control.rounds,
         "minimum_rounds": case["minimum_rounds"],
+        "trace": control.trace,
     }
 
 
@@ -410,6 +411,23 @@ def main() -> int:
         if report["passed"]
         else "Failed: " + ", ".join(report["failed_metrics"])
     )
+    if args.deep:
+        missed = [
+            row
+            for row in report["cases"]
+            if row["status"] != row["expected_status"]
+            or row["facts_found"] < row["required_facts"]
+        ]
+        if missed:
+            print("\n| Case | Expected | Got | Facts | Rounds | Stories | Trace |")
+            print("| --- | --- | --- | ---: | ---: | ---: | --- |")
+            for row in missed:
+                print(
+                    f"| {row['case']} | {row['expected_status']} | {row['status']}"
+                    f"{' (' + row['reason'] + ')' if row.get('reason') else ''} | "
+                    f"{row['facts_found']}/{row['required_facts']} | {row['rounds']} | "
+                    f"{row['stories_read']} | {' '.join(row.get('trace', []))} |"
+                )
     return int(not report["passed"])
 
 
