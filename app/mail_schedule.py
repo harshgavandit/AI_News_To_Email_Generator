@@ -278,8 +278,10 @@ def personalized_morning_brief(store, mailbox, fallback, load_events):
                                      pool=load_events(), followed_only=followed_only)
         if result.get("brief"):
             return result["brief"]
-        if result["status"] in {"empty", "caught_up"}:
+        if result["status"] in {"empty", "caught_up"} and followed_only:
+            # The reader asked for material updates only, so a day without one sends nothing.
             return None
+        # Nothing new for this reader's radar: the daily brief still arrives with the day's news.
     except Exception as error:
         logger.warning("radar_mail_fallback error_type=%s", type(error).__name__)
         if followed_only:
@@ -315,11 +317,23 @@ def run_due_subscriptions(generate_fn):
     load_events = morning_event_loader(store)
     sent = 0
     unconfirmed = 0
+    # Why a due brief was not sent, as counts only (never addresses), for the job summary.
+    skipped = {}
+
+    def skip(reason):
+        skipped[reason] = skipped.get(reason, 0) + 1
 
     for sub in due:
         mailbox = sub["mailbox"]
+        if not public_mail.is_pilot_address(sub["email"]):
+            skip("outside_pilot")
+            continue
+        if store.suppressed(mailbox):
+            skip("suppressed")
+            continue
         # Claim atomically so concurrent workers do not double-send
-        if not public_mail.is_pilot_address(sub["email"]) or store.suppressed(mailbox) or not store.claim_subscription(mailbox, now, lease_time=180):
+        if not store.claim_subscription(mailbox, now, lease_time=180):
+            skip("claimed_by_another_run")
             continue
 
         email = sub["email"]
@@ -331,6 +345,7 @@ def run_due_subscriptions(generate_fn):
         day = public_mail.day()
         content = personalized_morning_brief(store, mailbox, brief, load_events)
         if content is None:
+            skip("no_material_updates")
             store.reschedule_subscription(mailbox, next_run)
             continue
         history = content.get("_catchup")
@@ -338,11 +353,13 @@ def run_due_subscriptions(generate_fn):
         state, _ = store.reserve_delivery(ident, policies,
             **({"event_mailbox": mailbox, "event_history": history} if history else {}))
         if state != "new":
+            skip("daily_limit" if state == "limited" else "already_delivered")
             store.reschedule_subscription(mailbox, next_run)
             continue
         # Advance before contacting the provider so a timeout is never replayed.
         store.reschedule_subscription(mailbox, next_run)
         if not store.subscription(mailbox)["enabled"]:
+            skip("unsubscribed")
             continue
         message = with_unsubscribe(content, unsub_url, scheduled=True)
         message = morning_curiosity(store, mailbox, message, timezone_str=tz_str)
@@ -361,4 +378,6 @@ def run_due_subscriptions(generate_fn):
             # Ambiguous transport error or failure: prevent duplicate by rescheduling to next morning
             unconfirmed += 1
 
-    return {"sent": sent, "unconfirmed": unconfirmed}
+    if skipped:
+        logger.warning("morning_mail_skipped %s", " ".join(f"{key}={value}" for key, value in sorted(skipped.items())))
+    return {"sent": sent, "unconfirmed": unconfirmed, **({"skipped": skipped} if skipped else {})}
