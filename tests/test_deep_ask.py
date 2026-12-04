@@ -437,3 +437,33 @@ def test_a_timed_out_source_check_keeps_the_sources_already_read(archive):
     assert calls == [0, 3]
     assert result["status"] == "answered", result
     assert result["timeline"] and all(entry["date"] for entry in result["timeline"])
+
+
+def test_fallback_sentences_are_whole_and_skip_feed_boilerplate():
+    excerpt = (
+        "Nvidia held an event in Washington D.C. on December 1 for announcements across "
+        "infrastructure and agents. Originally published on The Daily Flare. "
+        'NVIDIA delayed its report to the U.S. Securities and Exchange Commission. '
+        '"Great work from the whole team today," the chief executive said. Too short.'
+    )
+    assert deep_ask.excerpt_sentences(excerpt) == [
+        "Nvidia held an event in Washington D.C. on December 1 for announcements "
+        "across infrastructure and agents.",
+        "NVIDIA delayed its report to the U.S. Securities and Exchange Commission.",
+        '"Great work from the whole team today," the chief executive said.',
+    ]
+
+
+def test_written_claims_may_quote_the_headline():
+    evidence = found_evidence()
+    row = evidence[0]
+    row["title"] = "Cascade delivers chips to laboratories"
+    draft = deep_ask.extractive_draft(evidence)
+    draft.sections[0].claims = [
+        deep_ask.Claim(source_id=row["id"], text="Cascade delivered its chips to laboratories.",
+                       quote="Cascade delivers chips to laboratories"),
+    ]
+    report = deep_ask.checked_report(draft, evidence)
+    assert "Cascade delivered its chips to laboratories." in " ".join(
+        section["text"] for section in report["sections"]
+    )

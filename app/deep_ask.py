@@ -267,7 +267,12 @@ def checked_report(draft: Draft, evidence: list[dict]) -> dict:
             or guardrails.INJECTION.search(text)
             or guardrails.PERSONAL.search(text)
             or guardrails.MARKER.search(text)
-            or research.locate_quote(claim.quote, " ".join(row.get("excerpt", "").split()), maximum=400) is None
+            or research.locate_quote(
+                claim.quote,
+                " ".join(f'{row.get("title", "")}. {row.get("excerpt", "")}'.split()),
+                maximum=400,
+            )
+            is None
         ):
             return None
         allowed = research.numeric_tokens(f'{row.get("title", "")} {row.get("excerpt", "")}')
@@ -367,12 +372,44 @@ def checked_report(draft: Draft, evidence: list[dict]) -> dict:
     }
 
 
+# A full stop ends a sentence only when the next word starts one, and not after an
+# abbreviation: "U.S.", "D.C." and "Inc." inside a sentence no longer split it.
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"”’']?\s+(?=[\"“‘']?[A-Z0-9])")
+ABBREVIATION = re.compile(
+    r"(?:\b[A-Z]\.|\b(?:Inc|Corp|Ltd|Co|Mr|Ms|Mrs|Dr|St|Jr|Sr|vs|No|Gov|Sen|Rep)\.)[\"”’']?\s*$"
+)
+BOILERPLATE = re.compile(
+    r"^(?:originally published|the post\b|read more|continue reading|click here|subscribe\b|"
+    r"sign up\b|this article\b|this story\b|photo:|image:|credit:)|appeared first on",
+    re.I,
+)
+
+
+def excerpt_sentences(excerpt: str) -> list[str]:
+    """Whole sentences a fallback report can quote: no fragments, no feed boilerplate."""
+    parts: list[str] = []
+    for match in SENTENCE_BREAK.split(" ".join(excerpt.split())):
+        part = match.strip()
+        if parts and ABBREVIATION.search(parts[-1]):
+            parts[-1] = f"{parts[-1]} {part}"
+        elif part:
+            parts.append(part)
+    return [
+        text
+        for text in parts
+        if len(text) >= 40
+        and text.lstrip("\"“‘'")[:1].isupper()
+        and text[-1] in ".!?\"”’'"
+        and not BOILERPLATE.search(text)
+    ]
+
+
 def extractive_draft(evidence: list[dict]) -> Draft:
     """A checked fallback when the model found coverage but writing hit a limit."""
     selected = []
     timeline = []
     for row in evidence:
-        for text in re.split(r"(?<=[.!?])\s+", row["excerpt"]):
+        for text in excerpt_sentences(row["excerpt"]):
             if (
                 guardrails.check_claims(
                     [{"text": text, "source_ids": [row["id"]], "quotes": [text]}], [row]
