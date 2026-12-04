@@ -3,7 +3,8 @@
 The site only plays the files, so narration costs Vercel nothing. Each story becomes one clip named
 by a hash of what was said and how, so a story that stays in the brief is voiced once and reused by
 every later run; only new stories cost a model call. The two editions match what the Brief page
-plays: the last 24 hours on weekdays and the week at weekends.
+plays: the last 24 hours on weekdays and the week at weekends, plus the weekly recap. Single stories in
+the brief reuse their clips when a reader presses Listen on one story.
 
 Published layout (all under ``brief-audio/``)::
 
@@ -38,6 +39,9 @@ logger = logging.getLogger(__name__)
 EDITIONS = {
     "day": {"snapshot": "briefing:24:10", "label": "the last 24 hours"},
     "week": {"snapshot": "briefing:168:15", "label": "this week"},
+    # The weekly recap page plays last week's top stories.
+    "recap": {"recap": True, "label": "last week",
+              "intro": "This is your Informa weekly recap, read by an AI voice: last week's biggest technology stories."},
 }
 # Changing the voice, model, delivery or script rules changes every clip key, so the brief is re-voiced.
 STYLE_VERSION = "1"
@@ -146,6 +150,20 @@ def write_line(facts, generate=None):
 
 def intro_text(label):
     return f"This is your Informa brief for {label}, read by an AI voice."
+
+
+def edition_articles(store, spec):
+    """Stories for one edition, in the order the page shows them, shaped like brief articles."""
+    if spec.get("recap"):
+        from app import weekly_recap
+
+        payload = weekly_recap.latest(store) or {}
+        stories = [{"id": story.get("id"), "title": story.get("title"),
+                    "publisher": story.get("first_publisher") or story.get("publisher"),
+                    "why": {"happened": story.get("summary") or ""}}
+                   for story in payload.get("top_stories") or []]
+        return stories, payload.get("week")
+    return (snapshots.read(store, spec["snapshot"]) or {}).get("articles") or [], None
 
 
 def clip_key(*parts):
@@ -317,9 +335,10 @@ class Builder:
             text = (self.known.get(key) or {}).get("text") or ""
         return {"key": key, "url": url, "text": text}
 
-    def edition(self, edition, articles):
-        label = EDITIONS[edition]["label"]
-        intro_line = intro_text(label)
+    def edition(self, edition, articles, week=None):
+        spec = EDITIONS[edition]
+        label = spec["label"]
+        intro_line = spec.get("intro") or intro_text(label)
         manifest = {
             "version": 1,
             "edition": edition,
@@ -333,6 +352,7 @@ class Builder:
             ),
             "outro": self.clip(clip_key(self.voice_key, "outro", OUTRO), OUTRO),
             "stories": [],
+            **({"week": week} if week else {}),
         }
         for article in articles:
             facts = story_facts(article)
@@ -423,11 +443,11 @@ def build(
     summary = {"editions": {}, "changed": False}
     started = time.monotonic()
     for edition, spec in EDITIONS.items():
-        articles = (snapshots.read(store, spec["snapshot"]) or {}).get("articles") or []
+        articles, week = edition_articles(store, spec)
         manifest, status = None, "no brief"
         if articles:
             try:
-                manifest, status = builder.edition(edition, articles), "current"
+                manifest, status = builder.edition(edition, articles, week), "current"
             except Exception as error:  # noqa: BLE001 - keep the last complete narration instead
                 logger.warning(
                     "brief_audio_edition_failed edition=%s error_type=%s",

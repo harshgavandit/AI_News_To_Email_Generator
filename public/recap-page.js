@@ -1,4 +1,6 @@
 // Weekly recap page: last week's biggest stories plus model launches, exploited bugs, incidents and releases.
+import { briefPlaylist, loadEdition, playClips } from "./brief-audio.js";
+
 const byId = (id) => document.getElementById(id);
 const WEEK = /^\d{4}-W\d{2}$/;
 
@@ -78,9 +80,42 @@ export function renderRecap(data) {
   byId("recap-notice").textContent = data.notice;
 }
 
-export async function startRecap({ fetcher = globalThis.fetch, win = window } = {}) {
+// Listen plays the narration GitHub voices for the latest recap; older weeks have none.
+function recapListener(fetcher, AudioCtor) {
+  const button = byId("recap-listen");
+  const note = byId("recap-voice-note");
+  let player = null;
+  let clips = null;
+  const stop = () => {
+    player?.stop();
+    player = null;
+    button.setAttribute("aria-pressed", "false");
+    button.textContent = "Listen";
+    note.hidden = true;
+  };
+  button.addEventListener("click", () => {
+    if (player) return stop();
+    if (!clips) return;
+    button.setAttribute("aria-pressed", "true");
+    button.textContent = "Stop";
+    note.hidden = false;
+    player = playClips(clips, { AudioCtor, onEnd: stop, onError: stop });
+  });
+  return async (data) => {
+    stop();
+    clips = null;
+    button.hidden = true;
+    const manifest = await loadEdition("recap", { fetcher });
+    if (manifest?.week !== data.week) return;
+    clips = briefPlaylist(manifest, data.top_stories);
+    button.hidden = !clips;
+  };
+}
+
+export async function startRecap({ fetcher = globalThis.fetch, win = window, AudioCtor = globalThis.Audio } = {}) {
   const status = byId("recap-status");
   const select = byId("recap-week");
+  const narrate = recapListener(fetcher, AudioCtor);
   let loaded = false;
 
   async function load(week) {
@@ -91,6 +126,7 @@ export async function startRecap({ fetcher = globalThis.fetch, win = window } = 
       if (!response.ok) throw new Error(String(response.status));
       const data = await response.json();
       renderRecap(data);
+      narrate(data).catch(() => {});
       const weeks = data.weeks.some((entry) => entry.week === data.week) ? data.weeks : [{ week: data.week, title: data.title }, ...data.weeks];
       if (!loaded || select.options.length !== weeks.length) {
         select.replaceChildren(...weeks.map((entry) => Object.assign(el("option", "", entry.title.replace("This week in tech: ", "")), { value: entry.week })));

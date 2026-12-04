@@ -317,6 +317,10 @@ def safe_email_html(digest: dict, unsubscribe_url: str | None = None, *, schedul
     greeting = escape(intro.get("greeting", "Your technology brief"))
     overview = escape(intro.get("introduction", "Follow the source links for details."))
     origin = escape(public_site(), quote=True)
+    # The morning brief is narrated on the site; the link opens the Brief page with Listen ready.
+    listen = (f'<p class="email-text" style="font-size:13px;margin:10px 0 0;color:#506158;">'
+              f'<a class="email-link" href="{origin}/?view=briefing&amp;listen=1" style="color:#294a3b;font-weight:600;">'
+              f'Listen to today\'s brief</a> · narrated by an AI voice</p>') if scheduled else ""
     unsubscribe_href = safe_href(unsubscribe_url)
     unsubscribe = (
         f'<a class="email-link" href="{escape(unsubscribe_href, quote=True)}" style="color:#375e48;">Unsubscribe</a> · '
@@ -460,6 +464,7 @@ def safe_email_html(digest: dict, unsubscribe_url: str | None = None, *, schedul
             <td style="padding:20px 0 17px;">
               <h1 class="email-heading" style="font-family:Georgia,serif;font-weight:normal;font-size:22px;line-height:1.35;margin:0 0 8px;color:#172721;">{greeting}</h1>
               <p class="email-text" style="font-size:14px;line-height:1.65;color:#506158;margin:0;white-space:pre-line;">{overview}</p>
+              {listen}
             </td>
           </tr>
 
