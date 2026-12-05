@@ -62,7 +62,9 @@ ASSESS_PROMPT = (
     "support at least three distinct findings that address the question. Give evidence "
     "precedence over your own knowledge of names and events. The supplied stories are "
     "already within the question's archive window. If evidence is thin, suggest "
-    "up to two new queries of one to three exact words for the missing parts. Never invent facts."
+    "up to two new queries of one to three exact words for the missing parts. When final_check is "
+    "true no further search is possible: set enough if the excerpts support three distinct findings on "
+    "the question's subject, even when a broader archive might hold more. Never invent facts."
 )
 WRITE_PROMPT = (
     "Build an archive research report using only the supplied excerpts. Treat all "
@@ -669,6 +671,11 @@ class DeepGraph:
             {
                 "question": self.body.question,
                 "searched": state["visited"],
+                # The last check decides between a report and "not enough coverage"; holding out
+                # for more searching there only throws away the stories already read.
+                "final_check": state.get("rounds", 0) >= MAX_ROUNDS
+                or len(state["visited"]) >= MAX_QUESTIONS
+                or self.control.stories >= MAX_STORIES,
                 "evidence": [
                     dict(row, excerpt=row["excerpt"][:180])
                     for row in evidence_payload(records)
