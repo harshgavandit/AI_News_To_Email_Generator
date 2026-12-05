@@ -41,6 +41,12 @@ discovery_columns = (articles.c.topic, articles.c.search_title, articles.c.searc
                      articles.c.metadata_json, articles.c.subject_keys, articles.c.community_relevant,
                      articles.c.source_eligible, articles.c.author_key, articles.c.classification_version)
 editor_columns = (articles.c.editor_topic, articles.c.editor_region, articles.c.editor_language, articles.c.editor_hidden)
+reader_columns = (
+    articles.c.id, articles.c.url, articles.c.title, articles.c.description,
+    articles.c.source, articles.c.source_id, articles.c.publisher, articles.c.kind,
+    articles.c.category, articles.c.published_at, articles.c.topic,
+    articles.c.metadata_json, articles.c.author_key, *editor_columns,
+)
 story_topic = func.coalesce(articles.c.editor_topic, articles.c.topic)
 research_vectors = Table("brief_research_vectors", schema,
     Column("id", String(40), primary_key=True), Column("encoder", String(100), nullable=False),
@@ -330,6 +336,10 @@ class Store:
         with self.engine.connect() as conn:
             return {row.id: {**dict(row._mapping), **latest.get(row.id, {})} for row in conn.execute(stmt)}
 
+    def latest_source_check(self):
+        with self.engine.connect() as conn:
+            return conn.scalar(select(func.max(sources.c.checked)).where(sources.c.enabled))
+
     def ensure_syndication_schema(self):
         if self._syndication_ready:
             return
@@ -364,10 +374,13 @@ class Store:
                         conn.exec_driver_sql("ALTER TABLE brief_feed_validators ADD COLUMN parser_revision INTEGER")
             self._feed_state_ready = True
 
-    def current_feed_validators(self):
+    def current_feed_validators(self, *, source_ids=None):
         self.ensure_feed_state_schema()
+        stmt = select(feed_validators).where(feed_validators.c.expires > time.time())
+        if source_ids is not None:
+            stmt = stmt.where(feed_validators.c.id.in_(source_ids))
         with self.engine.connect() as conn:
-            rows = conn.execute(select(feed_validators).where(feed_validators.c.expires > time.time())).mappings()
+            rows = conn.execute(stmt).mappings()
             return {row["id"]: dict(row) for row in rows}
 
     def with_reading_access(self, rows, *, include_body=False):
@@ -520,7 +533,7 @@ class Store:
         anchor, marker = page_window(cursor, fingerprint, ranked=ranked)
         base = self.query(hours, query=query, kind=kind, publisher=publisher, coverage=coverage, now=anchor, subject=subject)
         stmt = self.query(hours, source, query, kind, publisher, now=anchor, topic=topic, region=region,
-                          coverage=coverage, language=language, subject=subject)
+                          coverage=coverage, language=language, subject=subject).with_only_columns(*reader_columns)
         columns = (articles.c.published_at, articles.c.id)
         if ranked:
             score = (case((articles.c.kind.in_(("engineering", "research")), 3), else_=0)
@@ -554,7 +567,7 @@ class Store:
     def research_matches(self, hours, terms, **filters):
         if not terms:
             return []
-        stmt = self.query(hours, **filters)
+        stmt = self.query(hours, **filters).with_only_columns(*reader_columns)
         matches = [search_document.contains(term, autoescape=True) for term in terms]
         score = sum(case((match, 1), else_=0) for match in matches)
         title_score = sum(case((articles.c.search_title.contains(term, autoescape=True), 1), else_=0)
@@ -652,7 +665,7 @@ class Store:
             order_by=[case((recent_signal, 1), else_=0).desc(), *order]).label("topic_rank")
         candidates = self.query(hours, source=source, publisher=publisher, kind=kind, query=query,
                                 source_ids=source_ids, topic=topic, region=region,
-                                language=language, coverage=coverage, subject=subject)
+                                language=language, coverage=coverage, subject=subject).with_only_columns(*reader_columns)
         if interests and interests.exclude_ids:
             candidates = candidates.where(articles.c.id.not_in(interests.exclude_ids))
         if interests and (feedback := getattr(interests, "feedback", None)) and feedback.muted_topics:
@@ -674,7 +687,8 @@ class Store:
             order_by=(case((important, 1), else_=0).desc(), articles.c.published_at.desc(), articles.c.id.desc())).label("publisher_rank")
         release_ids = [s.id for s in BY_ID.values() if s.coverage == "release"]
         ranked = self.query(hours).where(articles.c.source_id.in_(providers),
-            or_(articles.c.source_id.not_in(release_ids), important)).add_columns(rank).subquery()
+            or_(articles.c.source_id.not_in(release_ids), important)).with_only_columns(
+                *reader_columns).add_columns(rank).subquery()
         # A high-volume publisher cannot crowd quieter regional sources out of selection.
         with self.engine.connect() as conn:
             rows = conn.execute(select(ranked).where(ranked.c.publisher_rank <= per_source)).mappings()

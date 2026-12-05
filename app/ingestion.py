@@ -172,11 +172,13 @@ def next_source(pending, running, limit=host_limit):
 
 
 def refresh_sources(store, only=None, *, source_ids=None, maximum=None, scheduled=None, deadline=None,
-                    window=SWEEP_WINDOW):
-    state = store.source_state(include_archive=False)
+                    window=SWEEP_WINDOW, state=None):
+    if state is None:
+        state = store.source_state(include_archive=False)
     now = datetime.now(UTC).timestamp()
     active = refresh_plan(state, only=only, source_ids=source_ids, maximum=maximum, now=now)
-    validators = store.current_feed_validators() if any(feed.integration in CONDITIONAL_INTEGRATIONS for feed in active) else {}
+    conditional_ids = [feed.id for feed in active if feed.integration in CONDITIONAL_INTEGRATIONS]
+    validators = store.current_feed_validators(source_ids=conditional_ids) if conditional_ids and only is None else {}
     host_backoffs = store.feed_host_backoffs(now) if scheduled is not None else {}
 
     def claim(source_id, retry=False):
@@ -270,10 +272,28 @@ _public_catalogs: dict[tuple[str, bool], tuple[float, list[dict[str, object]]]] 
 _public_catalogs_lock = threading.Lock()
 
 
-def public_source_catalog(store, *, include_archive=True):
+NEWS_CATALOG_SNAPSHOT = "catalog:news"
+NEWS_CATALOG_FIELDS = (
+    "id", "source", "kind", "region", "coverage", "language", "enabled",
+    "available", "checked_at", "last_success",
+)
+
+
+def news_catalog_fields(catalog):
+    return [{key: feed[key] for key in NEWS_CATALOG_FIELDS} for feed in catalog]
+
+
+def public_source_catalog(store, *, include_archive=True, compact=False):
+    include_archive = include_archive and not compact
+
+    def compute():
+        value = source_catalog(store, include_archive=include_archive)
+        return news_catalog_fields(value) if compact else value
+
     if store is None or os.getenv("VERCEL_ENV") != "production":
-        return source_catalog(store, include_archive=include_archive)
-    key, now = (str(store.engine.url), include_archive), time.monotonic()
+        return compute()
+    snapshot_key = NEWS_CATALOG_SNAPSHOT if compact else catalog_snapshot_key(include_archive)
+    key, now = (str(store.engine.url), snapshot_key), time.monotonic()
     cached = _public_catalogs.get(key)
     if cached and cached[0] > now:
         return cached[1]
@@ -285,8 +305,7 @@ def public_source_catalog(store, *, include_archive=True):
         # source's state and archive counts, so the site computes it only when no stored copy exists.
         from app import snapshots
 
-        value = (snapshots.read(store, catalog_snapshot_key(include_archive))
-                 or source_catalog(store, include_archive=include_archive))
+        value = snapshots.read(store, snapshot_key) or compute()
         _public_catalogs[key] = (now + PUBLIC_CATALOG_TTL, value)
         return value
 

@@ -175,7 +175,11 @@ def build_snapshots():
     """Shared front-page payloads the site reads instead of computing (app.snapshots)."""
     from app import server, snapshots
 
-    statuses = snapshots.build_all(server.source_store())
+    try:
+        statuses = snapshots.build_if_due(server.source_store())
+    except SQLAlchemyError as error:
+        logger.warning("Snapshot storage unavailable: %s", type(error).__name__)
+        statuses = {"snapshot storage": "failed"}
     logger.info("Snapshots: %s", statuses)
     summary("Front-page snapshots", statuses)
     failed = [key for key, status in statuses.items() if status == "failed"]

@@ -106,7 +106,8 @@ _limits = OrderedDict()
 _limit_lock = threading.Lock()
 _generation_lock = threading.Lock()
 _digest_cache = Cache("digest-v11")
-_news_cache = Cache("news-v18")  # v18: stories carry grouped coverage facts
+_news_cache = Cache("news-v19")  # Shared story pages do not contain the full source directory.
+_news_status_cache = Cache("news-status")
 _headline_cache = Cache("headlines-v8")
 _signals_cache = Cache("signals-v1")
 _trending_cache = Cache("trending-v7")
@@ -881,10 +882,11 @@ def trending(response: Response):
     return data
 
 
-def compute_briefing(store, hours, limit):
-    data = build_briefing(intelligence_candidates(store, hours), hours=hours, limit=limit)
+def compute_briefing(store, hours, limit, *, candidates=None, notes=None):
+    rows = intelligence_candidates(store, hours) if candidates is None else candidates
+    data = build_briefing(rows, hours=hours, limit=limit)
     # GitHub writes checked AI notes for brief stories (app.brief_notes); stories without one keep the rule-based note.
-    brief_notes.apply(data["articles"], brief_notes.load(store))
+    brief_notes.apply(data["articles"], brief_notes.load(store) if notes is None else notes)
     return data
 
 
@@ -1244,7 +1246,8 @@ def run_sweep(*, source=None, source_ids=None, owner=False, expected_slot=None, 
             budgeted = expected_slot is not None or continuation
             refresh_sources(store, source, source_ids=pending, scheduled=scheduled,
                             maximum=None if budgeted else 64,
-                            deadline=time.monotonic() + SWEEP_RUN_SECONDS if budgeted else None, window=window)
+                            deadline=time.monotonic() + SWEEP_RUN_SECONDS if budgeted else None,
+                            window=window, state=before)
             after = store.source_state(include_archive=False)
             attempts = store.feed_attempts(slot)
             now = datetime.now(timezone.utc)
@@ -1289,6 +1292,28 @@ def refresh_admin(batch: SourceRefresh | None = None, source: str | None = None,
     return {**run_sweep(source=source, source_ids=selected, owner=True), "sources": source_catalog(source_store())}
 
 
+@app.get("/api/news/status")
+def news_status(response: Response):
+    store = get_store()
+    if store is None:
+        return {"checked_at": None}
+    key = hashlib.sha256(str(store.engine.url).encode()).hexdigest()
+    with _news_status_cache.key_lock(key):
+        cached, stale = _news_status_cache.get(key)
+        if cached is None or stale:
+            try:
+                latest = store.latest_source_check()
+            except SQLAlchemyError:
+                if cached is None:
+                    raise HTTPException(503, "Feed status is temporarily unavailable.") from None
+                return cached
+            cached = {"checked_at": datetime.fromtimestamp(latest, timezone.utc).isoformat() if latest else None}
+            _news_status_cache.put(key, cached, ttl=300, stale=900)
+    response.headers["Cache-Control"] = "public, max-age=60"
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=300"
+    return cached
+
+
 @app.get("/api/news")
 def news(request: Request, response: Response, background: BackgroundTasks,
          hours: TimeWindow = TimeWindow.week, source: str = "all",
@@ -1301,8 +1326,11 @@ def news(request: Request, response: Response, background: BackgroundTasks,
          catalog: bool = True):
     result = news_page(request, response, background, hours, source, force, region, q, kind, publisher, topic, sort,
                        coverage, language, subject, limit, cursor)
-    # The source catalog is ~1 MB; readers that already have it ask for stories only.
-    return result if catalog or not isinstance(result, dict) else {key: value for key, value in result.items() if key != "sources"}
+    if catalog and "sources" not in result:
+        return {**result, "sources": public_source_catalog(get_store())}
+    if not catalog and "sources" in result:
+        return {key: value for key, value in result.items() if key != "sources"}
+    return result
 
 
 def news_page(request, response, background, hours, source, force, region, q, kind, publisher, topic, sort, coverage,
@@ -1408,10 +1436,8 @@ def home_news_filters(limit):
                 topic="all", region="", sort="latest", coverage="", language="", subject="")
 
 
-def build_home_news(store, limit):
-    """What GitHub stores for the home page: the page without its source catalog (see refresh_cached_page)."""
-    page = load_archive_page(store, home_news_filters(limit))
-    return {key: value for key, value in page.items() if key != "sources"}
+def build_home_news(store, limit, *, catalog=None):
+    return load_archive_page(store, home_news_filters(limit), catalog=catalog)
 
 
 def news_snapshot_key(filters):
@@ -1427,20 +1453,20 @@ def refresh_cached_page(store, filters, key, *, force=False, snapshot_key=None):
             if cached is not None and not stale:
                 return cached
             stored = snapshots.read(store, snapshot_key) if snapshot_key and not force else None
-            # GitHub stores the page without the ~1 MB catalog, which has its own stored copy.
-            result = {**stored, "sources": public_source_catalog(store)} if stored else load_archive_page(store, filters)
+            result = stored if stored else load_archive_page(store, filters)
             _news_cache.put(key, result, ttl=NEWS_PAGE_TTL, stale=NEWS_PAGE_TTL)
             return result
     return load_archive_page(store, filters)
 
 
-def load_archive_page(store, filters):
-    catalog = public_source_catalog(store)
+def load_archive_page(store, filters, *, catalog=None):
+    if catalog is None:
+        catalog = public_source_catalog(store, compact=True)
     page = store.page(**filters)
     freshness = feed_freshness(catalog, **{name: filters[name] for name in FEED_FILTERS})
     active = [item for item in catalog if item["enabled"]]
     stories = story_groups.annotate_articles(store, [public_article(article) for article in page["articles"]])
-    return dict(page, **discovery_options(), articles=stories, sources=catalog,
+    return dict(page, **discovery_options(), articles=stories,
                 freshness=freshness,
                 fetched_at=max((item["checked_at"] or "" for item in active), default="") or None,
                 last_success=max((item["last_success"] or "" for item in active), default="") or None)
