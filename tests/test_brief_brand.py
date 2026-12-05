@@ -94,3 +94,10 @@ def test_invalid_legacy_overview_has_a_grounded_fallback(monkeypatch):
     assert "Follow the source links" in intro.introduction
     assert "Not valid" not in intro.introduction
     complete.assert_called_once()
+
+
+def test_workspace_messages_carry_why_it_matters():
+    digest = {"articles": [{"title": "Story", "url": "https://example.com/a", "publisher": "Example",
+                            "summary": "What happened.", "whyItMatters": "It changes pricing."}]}
+    for provider in ("slack", "teams"):
+        assert "Why it matters: It changes pricing." in str(message_payload(digest, provider))

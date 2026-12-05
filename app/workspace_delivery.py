@@ -53,6 +53,9 @@ def message_payload(digest: dict, provider: str) -> dict:
         title = story.get("title", "Story")[:280]
         publisher = story_attribution(story)[:180]
         summary = story.get("summary", "")[:500]
+        why = (story.get("whyItMatters") or "").strip()[:300]
+        if why:
+            summary = f"{summary}\nWhy it matters: {why}".strip()
         rows.append((title, publisher, summary, url))
 
     if provider == "slack":
