@@ -356,3 +356,12 @@
 :root[data-motion="off"] .signal-orb { display: none; }
 @media (max-width: 1099px) { .signal-orb { display: none; } }
 @media print { .signal-orb { display: none; } }
+
+/* Phones: the masthead lines and telemetry fade in quickly without a blur. Animating a 6px blur
+   on every line kept the header soft for a moment on mid-range phones. */
+@media (max-width: 760px) {
+  .desk-masthead > div > *, .deck-telemetry { animation: hero-in-lite 360ms var(--sys-curve, ease-out) backwards; }
+  .desk-masthead > div > :nth-child(2) { animation-delay: 60ms; }
+  .desk-masthead > div > :nth-child(3) { animation-delay: 120ms; }
+}
+@keyframes hero-in-lite { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
