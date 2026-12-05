@@ -396,7 +396,8 @@ def test_writer_reserves_completion_tokens_with_long_publisher_excerpts():
             "title": f"Cascade reported a manufacturing update at facility {i}",
             "excerpt": ("Later reports described supply and manufacturing. " * 14)[:650],
         })
-    control = deep_ask.Control(tokens=11_000)
+    # Leave the same 17,000 of headroom the write step had under the original budget.
+    control = deep_ask.Control(tokens=deep_ask.MAX_TOKENS - 17_000)
     stub = deep_stub([], [])
     received = []
 
@@ -614,3 +615,19 @@ def test_overview_replays_atlas_assessor_miss_without_answering_specific_gaps(
         assert {entry["date"] for entry in result["timeline"]} == set(
             atlas["expected_dates"].values()
         )
+
+
+def test_names_in_the_question_define_the_backup_report_subject():
+    rows = [
+        {"id": f"m{i}", "title": title, "excerpt": excerpt, "publisher": "P",
+         "url": f"https://example.com/m{i}", "published_at": f"2026-12-0{i + 1}T00:00:00+00:00"}
+        for i, (title, excerpt) in enumerate([
+            ("AWS opens Quick Docs preview", "AWS AI agents draft documents across five Regions for enterprise teams."),
+            ("Vendors now sell AI agents as staff", "AI vendors now sell AI agents as well as software to enterprises."),
+            ("Microsoft moves Azure agents to change infrastructure", "Microsoft used Ignite to let Azure AI agents change infrastructure."),
+            ("Microsoft ships durable agent framework", "Microsoft released a durable extension for its AI agent framework in .NET and Python."),
+            ("Microsoft details agent security", "Microsoft published guidance on securing AI agents in Windows."),
+        ])
+    ]
+    kept = deep_ask.on_topic(rows, "What has Microsoft announced about AI agents in the past month?")
+    assert {row["id"] for row in kept} == {"m2", "m3", "m4"}

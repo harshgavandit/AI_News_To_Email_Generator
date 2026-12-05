@@ -43,7 +43,10 @@ SEARCH_FILLER = frozenset(
     "complete picture next happened did unfold is of to in on or it as at an".split()
 )
 GRAPH_RUNS = 1 + 3 * MAX_ROUNDS + 2 + 1
-MAX_TOKENS = 28_000
+# A conservative bound in bytes (about four bytes per real token). Plan, two source checks
+# and the write step must fit; at 28,000 the write step after a second search round
+# sometimes had room for fewer than three stories and the run fell back to extracts.
+MAX_TOKENS = 40_000
 # Chat Completions counts reasoning and visible JSON against the same cap.
 WRITE_COMPLETION_TOKENS = 6_400
 Model = Callable[..., str]
@@ -443,6 +446,10 @@ def excerpt_sentences(excerpt: str) -> list[str]:
     ]
 
 
+SUBJECT_NAME = re.compile(r"(?<!^)(?<![.?!]\s)\b[A-Z][A-Za-z0-9.+-]*[A-Za-z0-9]")
+GENERIC_NAMES = frozenset({"ai", "ml", "llm", "llms", "api", "apis", "gpu", "gpus", "cpu", "it", "i"})
+
+
 def on_topic(evidence: list[dict], question: str) -> list[dict]:
     """Stories that share the question's subject, best first.
 
@@ -458,6 +465,20 @@ def on_topic(evidence: list[dict], question: str) -> list[dict]:
     if not terms:
         return evidence
     texts = [search_text(f'{row.get("title", "")} {row.get("excerpt", "")}') for row in evidence]
+    # Names in the question (Microsoft, Nvidia, Atlas) define its subject; a story that never
+    # mentions one is off topic however many generic words ("AI", "agents") it shares.
+    names = [
+        term
+        for term in dict.fromkeys(search_text(word) for word in SUBJECT_NAME.findall(question))
+        if term and term not in GENERIC_NAMES and term in terms
+    ]
+    if names:
+        named = [
+            i for i, text in enumerate(texts)
+            if any(research.contains_term(text, name) for name in names)
+        ]
+        if len(named) >= 3:
+            evidence, texts = [evidence[i] for i in named], [texts[i] for i in named]
     spread = {
         term: sum(research.contains_term(text, term) for text in texts) for term in terms
     }
