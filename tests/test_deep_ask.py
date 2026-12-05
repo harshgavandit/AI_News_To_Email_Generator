@@ -14,7 +14,7 @@ from sqlalchemy import event
 from app import archive_tools, deep_ask, research, server
 from app.cache import Cache
 from app.launch_store import Store
-from scripts.run_evals import deep_stub, run_deep
+from scripts.run_evals import ANCHOR, deep_stub, populate, read_json, run_deep
 from test_ask import archive_story
 
 QUESTION = "How did the Cascade accelerator launch, expansion and tests unfold?"
@@ -570,3 +570,47 @@ def test_the_last_source_check_is_told_it_is_final(archive):
     )
     assert finals == [False, True]
     assert result["status"] == "answered"
+
+
+@pytest.mark.parametrize("specific", [False, True])
+def test_overview_replays_atlas_assessor_miss_without_answering_specific_gaps(
+    archive, monkeypatch, specific
+):
+    cases = read_json("deep_cases.json")
+    atlas = next(case for case in cases if case["id"] == "atlas-1")
+    ids = set(atlas["expected_dates"])
+    rows = [row for row in read_json("fixtures/deep_archive.json") if row["id"] in ids]
+    populate(archive, rows)
+    monkeypatch.setattr(
+        "app.launch_store.page_window", lambda *_args, **_kwargs: (ANCHOR, None)
+    )
+    question = atlas["question"]
+    if specific:
+        question = question.replace("technology", "lunar technology")
+    plan = ["atlas technology", "atlas development"]
+    follow_up = ["atlas hardware", "atlas inference"]
+    stub = deep_stub(plan, follow_up)
+    assessment_rounds = []
+
+    def model(payload, instructions, schema, *, task, **options):
+        if task == "deep_assess":
+            data = json.loads(payload)
+            assert {row["id"] for row in data["evidence"]} == ids
+            assessment_rounds.append(data["final_check"])
+            return json.dumps({"enough": False, "queries": follow_up})
+        if task == "deep_write" and specific:
+            pytest.fail("A narrower unsupported question must not reach the writer")
+        return stub(payload, instructions, schema, task=task, **options)
+
+    result = deep_ask.research_archive(
+        archive, deep_ask.DeepRequest(question=question), model=model
+    )
+    assert assessment_rounds == [False, True]
+    if specific:
+        assert result["status"] == "insufficient" and not result["citations"]
+    else:
+        assert result["report_kind"] == "written"
+        assert "assess:checked_overview" in result["trace"]
+        assert {entry["date"] for entry in result["timeline"]} == set(
+            atlas["expected_dates"].values()
+        )

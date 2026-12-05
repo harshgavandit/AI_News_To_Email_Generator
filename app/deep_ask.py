@@ -471,6 +471,22 @@ def on_topic(evidence: list[dict], question: str) -> list[dict]:
     return kept if len(kept) >= 3 else [evidence[i] for _, i in ranked]
 
 
+def overview_evidence(evidence: list[dict], question: str) -> list[dict]:
+    """Find directly relevant excerpts for a broad overview of one named subject."""
+    words = search_text(question).split()
+    if not {"developments", "updates", "overview"}.intersection(words):
+        return []
+    terms = [term for term in research.keywords(question) if term not in SEARCH_FILLER]
+    if len(terms) != 1 or len(terms[0]) < 3:
+        return []
+    subject = terms[0]
+    return [
+        row
+        for row in evidence
+        if research.contains_term(search_text(row["excerpt"]), subject)
+    ]
+
+
 def extractive_draft(evidence: list[dict], question: str = "") -> Draft:
     """A checked fallback when the model found coverage but writing hit a limit."""
     selected = []
@@ -703,7 +719,7 @@ class DeepGraph:
             if report["status"] == "answered":
                 self.control.fallback = report
             return {"pending": [], "recover": False, "enough": True}
-        return {
+        next_search: State = {
             "pending": clean_queries(
                 assessment.queries,
                 state["visited"],
@@ -712,6 +728,23 @@ class DeepGraph:
             "recover": len(records) < 3,
             "enough": False,
         }
+        if not self.can_search_again({**state, **next_search}):
+            # A broad one-subject overview can proceed on three distinct checked excerpts
+            # even if the assessor asks to keep searching after the last available round.
+            matched = overview_evidence(records, self.body.question)
+            if len(matched) >= 3:
+                draft = extractive_draft(matched)
+                findings = {
+                    search_text(claim.text)
+                    for section in draft.sections
+                    for claim in section.claims
+                }
+                report = checked_report(draft, matched)
+                if len(findings) >= 3 and report["status"] == "answered":
+                    self.control.trace.append("assess:checked_overview")
+                    self.control.fallback = report
+                    return {"pending": [], "recover": False, "enough": True, "evidence": matched}
+        return next_search
 
     def can_search_again(self, state: State) -> bool:
         return (
