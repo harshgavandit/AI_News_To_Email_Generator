@@ -282,6 +282,47 @@ test('actual Reading Room module opens permitted text, follows its author and re
   } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
 });
 
+test('Reading Room polls the compact status and loads stories only when the feed changes', async () => {
+  const env = mount(html, 'https://informa.test/?view=feed');
+  Object.defineProperty(document, 'hidden', { value: false });
+  const fetchBefore = globalThis.fetch, intervalBefore = globalThis.setInterval;
+  let poll;
+  globalThis.setInterval = (callback, ms) => {
+    if (ms === 300_000) poll = callback;
+    return 0;
+  };
+  const initial = '2026-12-05T14:30:00+00:00';
+  let checkedAt = initial;
+  const requests = [];
+  globalThis.fetch = async url => {
+    const path = String(url);
+    requests.push(path);
+    const article = { id: checkedAt, title: 'A technology story', source: 'medium', source_id: 'medium-codex',
+      publisher: 'CodeX on Medium', published_at: new Date().toISOString(), topic: 'software',
+      url: 'https://medium.com/codex/test', cleanSummary: 'A short source excerpt.' };
+    const payload = path === '/api/news/status' ? { checked_at: checkedAt } :
+      path.startsWith('/api/news?') ? { ...catalog, articles: [article], total: 1, fetched_at: checkedAt } :
+      { articles: [], coverage: [], trending: [] };
+    return new Response(JSON.stringify(payload));
+  };
+  try {
+    await import(`../../public/app.js?feed-status=${Date.now()}`);
+    await until(() => document.getElementById('stories').textContent.includes('A technology story'));
+    const reads = () => requests.filter(path => path.startsWith('/api/news?')).length;
+    assert.equal(reads(), 1);
+    await poll();
+    await poll();
+    assert.equal(requests.filter(path => path === '/api/news/status').length, 2);
+    assert.equal(reads(), 1);
+    checkedAt = '2026-12-05T14:45:00+00:00';
+    await poll();
+    assert.equal(reads(), 2);
+    assert.equal(document.getElementById('news-update').hidden, false);
+    await poll();
+    assert.equal(reads(), 2);
+  } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
+});
+
 test('For You sends the same search and filters shown in the Reading Room', async () => {
   const env = mount(html, 'https://informa.test/?view=for-you&language=ar&region=MENA&window=7d&q=تمويل');
   const fetchBefore = globalThis.fetch, intervalBefore = globalThis.setInterval;

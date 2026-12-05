@@ -143,11 +143,11 @@ def test_github_writes_notes_before_storing_the_briefs(tmp_path, monkeypatch):
     store = Store(f"sqlite:///{tmp_path / 'notes.db'}")
     store.migrate()
     monkeypatch.setattr(research, "ai_enabled", lambda: False)
-    monkeypatch.setattr(snapshots, "builders", lambda: {})
+    monkeypatch.setattr(snapshots, "builders", lambda edition: {})
     assert snapshots.build_all(store)["brief notes"].startswith("AI unavailable")
     monkeypatch.setattr(research, "ai_enabled", lambda: True)
     monkeypatch.setattr(
-        server, "compute_briefing", lambda store_, hours, limit: {"articles": [POLICY]}
+        server, "compute_briefing", lambda store_, hours, limit, **opts: {"articles": [POLICY]}
     )
     monkeypatch.setattr(brief_notes, "write", lambda article, generate=None: GOOD)
     assert snapshots.build_all(store)["brief notes"].startswith("1 written")

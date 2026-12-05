@@ -15,11 +15,12 @@ stopped entirely) returns ``None`` and the site computes the payload itself, as 
 import json
 import logging
 import time
+from functools import cache
 
-from sqlalchemy import Column, Float, String, Table, Text, select
+from sqlalchemy import Column, Float, String, Table, Text, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.launch_store import schema
+from app.launch_store import articles, schema, sources
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,10 @@ MAX_AGE = 30 * 24 * 3600
 # Shared, cookie-free responses: the CDN serves them for 15 minutes and then keeps serving the last
 # copy for a day while one request refreshes it, so Python runs about once per quarter hour per URL.
 EDGE_CACHE = "public, s-maxage=900, stale-while-revalidate=86400"
+BUILD_MARKER = "last-public-build-v1"
+BUILD_LEASE = "public-snapshots"
+# The next hourly run still advances rolling publication windows and popularity.
+REUSE_SECONDS = 50 * 60
 
 snapshots = Table(
     "brief_snapshots",
@@ -80,7 +85,7 @@ def write(store, key, payload, now=None):
         )
 
 
-def builders():
+def builders(edition):
     """Snapshot key -> function(store) returning the payload, or None when there is nothing to store."""
     from app import event_intelligence, ingestion, server, trackers
     from app.curiosity_api import POPULAR_DAYS, build_media, build_shelf, popular_cards, popular_snapshot_key
@@ -89,42 +94,55 @@ def builders():
     def keep(compute, has_content):
         return lambda store: payload if has_content(payload := compute(store)) else None
 
-    def briefing(hours, limit):
-        return keep(
-            lambda store: server.compute_briefing(store, hours, limit),
-            lambda data: bool(data["articles"]),
-        )
+    @cache
+    def source_directory(store):
+        return server.compute_sources(store)
+
+    @cache
+    def compact_catalog(store):
+        return ingestion.news_catalog_fields(source_directory(store)["sources"])
+
+    def briefing(store, hours, limit):
+        from app import brief_notes
+
+        data = edition(hours, limit)
+        if not data["articles"]:
+            return None
+        brief_notes.apply(data["articles"], notes(store))
+        return data
+
+    @cache
+    def notes(store):
+        from app import brief_notes
+
+        return brief_notes.load(store)
 
     return {
         "headlines": keep(
             server.compute_headlines, lambda data: bool(data["articles"])
         ),
-        "sources": keep(server.compute_sources, lambda data: bool(data["sources"])),
+        "sources": keep(source_directory, lambda data: bool(data["sources"])),
         "authors": keep(server.compute_authors, lambda data: bool(data["authors"])),
         "signals": keep(server.compute_signals, lambda data: data is not None),
         "trending": keep(
             server.compute_trending, lambda data: bool(data.get("trending"))
         ),
         **{
-            f"briefing:{hours}:{limit}": briefing(hours, limit)
+            f"briefing:{hours}:{limit}": lambda store, hours=hours, limit=limit: briefing(store, hours, limit)
             for hours, limit in server.SNAPSHOT_BRIEFINGS
         },
         "curiosity-shelf": keep(build_shelf, lambda data: bool(data["cards"])),
         # Built after the shelf: popular picks look cards up on it.
         "curiosity-media": build_media,
         popular_snapshot_key(): lambda store: {"cards": popular_cards(store, days=POPULAR_DAYS)},
-        **{
-            ingestion.catalog_snapshot_key(include_archive): keep(
-                lambda store, include_archive=include_archive: ingestion.source_catalog(
-                    store, include_archive=include_archive
-                ),
-                bool,
-            )
-            for include_archive in (True, False)
-        },
+        ingestion.catalog_snapshot_key(True): lambda store: source_directory(store)["sources"],
+        ingestion.catalog_snapshot_key(False): lambda store: ingestion.source_catalog(store, include_archive=False),
+        ingestion.NEWS_CATALOG_SNAPSHOT: compact_catalog,
         **{
             server.news_snapshot_key(server.home_news_filters(limit)): keep(
-                lambda store, limit=limit: server.build_home_news(store, limit),
+                lambda store, limit=limit: server.build_home_news(
+                    store, limit, catalog=compact_catalog(store)
+                ),
                 lambda data: bool(data["articles"]),
             )
             for limit in server.NEWS_SNAPSHOT_LIMITS
@@ -142,7 +160,7 @@ def builders():
     }
 
 
-def write_brief_notes(store):
+def write_brief_notes(store, edition):
     """Write AI "Why it matters" notes for the stories in every brief before the briefs are stored."""
     from app import brief_notes, research, server
 
@@ -150,21 +168,31 @@ def write_brief_notes(store):
         return "AI unavailable"
     articles = []
     for hours, limit in server.SNAPSHOT_BRIEFINGS:
-        articles += server.compute_briefing(store, hours, limit)["articles"]
+        articles += edition(hours, limit)["articles"]
     counts = brief_notes.refresh(store, articles)
     return f"{counts['written']} written, {counts['failed']} kept rule-based, {counts['kept']} stored"
 
 
 def build_all(store):
     """Build every snapshot; one failing builder never stops the others. Returns key -> status."""
+    from app import server
+
+    @cache
+    def candidates(hours):
+        return server.intelligence_candidates(store, hours)
+
+    @cache
+    def edition(hours, limit):
+        return server.compute_briefing(store, hours, limit, candidates=candidates(hours), notes={})
+
     statuses = {}
     started = time.monotonic()
     try:
-        statuses["brief notes"] = write_brief_notes(store) + f" in {time.monotonic() - started:.1f}s"
+        statuses["brief notes"] = write_brief_notes(store, edition) + f" in {time.monotonic() - started:.1f}s"
     except Exception as error:  # noqa: BLE001 - the briefs still build with rule-based notes
         logger.warning("brief_notes_failed error_type=%s", type(error).__name__)
         statuses["brief notes"] = "failed"
-    for key, build in builders().items():
+    for key, build in builders(edition).items():
         started = time.monotonic()
         try:
             payload = build(store)
@@ -180,3 +208,35 @@ def build_all(store):
             continue
         statuses[key] = f"built in {time.monotonic() - started:.1f}s"
     return statuses
+
+
+def build_inputs(store):
+    """Read a few indexed watermarks without loading feed or article rows."""
+    from app import event_intelligence
+
+    expressions = [
+        select(func.max(sources.c.checked)).scalar_subquery(),
+        select(func.max(articles.c.first_seen)).scalar_subquery(),
+    ]
+    if event_intelligence.ready(store):
+        expressions.append(select(func.max(event_intelligence.events.c.updated)).scalar_subquery())
+    with store.engine.connect() as conn:
+        return list(conn.execute(select(*expressions)).one())
+
+
+def build_if_due(store):
+    """Share the completed snapshot build across overlapping scheduled jobs."""
+    lease = store.claim_refresh(scope=BUILD_LEASE, lease_seconds=25 * 60)
+    if lease is None:
+        return {"status": "already building"}
+    try:
+        started = time.time()
+        inputs = {"watermarks": build_inputs(store)}
+        if read(store, BUILD_MARKER, max_age=REUSE_SECONDS, now=started) == inputs:
+            return {"status": "reused recent snapshots"}
+        statuses = build_all(store)
+        if "failed" not in statuses.values():
+            write(store, BUILD_MARKER, inputs, now=started)
+        return statuses
+    finally:
+        store.finish_refresh(lease, scope=BUILD_LEASE)

@@ -305,6 +305,84 @@ def test_production_catalog_reads_githubs_copy(tmp_path, monkeypatch):
     assert ingestion.public_source_catalog(store, include_archive=True) == [{"id": "live"}]
 
 
+def test_news_status_reuses_one_database_read(tmp_path, monkeypatch):
+    store = archive(tmp_path, monkeypatch)
+    expected = store.latest_source_check()
+    check = Mock(wraps=store.latest_source_check)
+    monkeypatch.setattr(store, "latest_source_check", check)
+    client = TestClient(server.app)
+    statuses = [client.get("/api/news/status") for _ in range(4)]
+    assert all(response.status_code == 200 for response in statuses)
+    assert all(response.json() == statuses[0].json() for response in statuses)
+    assert statuses[0].json()["checked_at"] == datetime.fromtimestamp(expected, UTC).isoformat()
+    assert check.call_count == 1
+    assert "s-maxage=300" in statuses[0].headers["Vercel-CDN-Cache-Control"]
+
+
+def test_story_only_requests_use_compact_catalog_and_skip_the_full_directory(tmp_path, monkeypatch):
+    store = archive(tmp_path, monkeypatch)
+    snapshots.build_all(store)
+    from app import ingestion
+
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    catalog_reads = []
+    real_read = snapshots.read
+
+    def track_read(store_, key, *args, **kwargs):
+        catalog_reads.append(key)
+        return real_read(store_, key, *args, **kwargs)
+
+    monkeypatch.setattr(ingestion, "_public_catalogs", {})
+    monkeypatch.setattr(snapshots, "read", track_read)
+    client = TestClient(server.app)
+    base = "/api/news?hours=24&limit=12"
+    saved = client.get(base + "&catalog=0")
+    filtered = client.get(base + "&catalog=0&q=outage")
+    assert "sources" not in saved.json() and "sources" not in filtered.json()
+    assert [article["id"] for article in filtered.json()["articles"]] == ["outage"]
+    assert catalog_reads == ["news:24:12", "catalog:news"]
+    full = client.get(base)
+    assert full.json()["sources"] and catalog_reads[-1] == "catalog:archive"
+    assert {key: value for key, value in full.json().items() if key != "sources"} == saved.json()
+
+
+def test_snapshot_leases_and_watermarks_skip_only_completed_recent_work(research_database, monkeypatch):
+    store = Store(research_database)
+    store.migrate()
+    build = Mock(return_value={"headlines": "built"})
+    monkeypatch.setattr(snapshots, "build_all", build)
+    lease = store.claim_refresh(scope=snapshots.BUILD_LEASE)
+    assert snapshots.build_if_due(store) == {"status": "already building"}
+    store.finish_refresh(lease, scope=snapshots.BUILD_LEASE)
+    assert snapshots.build_if_due(store) == {"headlines": "built"}
+    assert snapshots.build_if_due(store) == {"status": "reused recent snapshots"}
+    assert build.call_count == 1
+    store.ingest("bbc-tech", [story("later", "bbc-tech", "A new story")], True)
+    build.return_value = {"headlines": "failed"}
+    for _ in range(2):
+        assert snapshots.build_if_due(store) == {"headlines": "failed"}
+    assert build.call_count == 3
+    build.return_value = {"headlines": "built"}
+    snapshots.write(store, snapshots.BUILD_MARKER, {"watermarks": snapshots.build_inputs(store)},
+                    now=time.time() - snapshots.REUSE_SECONDS - 1)
+    assert snapshots.build_if_due(store) == {"headlines": "built"}
+    assert build.call_count == 4
+
+
+def test_briefs_share_one_candidate_query_per_window(tmp_path, monkeypatch):
+    store = archive(tmp_path, monkeypatch)
+    original = server.intelligence_candidates
+    windows = []
+
+    def candidates(store_, hours):
+        windows.append(hours)
+        return original(store_, hours)
+
+    monkeypatch.setattr(server, "intelligence_candidates", candidates)
+    snapshots.build_all(store)
+    assert windows.count(24) == 1 and windows.count(168) == 1
+
+
 def test_filtered_news_pages_are_not_served_from_the_home_copy():
     assert server.news_snapshot_key(server.home_news_filters(12)) == "news:24:12"
     assert server.news_snapshot_key({**server.home_news_filters(12), "topic": "ai"}) is None

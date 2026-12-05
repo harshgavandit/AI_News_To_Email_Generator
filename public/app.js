@@ -54,6 +54,8 @@ const state = {
   controller: null,
   updateCheck: null,
   feedKey: "",
+  feedCheckedAt: null,
+  lastFeedRead: 0,
   topic: "all",
   source: "all",
   publisher: "",
@@ -1369,8 +1371,15 @@ async function checkForUpdates() {
   const controller = new AbortController();
   state.updateCheck = controller;
   try {
+    const probe = await request("/api/news/status", { signal: controller.signal }).catch(() => null);
+    if (controller.signal.aborted || state.view !== "feed" || state.feedKey !== params.toString()) return;
+    // A periodic comparison still catches archive edits and stories aging out of the window.
+    if ((!probe?.checked_at || probe.checked_at === state.feedCheckedAt) &&
+        Date.now() - state.lastFeedRead < 30 * 60_000) return;
     const data = await request(`/api/news?${params}${state.sources.length ? "&catalog=0" : ""}`, { signal: controller.signal });
     if (controller.signal.aborted || state.view === "saved" || state.feedKey !== newsParams().toString()) return;
+    state.feedCheckedAt = data.fetched_at || probe?.checked_at || null;
+    state.lastFeedRead = Date.now();
     if ($("source-popover").hidden) renderHealth(data.freshness, data.sources);
     const visible = new Set(state.articles.map((story) => story.id));
     const currentIds = new Set(state.articles.slice(0, 12).map((story) => story.id));
@@ -1853,7 +1862,11 @@ async function loadNews(append = false, force = false) {
     if (append) {
       const known = new Set(state.articles.map((article) => article.id));
       state.articles.push(...data.articles.filter((article) => !known.has(article.id)));
-    } else state.articles = data.articles;
+    } else {
+      state.articles = data.articles;
+      state.feedCheckedAt = data.fetched_at || null;
+      state.lastFeedRead = Date.now();
+    }
     state.cursor = data.next_cursor;
     state.feedKey = feedKey;
     state.total = data.total;
@@ -2098,7 +2111,7 @@ async function loadTrending() {
   }
 }
 
-setInterval(checkForUpdates, 60_000);
+setInterval(checkForUpdates, 5 * 60_000);
 $("refresh").addEventListener("click", () => {
   loadNews(false, true);
   loadTrending();
