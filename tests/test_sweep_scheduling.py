@@ -41,3 +41,27 @@ def test_a_host_only_gets_its_larger_allowance_after_a_healthy_response():
     cautious = lambda host: min(ingestion.HOST_WORKERS, ingestion.host_limit(host))
     assert ingestion.next_source(pending, Counter({"github.com": 2}), cautious) is None
     assert ingestion.next_source(pending, Counter({"github.com": 2})) == 0
+
+
+def test_medium_and_substack_custom_domains_share_one_publisher_lane():
+    from app import news
+
+    assert news.publisher_host("eng.lyft.com") == "medium.com"
+    assert news.publisher_host("gordicaleksa.medium.com") == "medium.com"
+    assert news.publisher_host("medium.com") == "medium.com"
+    assert news.publisher_host("thezvi.substack.com") == "substack.com"
+    assert news.publisher_host("www.latent.space") == "substack.com"
+    assert news.publisher_host("www.theverge.com") == "theverge.com"
+    lyft = next(source for source in ingestion.DEFAULT_SOURCES if source.id == "engineering-lyft")
+    assert ingestion.feed_host(lyft) == "medium.com"
+
+
+def test_a_rate_limit_on_a_medium_custom_domain_backs_off_all_of_medium():
+    import httpx
+
+    from app import news
+
+    request = httpx.Request("GET", "https://tech.instacart.com/feed")
+    response = httpx.Response(429, request=request)
+    error = httpx.HTTPStatusError("429", request=request, response=response)
+    assert news.http_failure(error)["rate_limit_host"] == "medium.com"

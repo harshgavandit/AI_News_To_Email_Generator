@@ -96,11 +96,42 @@ def feed_failure(status_code):
     return "fetch_failed"
 
 
+# Medium and Substack serve custom-domain publications from shared infrastructure and rate-limit
+# them together. Checks treat each platform as one publisher: one request allowance and one
+# backoff, instead of a burst of "different" sites that all land on the same servers.
+MEDIUM_HOSTS = frozenset({
+    "blog.angular.dev", "blog.flipkart.tech", "blog.zepto.com", "craft.faire.com",
+    "eng.lyft.com", "engblog.nextdoor.com", "engineering.backmarket.com",
+    "engineering.cred.club", "engineering.gusto.com", "engineering.hellofresh.com",
+    "engineering.razorpay.com", "itnext.io", "medium.engineering", "open.nytimes.com",
+    "tech.instacart.com", "tech.olx.com", "uxdesign.cc", "zendesk.engineering",
+})
+SUBSTACK_HOSTS = frozenset({
+    "blog.bytebytego.com", "magazine.sebastianraschka.com", "newsletter.pragmaticengineer.com",
+    "www.interconnects.ai", "www.latent.space", "www.oneusefulthing.org", "www.understandingai.org",
+    "www.dwarkesh.com", "www.notboring.co", "www.lennysnewsletter.com", "www.bigtechnology.com",
+    "www.exponentialview.co", "www.normaltech.ai", "www.fabricatedknowledge.com",
+    "www.asianometry.com", "read.engineerscodex.com", "newsletter.techworld-with-milan.com",
+    "newsletter.maartengrootendorst.com", "newsletter.systemdesign.one", "www.developing.dev",
+    "www.construction-physics.com",
+})
+
+
+def publisher_host(host):
+    """The host whose rate limits a feed request counts against."""
+    host = (host or "").lower()
+    if host in MEDIUM_HOSTS or host == "medium.com" or host.endswith(".medium.com"):
+        return "medium.com"
+    if host in SUBSTACK_HOSTS or host.endswith(".substack.com"):
+        return "substack.com"
+    return host.removeprefix("www.")
+
+
 def http_failure(error):
     response = error.response
     status = {"error": feed_failure(response.status_code)}
     if response.status_code == 429 and error.request.url.host:
-        status["rate_limit_host"] = error.request.url.host.removeprefix("www.")
+        status["rate_limit_host"] = publisher_host(error.request.url.host)
     if response.status_code in (429, 503):
         value = response.headers.get("Retry-After", "").strip()
         try:

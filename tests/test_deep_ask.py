@@ -552,3 +552,21 @@ def test_fallback_report_prefers_stories_on_the_question_subject():
     assert [row["id"] for row in kept] == ["s1", "s2", "s3"]
     draft = deep_ask.extractive_draft(rows, "What has Anthropic released or changed recently?")
     assert all(claim.source_id != "s0" for section in draft.sections for claim in section.claims)
+
+
+def test_the_last_source_check_is_told_it_is_final(archive):
+    stub = deep_stub(["cascade technology commercialization"], [])
+    finals = []
+
+    def model(payload, instructions, schema, *, task, **options):
+        if task == "deep_assess":
+            data = json.loads(payload)
+            finals.append(data["final_check"])
+            return json.dumps({"enough": len(data["evidence"]) >= 3 and data["final_check"], "queries": []})
+        return stub(payload, instructions, schema, task=task, **options)
+
+    result = deep_ask.research_archive(
+        archive, deep_ask.DeepRequest(question=QUESTION), model=model
+    )
+    assert finals == [False, True]
+    assert result["status"] == "answered"

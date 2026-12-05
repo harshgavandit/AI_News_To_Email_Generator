@@ -9,7 +9,7 @@ import time
 from urllib.parse import urlsplit
 
 from app.coverage import region_id
-from app.news import FEED_WORKERS, HISTORICAL_RSS_REVISION, read_feed
+from app.news import FEED_WORKERS, HISTORICAL_RSS_REVISION, publisher_host, read_feed
 from app.sources import DEFAULT_SOURCES
 
 INDIA_TIME = timezone(timedelta(hours=5, minutes=30))
@@ -133,7 +133,7 @@ def refresh_plan(state, *, only=None, source_ids=None, maximum=None, now=None, p
 
 
 def feed_host(source):
-    return urlsplit(source.url).hostname.removeprefix("www.")
+    return publisher_host(urlsplit(source.url).hostname)
 
 
 def timed_read(source, *, claim=None, **kwargs):
