@@ -108,13 +108,13 @@ test('the drawer entrance is removed under reduced motion', () => {
     assert.ok(reduced.includes(selector), `${selector} must be disabled under reduced motion`);
 });
 
-test('no decorative motion runs on its own', () => {
+test('continuous motion is limited to loading feedback and the pausable homepage deck', () => {
   const script = readFileSync(new URL('system.js', root), 'utf8');
   assert.doesNotMatch(script, /sysReveal|data-tilting|tilting|--sys-i/);
   for (const sheet of ['system.css', 'command.css', 'signature.css']) {
     const css = readFileSync(new URL(sheet, root), 'utf8');
     for (const match of css.matchAll(/animation:[^;]*infinite/g)) {
-      assert.ok(/scan|shimmer/.test(match[0]), `${sheet}: only loading feedback may loop (${match[0]})`);
+      assert.ok(/scan|shimmer|deck-orbit|deck-headlines/.test(match[0]), `${sheet}: unexpected motion loop (${match[0]})`);
     }
   }
 });

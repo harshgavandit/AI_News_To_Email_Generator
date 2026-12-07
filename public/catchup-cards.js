@@ -81,7 +81,9 @@ export function catchupCard(event, helpers) {
 
   const foot = node("div", "catchup-card-foot");
   const source = node("div", "catchup-source");
-  source.append(node("span", "catchup-avatar", initial(story.publisher)));
+  const avatar = node("span", "catchup-avatar", initial(story.publisher));
+  avatar.setAttribute("aria-hidden", "true");
+  source.append(avatar);
   const names = node("div", "catchup-source-names");
   names.append(node("strong", "", story.publisher || "Publisher"));
   const count = Number(event.source_count) || 1;

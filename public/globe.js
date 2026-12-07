@@ -530,11 +530,11 @@ export function createGlobe(canvas, { onHover = () => {}, onSelect = () => {}, o
 
   function loop(now) {
     state.frame = 0;
-    if (!state.visible) return;
+    if (!state.visible || document.hidden) return;
     draw(now);
     if (!reduceMotion || state.dragging || state.target || ripples.length) state.frame = requestAnimationFrame(loop);
   }
-  const kick = () => { if (!state.frame && state.visible) state.frame = requestAnimationFrame(loop); };
+  const kick = () => { if (!state.frame && state.visible && !document.hidden) state.frame = requestAnimationFrame(loop); };
 
   function hubAt(clientX, clientY) {
     const box = canvas.getBoundingClientRect();
@@ -561,7 +561,7 @@ export function createGlobe(canvas, { onHover = () => {}, onSelect = () => {}, o
       state.yaw += dx * 0.006;
       state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch + dy * 0.004));
       // Flicks carry momentum; friction in draw() brings the spin back to its idle pace.
-      state.velocity = Math.max(-0.08, Math.min(0.08, dx * 0.0012));
+      state.velocity = reduceMotion ? 0 : Math.max(-0.08, Math.min(0.08, dx * 0.0012));
       state.lastX = event.clientX; state.lastY = event.clientY;
     } else if (event.pointerType === "mouse") {
       const box = canvas.getBoundingClientRect();
@@ -596,7 +596,7 @@ export function createGlobe(canvas, { onHover = () => {}, onSelect = () => {}, o
   observer.observe(canvas);
   const visibility = new IntersectionObserver(([entry]) => { state.visible = entry.isIntersecting; kick(); });
   visibility.observe(canvas);
-  const pageVisibility = () => { state.visible = !document.hidden; kick(); };
+  const pageVisibility = () => kick();
   document.addEventListener("visibilitychange", pageVisibility);
   resize();
   kick();
@@ -637,7 +637,7 @@ export function createGlobe(canvas, { onHover = () => {}, onSelect = () => {}, o
     setMotion(allowed) {
       reduceMotion = !allowed;
       state.velocity = reduceMotion ? 0 : 0.0014;
-      if (reduceMotion) { ripples.length = 0; state.tiltX = 0; state.tiltY = 0; }
+      if (reduceMotion) { ripples.length = 0; state.target = null; state.tiltX = 0; state.tiltY = 0; }
       kick();
     },
     destroy() {
