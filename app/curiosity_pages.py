@@ -125,7 +125,7 @@ def render_card_page(card):
     date = str(card.get("published_at") or card.get("year") or "")[:10]
     read_link = (f'<a class="button primary" href="{escape(source, quote=True)}" target="_blank" rel="noopener noreferrer" '
                  f'data-card-source>Read at {escape(card.get("publisher") or "the original source")} ↗</a>') if source else ""
-    brief_link = (f'<a class="button secondary" href="/?brief-card={escape(quote(ident, safe=""), quote=True)}#composer">'
+    brief_link = (f'<a class="button secondary" href="/#composer?brief-card={escape(quote(ident, safe=""), quote=True)}">'
                   'Add to brief</a>') if card.get("seed") and card.get("format") == "paper" else ""
     return f"""<!doctype html>
 <html lang="en">

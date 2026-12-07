@@ -365,7 +365,7 @@ test('reading lists: rendered from the API, shown whole in reading order, and ha
     const listCards = [...doc.querySelectorAll('#curiosity-list-grid article')];
     assert.deepEqual(listCards.map((node) => node.dataset.list), ['anatomy'], 'empty lists are not shown');
     assert.match(listCards[0].textContent, /2 stories · 30 min · Riot Games, Meta/);
-    assert.equal(listCards[0].querySelector('a').getAttribute('href'), '/?brief-list=anatomy#composer');
+    assert.equal(listCards[0].querySelector('a').getAttribute('href'), '/#composer?brief-list=anatomy');
     // The ?list= link opens the list whole, in reading order, and hides the theme and filter controls.
     assert.deepEqual([...doc.querySelectorAll('#curiosity-collection article')].map((node) => node.dataset.curiosityId), ['second', 'riot-valorant-netcode']);
     assert.equal(doc.getElementById('curiosity-list-banner').hidden, false);
@@ -440,7 +440,7 @@ test('read next links, popular searches and lessons on the collection page', asy
     assert.equal(doc.getElementById('curiosity-lists').hidden, true, 'no reading lists in this payload');
     assert.equal(doc.getElementById('curiosity-lessons').hidden, false);
     const lesson = doc.querySelector('#curiosity-lesson-grid article');
-    assert.equal(lesson.querySelector('a').getAttribute('href'), '/?brief-list=lesson-stage-every-rollout#composer');
+    assert.equal(lesson.querySelector('a').getAttribute('href'), '/#composer?brief-list=lesson-stage-every-rollout');
     const chips = [...doc.querySelectorAll('#curiosity-suggestions button')];
     assert.deepEqual(chips.map((chip) => chip.textContent), ['Kubernetes']);
     chips[0].click();
@@ -651,8 +651,8 @@ test('a shared landmark-paper path opens before the rest of the collection has l
     assert.equal(doc.getElementById('curiosity-landmark-papers').hidden, false);
     assert.equal(doc.getElementById('curiosity-lists').hidden, true);
     assert.equal(doc.querySelector('#curiosity-landmark-grid .curiosity-list-brief').getAttribute('href'),
-      '/?brief-list=transformers-reading-path#composer');
-    assert.ok(doc.querySelector('#curiosity-collection a[href="/?brief-card=attention-is-all-you-need#composer"]'));
+      '/#composer?brief-list=transformers-reading-path');
+    assert.ok(doc.querySelector('#curiosity-collection a[href="/#composer?brief-card=attention-is-all-you-need"]'));
     releaseCards();
     await started;
     assert.equal(doc.getElementById('curiosity-list-name').textContent, 'The Transformer reading path');

@@ -327,7 +327,7 @@ function renderCard(document, card, options, pinnedIds, scheduledIds) {
   footer.append(link);
   if (options.briefLink) {
     const brief = element(document, "a", "text-button", "Add to brief");
-    brief.href = `/?brief-card=${encodeURIComponent(card.id)}#composer`;
+    brief.href = `/#composer?brief-card=${encodeURIComponent(card.id)}`;
     brief.setAttribute("aria-label", `Add ${card.title} to a brief`);
     footer.append(brief);
   }

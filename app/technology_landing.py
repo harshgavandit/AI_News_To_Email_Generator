@@ -15,7 +15,7 @@ from app.launch_store import get_store
 
 router = APIRouter(include_in_schema=False)
 DIRECTORY = "/technologies"
-BRIEF = "/?view=briefing#daily-delivery"
+BRIEF = "/#daily-delivery?view=briefing"
 GUIDES = {
     "kubernetes": (
         "Kubernetes releases, upgrades and security advisories",
