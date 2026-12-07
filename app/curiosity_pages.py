@@ -153,7 +153,7 @@ def render_card_page(card):
         <p class="curiosity-card-status small" role="status" aria-live="polite"></p>
       </article>
       <p class="curiosity-card-note small">Summarised from the original source by Informa AI. The full story, and every claim in it, belongs to the publisher.</p>
-      <p><a class="text-button" href="/cards">Browse the Curiosity Card directory →</a></p>
+      <p><a class="text-button" href="/cards">Browse the Curiosity Card directory</a></p>
     </main>
     {FOOTER}
   </body>

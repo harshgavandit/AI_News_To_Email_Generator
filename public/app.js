@@ -338,7 +338,7 @@ async function loadHeadlines() {
       const title = node("h2", "", lead.title);
       title.dir = "auto";
       edition.append(node("span", "edition-coverage-label", "Developing story"), title,
-        coverageAction(lead, "edition-coverage-button", `Compare ${lead.sources.length} sources ↗`));
+        coverageAction(lead, "edition-coverage-button", `Compare ${lead.sources.length} sources`));
     }
     for (const story of otherCoverage) {
       const feature = node("article", "coverage-lead");
@@ -346,7 +346,7 @@ async function loadHeadlines() {
       updated.dateTime = story.updated_at;
       const meta = node("div", "coverage-meta");
       meta.append(node("span", "source-badge chips", story.topic), updated);
-      const search = node("a", "coverage-search", "Browse related coverage →");
+      const search = node("a", "coverage-search", "Browse related coverage");
       search.setAttribute("aria-label", `Browse coverage: ${story.title}`);
       search.href = `/?${new URLSearchParams({ q: story.query, window: "7d", sort: "relevance" })}#reading-room`;
       const actions = node("div", "coverage-actions");
@@ -1181,7 +1181,7 @@ function renderStories() {
     const coverageLine = coverageSummaryNode(article.coverage_summary);
     if (coverageLine) {
       if (/^[a-f0-9]{32}$/.test(article.development_id || "")) {
-        const compare = node("a", "coverage-summary-link", "See how it was covered →");
+        const compare = node("a", "coverage-summary-link", "See how it was covered");
         compare.href = `/development.html?id=${article.development_id}`;
         coverageLine.append(" ", compare);
       }
@@ -2348,7 +2348,7 @@ function renderDigest() {
     sourceRow.append(externalLink(a.sourceUrl || a.url, "Read source ↗"));
     const development = developmentLink(a.development_id);
     if (development) {
-      const link = node("a", "", "View story timeline ↗");
+      const link = node("a", "", "View story timeline");
       link.href = development;
       sourceRow.append(link);
     }

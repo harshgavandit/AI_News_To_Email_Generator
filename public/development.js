@@ -58,7 +58,7 @@ function render(data) {
   const latest = data.latest_material || data.entries[0];
   if (latest) {
     const latestSource = { ...latest.source, title: latest.title, excerpt: latest.reported_fact || latest.excerpt };
-    const ask = node("a", "Analyze this evidence in Research Desk ↗");
+    const ask = node("a", "Analyze this evidence in Research Desk");
     ask.href = `/research.html?article=${encodeURIComponent(latest.source.id)}`;
     const context = [latest.change_label, latest.evidence_basis].filter(Boolean).join(" · ");
     content.append(panel("Latest reported change", node("p", context, "research-meta"),

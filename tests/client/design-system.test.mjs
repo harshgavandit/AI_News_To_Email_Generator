@@ -129,3 +129,17 @@ test('type scale: no text below 13px and no all-caps labels', () => {
     }
   }
 });
+
+test('the ↗ mark is kept for links that open another site', () => {
+  for (const page of pages) {
+    const html = readFileSync(new URL(page, root), 'utf8');
+    for (const match of html.matchAll(/<a(\b[^>]*)>([\s\S]*?)<\/a>/g)) {
+      if (!match[2].includes('↗')) continue;
+      const external = /href="https?:\/\/(?!getinformdaily\.com)/.test(match[1]) || /target="_blank"/.test(match[1]);
+      assert.ok(external, `${page}: internal link "${match[2].trim().slice(0, 40)}" should not carry ↗`);
+    }
+    for (const match of html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)) {
+      assert.doesNotMatch(match[1], /[↗→]/, `${page}: button "${match[1].trim().slice(0, 40)}" should not carry an arrow`);
+    }
+  }
+});

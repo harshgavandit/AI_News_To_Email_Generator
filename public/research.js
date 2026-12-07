@@ -522,7 +522,7 @@ async function catchMeUp(event) {
       if (story) heading.append(link(event.title, story.url));
       else heading.textContent = event.title;
       row.append(heading, element("p", `${event.change === "updated" ? "Updated" : "New story"} · ${event.source_count} ${event.source_count === 1 ? "publisher" : "publishers"}`, "research-meta"));
-      if (developmentLink(event.id)) row.append(link("View story timeline ↗", developmentLink(event.id)));
+      if (developmentLink(event.id)) row.append(link("View story timeline", developmentLink(event.id)));
       if (event.reasons?.length) row.append(element("p", event.reasons.join(" · ")));
       row.append(followButton(event.id));
       if (event.change_sources?.length) row.append(element("h4", "New since your last brief"), timelineList(event.change_sources));
@@ -550,7 +550,7 @@ async function catchMeUp(event) {
     }
     if (!data.events?.length) list.append(element("p", data.message || "No matching developments in this time range."));
     if (data.preview) {
-      const handoff = element("a", "Email this catch-up ↗", "button primary");
+      const handoff = element("a", "Email this catch-up", "button primary");
       handoff.href = "/?ai-catchup=1#reading-room";
       handoff.addEventListener("click", () => {
         try { sessionStorage.setItem("informa-ai-catchup-preview", JSON.stringify(data.preview)); }
@@ -648,7 +648,7 @@ function developmentItem(event, feedback, compare = false) {
     } catch (error) { feedback.textContent = readableError(error); open.disabled = false; }
   });
   item.append(open, followButton(event.id));
-  if (developmentLink(event.id)) item.append(link("View story timeline ↗", developmentLink(event.id)));
+  if (developmentLink(event.id)) item.append(link("View story timeline", developmentLink(event.id)));
   if (compare) {
     const action = element("button", "Compare coverage", "text-button");
     action.type = "button";
