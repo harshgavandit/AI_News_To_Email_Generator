@@ -623,7 +623,7 @@ test('reading lists load as a light index and fetch a list\'s cards only when it
   }
 });
 
-test('a shared landmark-paper path opens before the rest of the collection has loaded', async () => {
+test('a shared research-paper path opens before the rest of the collection has loaded', async () => {
   const html = (await import('node:fs')).readFileSync(new URL('../../public/curiosity.html', import.meta.url), 'utf8');
   const dom = new JSDOM(html, { url: 'https://getinformdaily.com/curiosity.html?list=transformers-reading-path' });
   const { window } = dom;
@@ -648,9 +648,9 @@ test('a shared landmark-paper path opens before the rest of the collection has l
     const doc = window.document;
     assert.deepEqual([...doc.querySelectorAll('#curiosity-collection article')].map((node) => node.dataset.curiosityId),
       [paper.id], 'the list shows while the collection is still loading');
-    assert.equal(doc.getElementById('curiosity-landmark-papers').hidden, false);
+    assert.equal(doc.getElementById('curiosity-research-papers').hidden, false);
     assert.equal(doc.getElementById('curiosity-lists').hidden, true);
-    assert.equal(doc.querySelector('#curiosity-landmark-grid .curiosity-list-brief').getAttribute('href'),
+    assert.equal(doc.querySelector('#curiosity-paper-sections .curiosity-list-brief').getAttribute('href'),
       '/#composer?brief-list=transformers-reading-path');
     assert.ok(doc.querySelector('#curiosity-collection a[href="/#composer?brief-card=attention-is-all-you-need"]'));
     releaseCards();
@@ -659,6 +659,43 @@ test('a shared landmark-paper path opens before the rest of the collection has l
   } finally {
     releaseCards?.();
     for (const key of ['document', 'Option', 'Event']) delete globalThis[key];
+    window.close();
+  }
+});
+
+test('Research Papers splits paper paths into field sections with chips and lists each paper', async () => {
+  const dom = new JSDOM('<nav id="fields"></nav><div id="sections"></div>');
+  const { window } = dom;
+  globalThis.document = window.document;
+  try {
+    const page = await import(`../../public/curiosity-page.js?papers=${Date.now()}`);
+    const lists = [
+      { id: 'landmark-papers', title: 'Computing classics', field: 'Start here', kind: 'papers', summary: 'Classics.', card_count: 2,
+        papers: [{ id: 'unix', title: 'The UNIX Time-Sharing System', year: 1974 }, { id: 'attention', title: 'Attention Is All You Need', year: 2017 }] },
+      { id: 'lm', title: 'How large language models got here', field: 'Language models', kind: 'papers', summary: 'LLMs.', card_count: 2,
+        papers: [{ id: 'attention', title: 'Attention Is All You Need', year: 2017 }, { id: 'gpt3', title: 'Language Models are Few-Shot Learners', year: 2020 }] },
+      { id: 'transformers', title: 'The Transformer reading path', field: 'Language models', kind: 'papers', summary: 'Path.', card_count: 1,
+        papers: [{ id: 'attention', title: 'Attention Is All You Need', year: 2017 }] },
+    ];
+    const opened = [];
+    const nav = window.document.getElementById('fields');
+    const sections = window.document.getElementById('sections');
+    const { total } = page.renderResearchPapers(nav, sections, lists, (id) => opened.push(id));
+    assert.equal(total, 3, 'a paper in several paths counts once');
+    assert.deepEqual([...nav.querySelectorAll('button')].map((button) => button.textContent), ['All papers3', 'Start here2', 'Language models2']);
+    assert.deepEqual([...sections.querySelectorAll('h3.curiosity-paper-field-title')].map((node) => node.textContent), ['Start here', 'Language models']);
+    assert.equal(sections.querySelectorAll('[data-field="language-models"] .curiosity-list-card').length, 2, 'both language-model paths sit in one section');
+    const first = sections.querySelector('.curiosity-list-papers a');
+    assert.equal(first.getAttribute('href'), '/cards/unix');
+    assert.match(sections.querySelector('.curiosity-list-meta').textContent, /^2 papers/);
+    nav.querySelector('[data-field="language-models"]').click();
+    assert.equal(sections.querySelector('[data-field="start-here"]').hidden, true);
+    assert.equal(sections.querySelector('[data-field="language-models"]').hidden, false);
+    assert.equal(nav.querySelector('[data-field="language-models"]').getAttribute('aria-pressed'), 'true');
+    sections.querySelector('[data-list="lm"] button').click();
+    assert.deepEqual(opened, ['lm']);
+  } finally {
+    delete globalThis.document;
     window.close();
   }
 });
