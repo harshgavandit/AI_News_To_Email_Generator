@@ -40,12 +40,12 @@
 .edition-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 12px; }
 .command-deck .edition-entry .button.secondary { background: #0e2345; color: #eaf4ff; border-color: #7591b5; }
 .command-deck .edition-entry .text-button { color: #bce8ff; }
-.command-deck .edition-entry .edition-topic { min-height: 34px; padding: 4px 10px; font-size: .8rem; }
+.command-deck .edition-entry .edition-topic { min-height: 34px; padding: 4px 10px; font-size: 13px; }
 .command-deck .edition-entry .edition-topic[aria-pressed="true"] { background: #c3ebff; color: #101d33; }
 .edition-interests { min-inline-size: 0; padding: 10px 0 0; margin: 8px 0; border: 0; border-top: 1px solid #7591b5; }
 .edition-interests legend { color: #eaf4ff; padding-inline: 0 8px; font-weight: 650; }
-.command-deck .edition-interests p { color: #b9cce5; margin: 0; font-size: .8rem; }
-.command-deck .edition-freshness { color: #b9cce5; margin-block: 10px; font-size: .8rem; }
+.command-deck .edition-interests p { color: #b9cce5; margin: 0; font-size: 13px; }
+.command-deck .edition-freshness { color: #b9cce5; margin-block: 10px; font-size: 13px; }
 .command-deck::before {
   background:
     radial-gradient(1px 1px at 12% 22%, #e0f7ffcc 50%, transparent 51%), radial-gradient(1px 1px at 31% 71%, #e0f7ff99 50%, transparent 51%),
@@ -55,13 +55,15 @@
     radial-gradient(260px 200px at 22% 30%, #38bdf833, transparent 70%),
     radial-gradient(320px 220px at 78% 70%, #22d3ee2e, transparent 70%);
 }
-/* The lead story is the largest thing on the front page: the day's most-covered story,
-   with the sources that reported it one click away. */
+/* The lead story is the largest thing on the front page: the day's most-covered story sits
+   directly under the page title, with the sources that reported it one click away. */
+.command-deck h1 { font-size: clamp(30px, 3vw, 40px); margin-block: 6px 0; }
+.command-deck .deck-copy { max-width: 600px; }
 .command-deck .edition-coverage {
-  grid-column: 1; grid-row: 2; align-self: end; justify-self: start; width: min(100%, 600px); max-width: 600px;
-  margin: 0 0 var(--deck-pad); padding: 20px 22px;
+  width: 100%; max-width: none; margin: 18px 0 16px; padding: 20px 22px; justify-self: stretch;
 }
-.command-deck .edition-coverage h2 { font: 400 clamp(28px, 3vw, 42px)/1.08 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.command-deck .edition-coverage h2 { font: 400 clamp(28px, 2.6vw, 38px)/1.08 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.command-deck .edition-coverage + p { margin-top: 0; }
 .command-deck .deck-status { margin: 14px 0 0; color: #e0f0ff; font: 500 15px/1.5 var(--font-ui); }
 .command-deck .deck-status + .edition-freshness { margin-top: 2px; }
 
@@ -94,6 +96,10 @@
 }
 
 @media (max-width: 560px) {
+  .command-deck h1 { font-size: 26px; }
+  .command-deck .edition-coverage { margin: 12px 0; padding: 14px 16px; }
+  .command-deck .edition-coverage h2 { font-size: 26px; }
+  .command-deck .edition-coverage + p, .command-deck .edition-interests { display: none; }
   .command-deck { --deck-pad: 18px; grid-template-rows: auto auto; row-gap: 10px; padding-bottom: 18px; }
   .command-deck .signal-globe { --globe-size: 180px; right: -65px; top: -24px; }
   .command-deck .edition-entry { margin-block: 9px; }

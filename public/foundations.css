@@ -109,7 +109,7 @@ button:disabled, select:disabled, fieldset:disabled :is(input, textarea, button)
 .site-header .site-nav a { transition: color var(--motion-fast), border-color var(--motion-fast); }
 .site-header .site-nav a:hover { text-decoration: none; border-bottom-color: var(--accent-line); }
 .site-header .site-nav a[aria-current="page"] { border-bottom-color: var(--green); }
-.site-tools .theme-select { width: auto; background-color: var(--control-surface); font-size: 12px; }
+.site-tools .theme-select { width: auto; background-color: var(--control-surface); font-size: 13px; }
 .site-header .site-nav > a { position: relative; padding-inline: 2px; }
 .site-header .site-nav a[aria-current="page"] { color: var(--green); }
 .site-header :is(.brand-name, .site-nav a) { font-weight: 650; }

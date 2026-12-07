@@ -118,3 +118,14 @@ test('no decorative motion runs on its own', () => {
     }
   }
 });
+
+test('type scale: no text below 13px and no all-caps labels', () => {
+  for (const sheet of readdirSync(root).filter(name => name.endsWith('.css'))) {
+    const css = readFileSync(new URL(sheet, root), 'utf8');
+    assert.doesNotMatch(css, /text-transform:\s*uppercase/, `${sheet}: labels are sentence case`);
+    for (const match of css.matchAll(/font(?:-size)?:[^;{}]*?(?<![\w-])(\d*\.?\d+)px/g)) {
+      if (/clamp\(|calc\(|min\(|max\(/.test(match[0])) continue;
+      assert.ok(Number(match[1]) >= 13 || Number(match[1]) === 0, `${sheet}: ${match[0].trim()} is below 13px`);
+    }
+  }
+});

@@ -12,7 +12,7 @@
     gap: 4px;
     margin: -4px 0 10px;
     color: var(--muted);
-    font-size: .82rem;
+    font-size: 13px;
   }
   .mobile-reading-region a { color: var(--green); text-underline-offset: .2em; }
 }
@@ -37,7 +37,7 @@
   min-height: 44px;
   padding: 0 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -65,7 +65,7 @@
 }
 
 .reading .health-source {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .reading-stream {
@@ -85,7 +85,7 @@
 
 .reading .reading-views button {
   min-height: 44px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .reading .reading-views button[aria-pressed="true"] {
@@ -113,14 +113,14 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 550;
 }
 
 .keyboard-hints kbd {
   font-family: inherit;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 4px;
@@ -156,7 +156,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--green);
   white-space: nowrap;
@@ -179,7 +179,7 @@
   border-radius: 14px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
   cursor: pointer;
   white-space: nowrap;
@@ -199,7 +199,7 @@
 }
 
 .trending-chip .trending-count {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 400;
 }
@@ -216,7 +216,7 @@
   border-radius: 4px;
   background: var(--sage);
   color: var(--green);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: .02em;
 }
@@ -237,7 +237,7 @@
 .reading :is(.discovery-fields, .filter-fields) label {
   margin: 0 0 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -284,7 +284,7 @@
   min-height: 42px;
   padding: 0;
   outline: none;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .reading .search-wrap input::-webkit-search-cancel-button {
@@ -310,13 +310,13 @@
   border-radius: 7px;
   padding: 5px 10px;
   background: var(--paper);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .reading .topic-result-count {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -345,7 +345,7 @@
   min-height: 36px;
   padding: 5px 11px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -464,7 +464,7 @@
 }
 
 .meta-pill {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.03em;
   padding: 2px 6px;
@@ -474,7 +474,6 @@
   border: 1px solid var(--line);
 }
 .region-pill {
-  text-transform: uppercase;
 }
 .read-time-pill {
   color: var(--muted);
@@ -499,7 +498,7 @@
   border: 0;
   border-radius: 4px;
   padding: 3px 7px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
@@ -525,7 +524,7 @@
   color: var(--ink);
 }
 .why-matters-box .why-tag {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.06em;
   color: var(--green);
@@ -540,7 +539,7 @@
 .reading .source-badge {
   padding: 3px 6px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0;
   text-transform: none;
@@ -548,7 +547,7 @@
 
 .reading .story time {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .reading .story h3 {
@@ -568,13 +567,13 @@
 .reading .story-external-mark {
   display: inline-block;
   color: var(--green);
-  font-size: .68em;
+  font-size: .85em;
   vertical-align: .12em;
 }
 
 .reading .story-summary {
   color: var(--summary);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -592,11 +591,11 @@
 
 .reading .story-attribution {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .reading .story-attribution strong {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -612,7 +611,7 @@
   min-width: 44px;
   padding: 0 8px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -665,7 +664,7 @@
   background: var(--paper);
   border-radius: 10px;
   padding: 32px 16px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .reading .more {
@@ -694,7 +693,7 @@
   }
   .reading .health-pill {
     padding-inline: 8px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .reading-discovery {
     padding: 12px;
@@ -713,7 +712,7 @@
   }
   .reading .filter-button {
     padding-inline: 9px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .reading .results-line {
     gap: 4px 8px;
@@ -743,7 +742,7 @@
 
 @media (max-width: 350px) {
   .reading .section-top h2 {
-    font-size: 23px;
+    font-size: 24px;
   }
 }
 .dossier-highlights > summary {

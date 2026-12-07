@@ -7,9 +7,9 @@
   background: linear-gradient(140deg, var(--surface-top), var(--surface-bottom));
   box-shadow: var(--shadow-small);
 }
-.personalization > p { margin: 0 0 12px; font-size: 14px; color: var(--muted); line-height: 1.65; }
+.personalization > p { margin: 0 0 12px; font-size: 15px; color: var(--muted); line-height: 1.65; }
 .personalization > p strong { color: var(--ink); }
-.personalization summary { cursor: pointer; font-size: 14px; font-weight: 650; padding-block: 7px; }
+.personalization summary { cursor: pointer; font-size: 15px; font-weight: 650; padding-block: 7px; }
 .personalization fieldset { border: 0; border-top: 1px solid var(--line); padding: 14px 0; margin: 12px 0 0; min-width: 0; }
 .personalization legend { font-size: 13px; font-weight: 650; padding-inline: 0 8px; }
 .preference-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 5px 14px; }
@@ -25,12 +25,12 @@
 .related-stories { display: grid; gap: 0; }
 .related-story { width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 13px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
 .related-story strong { display: block; font-size: 15px; line-height: 1.5; font-weight: 600; }
-.related-story span { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.related-story span { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
 .related-story:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 #dossier-coverage-brief { min-height: 44px; margin-block-start: 6px; }
-.card-original-link { font-size: 12px; color: var(--green); min-height: 44px; display: inline-flex; align-items: center; padding-inline: 6px; }
+.card-original-link { font-size: 13px; color: var(--green); min-height: 44px; display: inline-flex; align-items: center; padding-inline: 6px; }
 .for-you-badge { max-width: 100%; white-space: normal; }
-.dossier-contribute-link { display: block; margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.65; }
+.dossier-contribute-link { display: block; margin-top: 16px; font-size: 13px; color: var(--muted); line-height: 1.65; }
 .dossier-full-body { line-height: 1.85; font-size: 16px; color: var(--ink); }
 .dossier-full-body pre { background: var(--subtle); padding: 16px; overflow: auto; border-radius: 6px; font-size: 13px; line-height: 1.7; }
 .dossier-full-body table { display: block; overflow-x: auto; border-collapse: collapse; }
@@ -46,7 +46,7 @@
   border-radius: 8px;
   background: var(--paper);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -63,7 +63,7 @@
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
-  font: 600 11px var(--font-ui, system-ui);
+  font: 600 13px var(--font-ui, system-ui);
 }
 
 .command-dialog,
@@ -116,7 +116,7 @@
   padding: 7px 14px;
   background: var(--subtle);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .command-shortcuts-strip kbd + kbd {
@@ -133,7 +133,7 @@
 .command-group-heading {
   margin: 8px 9px 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -144,7 +144,7 @@
   padding: 8px 10px;
   border-radius: 7px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 550;
   overflow-wrap: anywhere;
   transition: background-color var(--motion-fast), color var(--motion-fast);
@@ -296,7 +296,7 @@
 }
 
 .large-reading-text {
-  font-size: 16.5px !important;
+  font-size: 18px !important;
   line-height: 1.75 !important;
 }
 
@@ -313,7 +313,7 @@
 
 .dossier-paragraph {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.68;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -321,7 +321,7 @@
 
 .large-reading-text .dossier-paragraph,
 .dossier-full-body.large-reading-text .dossier-paragraph {
-  font-size: 16.5px;
+  font-size: 18px;
   line-height: 1.8;
 }
 
@@ -332,7 +332,7 @@
   margin-top: 4px;
   padding-top: 10px;
   border-top: 1px dashed var(--line);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -345,7 +345,7 @@
 
 .dossier-audit-grid dt {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .dossier-audit-grid dd {
@@ -359,7 +359,7 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .audio-player-bar {
@@ -386,7 +386,7 @@
 
 .audio-label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .audio-title {
@@ -416,7 +416,7 @@
   border-radius: 7px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -433,7 +433,7 @@
 
 .read-action-btn {
   min-height: 44px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .reading .reading-result-tools {

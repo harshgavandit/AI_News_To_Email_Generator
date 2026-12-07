@@ -38,7 +38,7 @@
   margin: 0 0 12px;
   padding: 0;
   color: var(--ink);
-  font: 650 14px/1.35 var(--font-ui);
+  font: 650 15px/1.35 var(--font-ui);
 }
 
 .composer .form-row {
@@ -73,7 +73,7 @@
   min-width: 0;
   min-height: 42px;
   border-radius: 8px;
-  font: 400 14px/1.35 var(--font-ui);
+  font: 400 15px/1.35 var(--font-ui);
 }
 
 .composer textarea {
@@ -143,7 +143,7 @@
   min-height: 36px;
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .brief-pins {
@@ -167,7 +167,7 @@
 .build-actions .small {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -206,7 +206,7 @@
 }
 
 .composer .generation-stages {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .composer .preview-empty {
@@ -244,7 +244,7 @@
   max-width: 38ch;
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -319,7 +319,7 @@
 .delivery-help p {
   flex: 1 1 185px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .delivery-help .text-button {
@@ -352,7 +352,7 @@
 
 .email-preview .email-intro,
 .email-preview .digest-item p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -363,7 +363,7 @@
 .email-preview .digest-meta,
 .email-preview .digest-source-row,
 .email-preview .digest-item a {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .composer #copy-fallback {
@@ -407,7 +407,7 @@
 
 #mail-dialog h2 {
   margin: 0;
-  font: 700 22px/1.24 var(--font-ui);
+  font: 700 24px/1.24 var(--font-ui);
   letter-spacing: -.02em;
 }
 
@@ -418,7 +418,7 @@
   padding: 0;
   border-radius: 8px;
   color: var(--ink);
-  font-size: 23px;
+  font-size: 24px;
 }
 
 #mail-dialog .dialog-close:hover {
@@ -427,7 +427,7 @@
 
 #mail-dialog #mail-explanation {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -517,7 +517,7 @@
   .composer .builder-tabs button {
     min-height: 44px;
     padding: 0 4px;
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .builder-tabs #preview-count:not(:empty) {
@@ -544,7 +544,7 @@
   }
 
   .composer .preview-toolbar .segmented button {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .composer .preview-empty {
