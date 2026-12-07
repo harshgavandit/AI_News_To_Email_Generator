@@ -85,7 +85,6 @@
   border: 1px dashed #7dd3fc2e; outline: 1px solid #7dd3fc14; outline-offset: 18px;
 }
 
-
 @media (max-width: 1100px) {
   .command-deck { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; min-height: 0; }
   .command-deck .signal-globe { --globe-size: 330px; right: -80px; top: -10px; translate: none; opacity: .8; }
@@ -105,8 +104,6 @@
   .command-deck .edition-entry { margin-block: 9px; }
   .command-deck .edition-coverage { padding: 12px 14px; }
 }
-
-
 
 /* ==========================================================================
    Page heroes across the product share the holographic deck treatment.
@@ -137,5 +134,4 @@
 @media print {
   .story, .priority-signals, .curiosity-card { animation: none !important; opacity: 1 !important; translate: none !important; rotate: none !important; scale: none !important; }
 }
-
 

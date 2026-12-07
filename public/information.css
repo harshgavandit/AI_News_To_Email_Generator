@@ -15,7 +15,6 @@
 .information-date { font-size: 13px; margin-top: 24px; }
 .about-hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 50px; align-items: center; }
 .about-note { position: relative; padding: 36px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--paper); box-shadow: 0 14px 26px -20px #14291c50; transform: rotate(1.3deg); }
-.note-mark { display: inline-block; font: 400 66px/1 var(--serif); color: var(--green); margin-bottom: 22px; }
 .about-note .note-quote { font: 400 clamp(23px, 2.2vw, 32px)/1.35 var(--serif); color: var(--ink); letter-spacing: -.015em; margin: 14px 0 25px; }
 .about-note .small { color: var(--muted); font-size: 13px; }
 .information-section { padding: 60px 0; }
@@ -110,7 +109,6 @@
   .information-hero h1 { font-size: clamp(40px, 10vw, 54px); }
   .about-hero, .principle-grid, .creator-panel, .information-callout, .information-layout, .analytics-panel, .privacy-action-row { grid-template-columns: minmax(0, 1fr); }
   .about-note { margin-top: 10px; transform: none; padding: 24px; }
-  .note-mark { display: none; }
   .about-note .note-quote { font-size: 24px; }
   .information-section { padding: 36px 0; }
   .creator-identity { border-right: 0; border-bottom: 1px solid var(--line); }

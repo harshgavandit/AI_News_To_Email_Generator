@@ -39,7 +39,7 @@ body { font-feature-settings: "kern", "liga", "calt"; -webkit-font-smoothing: an
 ::selection { background: color-mix(in srgb, var(--sys-signal, #0891b2) 28%, transparent); color: var(--ink); }
 :where(h1, h2, h3) { text-wrap: balance; }
 :where(p, li, dd) { text-wrap: pretty; }
-:where(time, .nav-count, .curiosity-theme-count, dd, .desk-stat strong) { font-variant-numeric: tabular-nums; }
+:where(time, .nav-count, .curiosity-theme-count, dd { font-variant-numeric: tabular-nums; }
 
 /* Quiet, precise scrollbars that match the surface. */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 38%, transparent) transparent; }
@@ -103,7 +103,7 @@ body { font-feature-settings: "kern", "liga", "calt"; -webkit-font-smoothing: an
 .text-button, a.text-button { text-underline-offset: .22em; text-decoration-thickness: 1px; }
 
 /* ---------- Section rhythm ---------- */
-.eyebrow, .research-eyebrow, .section-eyebrow {
+.eyebrow {
   font-family: var(--sig-ui); font-weight: 700; letter-spacing: .14em;
 }
 /* Close the empty band under "Get the daily brief" on the reading desk. */
@@ -162,8 +162,7 @@ body { font-feature-settings: "kern", "liga", "calt"; -webkit-font-smoothing: an
 .intelligence-rail .curiosity-card .curiosity-card-meta > :nth-child(n + 3) { display: none; }
 .intelligence-rail .curiosity-card .curiosity-card-actions { gap: 8px; }
 
-/* Developing stories and "On the radar": clearer hierarchy, consistent hit areas. */
-.intelligence-rail .headline-item, .intelligence-rail .headlines li { border-radius: var(--sig-radius-sm); }
+/* Developing stories and "On the radar": clearer hierarchy, .intelligence-rail .headlines li { border-radius: var(--sig-radius-sm); }
 
 /* ---------- Curiosity Cards (collection page) ---------- */
 .curiosity-card {
@@ -183,11 +182,9 @@ body { font-feature-settings: "kern", "liga", "calt"; -webkit-font-smoothing: an
 .curiosity-theme-nav { max-width: 100%; min-width: 0; }
 
 /* ---------- Panels shared by Research Desk, Sources, Technology, Inbox ---------- */
-:is(.research-panel, .information-card, .source-filters, .sources-controls, .technology-panel, .inbox-panel) {
+:is(.research-panel, .information-card, .source-filters {
   border-radius: var(--sig-radius-lg);
 }
-.source-row { transition: background-color var(--sig-fast); }
-@media (hover: hover) { .source-row:hover { background: color-mix(in srgb, var(--sage) 45%, transparent); } }
 
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--sig-hair); }
@@ -337,7 +334,7 @@ body { font-feature-settings: "kern", "liga", "calt"; -webkit-font-smoothing: an
 :root[data-motion="off"] .research-header::before { animation: none !important; }
 
 /* Eyebrows share one voice on every page. */
-:is(.directory-intro, .information-hero, .contribution-intro, .research-header, .technology-header) .eyebrow {
+:is(.directory-intro, .information-hero, .contribution-intro, .research-header {
   font: 700 13px/1.4 var(--sig-ui); letter-spacing: 0;
 }
 

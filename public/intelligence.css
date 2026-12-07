@@ -156,11 +156,6 @@
   color: var(--green);
 }
 
-.command-empty {
-  padding: 0 10px 8px;
-  color: var(--muted);
-}
-
 .dossier-drawer {
   position: fixed;
   inset: 0 0 0 auto;
@@ -309,31 +304,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.dossier-paragraph {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.68;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.large-reading-text .dossier-paragraph,
-.dossier-full-body.large-reading-text .dossier-paragraph {
-  font-size: 18px;
-  line-height: 1.8;
-}
-
-.dossier-syndication-notice {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-  font-size: 13px;
-  color: var(--muted);
 }
 
 .dossier-audit-grid {

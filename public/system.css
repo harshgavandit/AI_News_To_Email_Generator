@@ -158,10 +158,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
 .reading .stories.story-list .story::after { display: none; }
 
 /* ---------- Loading, empty and error states ---------- */
-.reading .story-skeleton, .sys-skeleton {
+.reading .story-skeleton {
   position: relative; overflow: hidden; border-radius: var(--sys-radius); background: var(--sys-card);
 }
-.story-skeleton span, .sys-skeleton > * {
+.story-skeleton span {
   background: linear-gradient(90deg, var(--sage) 25%, color-mix(in srgb, var(--sage) 45%, var(--paper)) 50%, var(--sage) 75%) 0 0 / 220% 100%;
   animation: sys-shimmer 1.4s linear infinite;
 }
@@ -219,8 +219,7 @@ dialog[open]:not(.dossier-drawer) { border-radius: 12px; box-shadow: var(--sys-e
 @keyframes sys-pulse { 0% { box-shadow: 0 0 0 0 rgb(var(--sys-green-glow) / .45); } 100% { box-shadow: 0 0 0 9px rgb(var(--sys-green-glow) / 0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .reading .story, .active-filters > *, .news-update, .sys-toast, .desk-masthead::after, .unread-dot,
-  .story-skeleton span, .sys-skeleton > * { animation: none !important; }
+  .reading .story, .active-filters > *, .news-update, .sys-toast, .desk-masthead::after, .unread-dot, .story-skeleton span { animation: none !important; }
   .reading .story, .workspace-links button, .topic-controls button, .sys-top { transition: none !important; }
   .reading .story:hover, .workspace-links button:hover { transform: none !important; }
   .sys-progress { display: none; }
@@ -281,7 +280,7 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { display:
 
 /* ---------- Brief builder ---------- */
 .composer .builder-heading h2 { letter-spacing: -.02em; }
-.composer :is(fieldset, .builder-section, details) { border-radius: 12px; }
+.composer :is(fieldset, details) { border-radius: 12px; }
 .composer details > summary { border-radius: 12px; }
 .composer .dialog-close, .composer .builder-heading .text-button { text-decoration: none; border-radius: 999px; }
 .builder-tabs [role="tab"] { border-radius: 999px; transition: background-color 160ms, color 160ms; }
@@ -350,7 +349,7 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { display:
 .research-main > h1 + [role="status"] { color: var(--muted); }
 
 /* ---------- Panels and cards: one surface, three depths ---------- */
-:is(.research-panel, .information-card, .creator-panel, .about-note, .contribution-panel, .directory-results-panel, .source-row) {
+:is(.research-panel, .information-card, .creator-panel, .about-note, .contribution-panel, .directory-results-panel {
   border-radius: var(--sys-radius); border-color: var(--line);
   background: var(--sys-card); box-shadow: var(--sys-e1), inset 0 1px 0 var(--edge-highlight);
 }
@@ -366,7 +365,6 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { display:
   .information-card:hover::before { opacity: 1; }
 }
 .about-note { box-shadow: var(--sys-e3); }
-
 
 /* ---------- Reading Room side rail ---------- */
 .priority-signals { border-top-width: 1px; position: relative; overflow: hidden; }
@@ -504,7 +502,7 @@ body::after {
 .workspace-links button[aria-current="page"] {
   background: var(--sys-card); box-shadow: inset 3px 0 0 var(--green), var(--sys-e1), inset 0 1px 0 var(--edge-highlight);
 }
-:is(.priority-signals, .briefing-intro, .curiosity-section, .research-panel, .information-card, .source-row) {
+:is(.priority-signals, .briefing-intro, .curiosity-section, .research-panel, .information-card {
   box-shadow: var(--sys-e1), inset 0 1px 0 var(--edge-highlight), inset 0 -1px 0 var(--sys-edge-low);
 }
 .intelligence-rail { perspective: 1200px; }
@@ -514,10 +512,9 @@ body::after {
   .curiosity-card { transition: transform 300ms var(--sys-curve), box-shadow 300ms var(--sys-curve); }
 }
 
-
 /* ---------- Story drawer swings in from the right ---------- */
 .dossier-drawer[open] { animation: sys-drawer-in 560ms var(--sys-curve) both; transform-origin: 100% 50%; }
-.dossier-drawer[open] .dossier-body > *, .dossier-drawer[open] .dossier-content > * { animation: sys-hero-in 560ms var(--sys-curve) backwards; }
+.dossier-drawer[open] .dossier-body > * { animation: sys-hero-in 560ms var(--sys-curve) backwards; }
 @keyframes sys-drawer-in {
   from { opacity: 0; transform: perspective(1600px) translate3d(48px, 0, 0) rotateY(-10deg); }
   to { opacity: 1; transform: none; }

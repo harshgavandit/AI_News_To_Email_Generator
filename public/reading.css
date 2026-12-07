@@ -451,11 +451,6 @@
   background: var(--paper);
 }
 
-.reading .story.keyboard-active {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
-}
-
 .story-meta-badges {
   display: flex;
   align-items: center;
@@ -523,14 +518,6 @@
   line-height: 1.5;
   color: var(--ink);
 }
-.why-matters-box .why-tag {
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: 0.06em;
-  color: var(--green);
-  display: block;
-  margin-bottom: 2px;
-}
 
 .reading .story.pinned {
   border-color: var(--green);
@@ -562,13 +549,6 @@
   color: var(--green);
   text-underline-offset: .13em;
   text-decoration-thickness: 1px;
-}
-
-.reading .story-external-mark {
-  display: inline-block;
-  color: var(--green);
-  font-size: .85em;
-  vertical-align: .12em;
 }
 
 .reading .story-summary {
