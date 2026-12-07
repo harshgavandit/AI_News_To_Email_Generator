@@ -15,6 +15,16 @@
   font-weight: 750;
 }
 .site-tools .install-app:hover { border-color: var(--green); }
+@media (761px <= width <= 1400px) {
+  .site-header .topbar:has(.install-app:not([hidden])) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .topbar:has(.install-app:not([hidden])) .site-nav {
+    min-inline-size: 0;
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar:has(.install-app:not([hidden])) #cmd-palette-btn :is(span, kbd) { display: none; }
+}
 .workspace-shell { width: min(1640px, calc(100% - 48px)); display: grid; grid-template-columns: 196px minmax(0, 1fr) 258px; gap: 32px; align-items: start; }
 .workspace-sidebar { position: sticky; top: calc(var(--header-offset) + 24px); padding-block: 20px; padding-inline-end: 10px; max-height: calc(100dvh - var(--header-offset) - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .workspace-content { min-width: 0; }
@@ -270,9 +280,14 @@ body.sheet-open { overflow: hidden; }
   .site-header .brand-name { display: none; }
   .reading .health-pill { max-width: 125px; text-align: end; }
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .topbar:has(.install-app:not([hidden])) .brand-name, .site-tools .install-app svg { display: none; }
-  .topbar:has(.install-app:not([hidden])) .theme-select { width: 60px; }
+}
+@media (max-width: 350px) {
+  .site-header .topbar:has(.install-app:not([hidden])) .site-tools { gap: 3px; }
+  .topbar:has(.install-app:not([hidden])) .theme-select { width: 54px; }
+  .topbar:has(.install-app:not([hidden])) #nav-builder { padding-inline: 7px; }
+  .site-tools .install-app { padding-inline: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .composer.open { transition: none; }

@@ -141,7 +141,7 @@ def exercise_install_button(page: Page) -> None:
     install = page.get_by_role("button", name="Install the app", exact=True)
     expect(install).to_be_visible()
     expect(page.locator("#workspace-navigation [data-install-app]")).to_have_count(0)
-    for width in (1440, 1100, 390, 320):
+    for width in (1440, 1350, 1100, 761, 440, 390, 320):
         page.set_viewport_size({"width": width, "height": 844})
         assert install.evaluate(
             """element => {
