@@ -55,20 +55,6 @@ export function renderReadingLists(grid, collections, onOpen, { action = "Read t
       [`${main} ${main === 1 ? unit[0] : unit[1]}`, explainers ? `${explainers} ${explainers === 1 ? "explainer" : "explainers"}` : "",
         Number(list.read_minutes) > 0 ? `${list.read_minutes} min` : "", companies]
         .filter(Boolean).join(" · ")));
-    // Paper paths name their papers, so a reader sees what is inside before opening the path.
-    const papers = Array.isArray(list.papers) ? list.papers.filter((paper) => paper && typeof paper.id === "string") : [];
-    if (papers.length) {
-      const items = make("ol", "curiosity-list-papers");
-      for (const paper of papers) {
-        const entry = make("li");
-        const link = make("a", "", paper.title);
-        link.href = `/cards/${encodeURIComponent(paper.id)}`;
-        entry.append(link);
-        if (Number(paper.year) > 0) entry.append(" ", make("span", "curiosity-list-paper-year", String(paper.year)));
-        items.append(entry);
-      }
-      item.append(items);
-    }
     const actions = make("div", "curiosity-list-actions");
     const open = make("button", "button secondary", action);
     open.type = "button";
@@ -83,7 +69,7 @@ export function renderReadingLists(grid, collections, onOpen, { action = "Read t
   }));
 }
 
-// Research Papers: one section per field, filtered by a row of field chips like the Curiosity themes.
+// Research Papers: the same card grid as the reading lists, filtered by a row of field chips.
 export function paperFields(lists) {
   const fields = new Map();
   for (const list of lists) {
@@ -105,25 +91,14 @@ export function renderResearchPapers(nav, container, lists, onOpen, selected = "
   const fields = paperFields(lists);
   const total = new Set(fields.flatMap((entry) => [...entry.papers])).size;
   const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const sections = fields.map((entry) => {
-    const section = doc.createElement("section");
-    section.className = "curiosity-paper-field";
-    section.dataset.field = slug(entry.field);
-    const heading = doc.createElement("h3");
-    heading.className = "curiosity-paper-field-title";
-    heading.id = `papers-${slug(entry.field)}`;
-    heading.textContent = entry.field;
-    section.setAttribute("aria-labelledby", heading.id);
-    const grid = doc.createElement("div");
-    grid.className = "curiosity-list-grid";
-    renderReadingLists(grid, entry.lists, onOpen, { action: "Open reading path", unit: ["paper", "papers"] });
-    section.append(heading, grid);
-    return section;
-  });
-  container.replaceChildren(...sections);
+  const ordered = fields.flatMap((entry) => entry.lists.map((list) => [slug(entry.field), list]));
+  container.classList.add("curiosity-list-grid");
+  renderReadingLists(container, ordered.map(([, list]) => list), onOpen, { action: "Open reading path", unit: ["paper", "papers"] });
+  const cards = [...container.children];
+  cards.forEach((card, index) => { card.dataset.field = ordered[index][0]; });
   const show = (id) => {
     for (const button of nav.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.field === id));
-    for (const section of sections) section.hidden = id !== "all" && section.dataset.field !== id;
+    for (const card of cards) card.hidden = id !== "all" && card.dataset.field !== id;
   };
   const chips = [["all", "All papers", total], ...fields.map((entry) => [slug(entry.field), entry.field, entry.count])];
   nav.replaceChildren(...chips.map(([id, label, count]) => {

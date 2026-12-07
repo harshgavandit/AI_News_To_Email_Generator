@@ -663,7 +663,7 @@ test('a shared research-paper path opens before the rest of the collection has l
   }
 });
 
-test('Research Papers splits paper paths into field sections with chips and lists each paper', async () => {
+test('Research Papers shows paper paths as reading-list cards filtered by field chips', async () => {
   const dom = new JSDOM('<nav id="fields"></nav><div id="sections"></div>');
   const { window } = dom;
   globalThis.document = window.document;
@@ -683,14 +683,13 @@ test('Research Papers splits paper paths into field sections with chips and list
     const { total } = page.renderResearchPapers(nav, sections, lists, (id) => opened.push(id));
     assert.equal(total, 3, 'a paper in several paths counts once');
     assert.deepEqual([...nav.querySelectorAll('button')].map((button) => button.textContent), ['All papers3', 'Start here2', 'Language models2']);
-    assert.deepEqual([...sections.querySelectorAll('h3.curiosity-paper-field-title')].map((node) => node.textContent), ['Start here', 'Language models']);
-    assert.equal(sections.querySelectorAll('[data-field="language-models"] .curiosity-list-card').length, 2, 'both language-model paths sit in one section');
-    const first = sections.querySelector('.curiosity-list-papers a');
-    assert.equal(first.getAttribute('href'), '/cards/unix');
+    assert.ok(sections.classList.contains('curiosity-list-grid'), 'papers use the reading-list grid');
+    assert.deepEqual([...sections.querySelectorAll('.curiosity-list-card')].map((card) => [card.dataset.list, card.dataset.field]),
+      [['landmark-papers', 'start-here'], ['lm', 'language-models'], ['transformers', 'language-models']]);
+    assert.equal(sections.querySelector('.curiosity-list-papers'), null, 'cards stay compact like the reading lists');
     assert.match(sections.querySelector('.curiosity-list-meta').textContent, /^2 papers/);
     nav.querySelector('[data-field="language-models"]').click();
-    assert.equal(sections.querySelector('[data-field="start-here"]').hidden, true);
-    assert.equal(sections.querySelector('[data-field="language-models"]').hidden, false);
+    assert.deepEqual([...sections.querySelectorAll('.curiosity-list-card')].map((card) => card.hidden), [true, false, false]);
     assert.equal(nav.querySelector('[data-field="language-models"]').getAttribute('aria-pressed'), 'true');
     sections.querySelector('[data-list="lm"] button').click();
     assert.deepEqual(opened, ['lm']);

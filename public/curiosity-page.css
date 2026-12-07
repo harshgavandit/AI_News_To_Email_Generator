@@ -40,19 +40,10 @@
 .curiosity-lists-heading h2 { margin: 0; color: var(--ink); font: 500 clamp(22px, 2.6vw, 28px)/1.2 var(--serif); }
 .curiosity-lists-heading p { max-width: 70ch; margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .curiosity-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
-/* Research Papers: a chip row of fields, then one section per field with its reading paths. */
+/* Research Papers: a chip row of fields above the same card grid as the reading lists. */
 #curiosity-research-papers, .curiosity-anchor { scroll-margin-top: 96px; }
 .curiosity-papers { gap: 16px; }
-.curiosity-paper-sections { display: grid; gap: 28px; }
-.curiosity-paper-field { display: grid; gap: 12px; scroll-margin-top: 96px; }
-.curiosity-paper-field[hidden] { display: none; }
-.curiosity-paper-field-title { margin: 0; color: var(--ink); font: 600 18px/1.3 var(--font-ui); }
-.curiosity-paper-field .curiosity-list-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-.curiosity-paper-field .curiosity-list-card { grid-template-rows: auto auto auto 1fr auto; align-content: start; }
-.curiosity-list-papers { display: grid; align-content: start; gap: 6px; margin: 4px 0 0; padding-left: 22px; color: var(--muted); font-size: 13px; line-height: 1.45; }
-.curiosity-list-papers a { color: var(--ink); text-decoration: none; }
-.curiosity-list-papers a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
-.curiosity-list-paper-year { color: var(--muted); white-space: nowrap; }
+.curiosity-list-card[hidden] { display: none; }
 #curiosity-collection .curiosity-card-footer, .curiosity-card-page .curiosity-card-footer { flex-wrap: wrap; }
 .curiosity-directory { align-items: start; }
 .curiosity-directory-topic { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); scroll-margin-top: 96px; }
