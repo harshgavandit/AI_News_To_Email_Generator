@@ -349,7 +349,7 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { display:
 .research-main > h1 + [role="status"] { color: var(--muted); }
 
 /* ---------- Panels and cards: one surface, three depths ---------- */
-:is(.research-panel, .information-card, .creator-panel, .about-note, .contribution-panel, .directory-results-panel {
+:is(.research-panel, .information-card, .creator-panel, .about-note, .contribution-panel, .directory-results-panel) {
   border-radius: var(--sys-radius); border-color: var(--line);
   background: var(--sys-card); box-shadow: var(--sys-e1), inset 0 1px 0 var(--edge-highlight);
 }
@@ -502,7 +502,7 @@ body::after {
 .workspace-links button[aria-current="page"] {
   background: var(--sys-card); box-shadow: inset 3px 0 0 var(--green), var(--sys-e1), inset 0 1px 0 var(--edge-highlight);
 }
-:is(.priority-signals, .briefing-intro, .curiosity-section, .research-panel, .information-card {
+:is(.priority-signals, .briefing-intro, .curiosity-section, .research-panel, .information-card) {
   box-shadow: var(--sys-e1), inset 0 1px 0 var(--edge-highlight), inset 0 -1px 0 var(--sys-edge-low);
 }
 .intelligence-rail { perspective: 1200px; }
