@@ -6,6 +6,15 @@
 #workspace-menu { display: none; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); min-width: 40px; min-height: 44px; font-size: 18px; }
 #workspace-menu[aria-expanded="true"] { background: var(--sage); border-color: var(--accent-line); color: var(--green); }
 #cmd-palette-btn svg { flex: 0 0 auto; color: var(--green); }
+.site-tools .install-app {
+  flex: none;
+  min-block-size: 44px;
+  border-color: var(--accent-line);
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 750;
+}
+.site-tools .install-app:hover { border-color: var(--green); }
 .workspace-shell { width: min(1640px, calc(100% - 48px)); display: grid; grid-template-columns: 196px minmax(0, 1fr) 258px; gap: 32px; align-items: start; }
 .workspace-sidebar { position: sticky; top: calc(var(--header-offset) + 24px); padding-block: 20px; padding-inline-end: 10px; max-height: calc(100dvh - var(--header-offset) - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .workspace-content { min-width: 0; }
@@ -208,6 +217,8 @@ body.sheet-open { overflow: hidden; }
   #cmd-palette-btn :is(span, kbd) { display: none; }
   .site-tools .theme-select { display: block; width: 66px; min-height: 44px; padding-inline: 5px; font-size: 13px; }
   .site-tools #nav-builder { font-size: 13px; padding-inline: 10px; min-height: 44px; }
+  .site-tools .install-app { padding-inline: 8px; }
+  .install-app-long { display: none; }
   .builder-label, .saved-views-long { display: none; }
   .builder-label-short, .saved-views-short { display: inline; }
   .workspace-shell { width: calc(100% - 32px); display: block; }
@@ -258,6 +269,10 @@ body.sheet-open { overflow: hidden; }
   .site-header .topbar { gap: 5px; }
   .site-header .brand-name { display: none; }
   .reading .health-pill { max-width: 125px; text-align: end; }
+}
+@media (max-width: 420px) {
+  .topbar:has(.install-app:not([hidden])) .brand-name, .site-tools .install-app svg { display: none; }
+  .topbar:has(.install-app:not([hidden])) .theme-select { width: 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .composer.open { transition: none; }

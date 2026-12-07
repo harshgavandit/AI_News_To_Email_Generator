@@ -130,6 +130,33 @@ def exercise_mobile_reading(page: Page) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
 
 
+def exercise_install_button(page: Page) -> None:
+    page.evaluate(
+        """() => {
+            const event = new Event("beforeinstallprompt", { cancelable: true });
+            event.prompt = async () => { document.documentElement.dataset.installPrompted = "true"; };
+            window.dispatchEvent(event);
+        }"""
+    )
+    install = page.get_by_role("button", name="Install the app", exact=True)
+    expect(install).to_be_visible()
+    expect(page.locator("#workspace-navigation [data-install-app]")).to_have_count(0)
+    for width in (1440, 1100, 390, 320):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert install.evaluate(
+            """element => {
+                const install = element.getBoundingClientRect();
+                const header = element.closest(".topbar").getBoundingClientRect();
+                return install.height >= 44 && install.right <= header.right + 1 &&
+                    install.right >= header.right - 1 &&
+                    document.documentElement.scrollWidth <= innerWidth;
+            }"""
+        ), f"Install button does not fit the right edge of the header at {width}px"
+    install.click()
+    expect(page.locator("html")).to_have_attribute("data-install-prompted", "true")
+    expect(install).to_be_hidden()
+
+
 def exercise_mobile_research(page: Page) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     question = page.get_by_role("textbox", name="Search or ask about technology news")
@@ -350,6 +377,7 @@ def main() -> None:
                         ).get_by_text("Sample cloud provider")
                         expect(rail_copies).to_have_count(0)
                         exercise_live_news(page)
+                        exercise_install_button(page)
                         exercise_mobile_reading(page)
                         page.get_by_role("button", name="Missing coverage?").click()
                         expect(
