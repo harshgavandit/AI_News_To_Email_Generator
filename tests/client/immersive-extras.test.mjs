@@ -39,4 +39,3 @@ test('the spring layout settles inside the frame, keeps stars apart and finds th
   for (let i = 0; i < 10; i += 1) layoutStep(graph, 400, 300, { x: ai.x + 20, y: ai.y });
   assert.ok(ai.x < before.x, 'the pointer pushes a star away');
 });
-

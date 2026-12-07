@@ -134,4 +134,3 @@
 @media print {
   .story, .priority-signals, .curiosity-card { animation: none !important; opacity: 1 !important; translate: none !important; rotate: none !important; scale: none !important; }
 }
-
