@@ -144,7 +144,7 @@
   // ---------- Magnetic controls: primary actions lean toward the cursor on a spring ----------
   function magnetic() {
     if (!finePointer) return;
-    const SELECTOR = ".button.primary, .signal-region, .deck-wire-toggle, .curiosity-chip";
+    const SELECTOR = ".button.primary, .signal-region, .curiosity-chip";
     let target = null, x = 0, y = 0, vx = 0, vy = 0, gx = 0, gy = 0, frame = 0;
     const tick = () => {
       frame = 0;
