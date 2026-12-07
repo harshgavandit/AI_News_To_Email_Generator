@@ -31,10 +31,19 @@ import { briefPlaylist, loadBriefAudio, pickVoice, playClips, storyClips } from 
 const $ = (id) => document.getElementById(id);
 const views = ["feed", "for-you", "saved", "briefing", "catchup"];
 const editions = ["saved", "briefing", "catchup"];
+function workspaceFragment(url = location) {
+  const [anchor, query] = url.hash.slice(1).split("?", 2);
+  return { anchor, params: new URLSearchParams(query) };
+}
+
+function setWorkspaceFragment(url, anchor, params) {
+  url.hash = params.size ? `${anchor}?${params}` : anchor;
+}
+
 let lastCatchup = catchupCheckpoint(window.localStorage);
 let visibleCatchup = [];
 let implicitHome = !location.search && !location.hash;
-let revealDailyDelivery = location.hash === "#daily-delivery";
+let revealDailyDelivery = workspaceFragment().anchor === "daily-delivery";
 const state = {
   articles: [],
   recommendations: [],
@@ -364,7 +373,7 @@ async function loadHeadlines() {
     }
     $("headlines").hidden = !otherCoverage.length && !articles.length;
     const anchorTop = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    if (location.hash === "#reading-room" && Math.abs(previousTop - anchorTop) < 40) {
+    if (workspaceFragment().anchor === "reading-room" && Math.abs(previousTop - anchorTop) < 40) {
       const offset = readingRoom.getBoundingClientRect().top - previousTop;
       if (offset > 0) window.scrollBy({ top: offset, behavior: "instant" });
     }
@@ -556,7 +565,19 @@ function syncURL() {
     url.searchParams.delete("window");
     url.searchParams.delete("view");
   } else {
-    url.searchParams.set("view", state.view);
+    const { anchor, params } = workspaceFragment(url);
+    const defaultWindow = state.hours === (state.view === "for-you" ? 168 : 24);
+    const hasFilters = [...url.searchParams.keys()].some(key => !["view", "window"].includes(key));
+    if (defaultWindow && !hasFilters) {
+      url.searchParams.delete("view");
+      url.searchParams.delete("window");
+      params.set("view", state.view);
+      setWorkspaceFragment(url, anchor || "reading-room", params);
+    } else {
+      url.searchParams.set("view", state.view);
+      params.delete("view");
+      setWorkspaceFragment(url, anchor, params);
+    }
   }
   history.replaceState(null, "", url);
   reflectWorkspace();
@@ -608,6 +629,11 @@ function renderActiveFilters() {
 }
 function restoreURL() {
   const params = new URLSearchParams(location.search);
+  const fragment = workspaceFragment().params;
+  const fragmentView = fragment.get("view");
+  if (!params.has("view") && views.includes(fragmentView)) params.set("view", fragmentView);
+  for (const key of ["brief-list", "brief-card"])
+    if (fragment.has(key)) params.set(key, fragment.get(key));
   state.source = params.get("source") || "all";
   state.publisher = params.get("publisher") || "";
   $("publisher").value = state.publisher;
@@ -717,10 +743,11 @@ for (const button of document.querySelectorAll("[data-workspace-view]")) {
   });
 }
 function openHomeEdition(view) {
-  $(`view-${view}`).click();
   const target = new URL(location.href);
-  target.hash = "reading-room";
+  setWorkspaceFragment(target, "reading-room", workspaceFragment(target).params);
   history.replaceState(history.state, "", target);
+  if (state.view === view) syncURL();
+  else $(`view-${view}`).click();
   $("reading-title").focus({ preventScroll: true });
   $("reading-room").scrollIntoView({ block: "start" });
 }
@@ -734,7 +761,7 @@ function reflectEditionInterests() {
 const editionStart = $("edition-start");
 if (lastCatchup || readingVisit.previousVisit) {
   editionStart.textContent = "What changed since your last visit?";
-  editionStart.href = "/?view=catchup#reading-room";
+  editionStart.href = "/#reading-room?view=catchup";
   editionStart.dataset.editionView = "catchup";
 }
 for (const link of document.querySelectorAll("[data-edition-view]")) {
@@ -2988,11 +3015,6 @@ initSavedViews($("saved-views"), {
 setTab("build");
 // Curiosity Cards hand off a reading list or a single card to the same brief selection.
 async function addCuriosityToBrief(id, isList) {
-  const params = new URLSearchParams(location.search);
-  params.delete("brief-list");
-  params.delete("brief-card");
-  const rest = params.toString();
-  history.replaceState(history.state, "", `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`);
   if (!(isList ? /^[a-z0-9-]{1,80}$/ : /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/).test(id)) return;
   const label = isList ? "reading list" : "Curiosity Card";
   try {
@@ -3032,21 +3054,32 @@ async function addCuriosityToBrief(id, isList) {
     status("pin-status", `The ${label} could not load. Try again from Curiosity Cards.`, true);
   }
 }
-const briefParams = new URLSearchParams(location.search);
-const briefList = briefParams.get("brief-list");
-const briefCard = briefParams.get("brief-card");
-if (briefList || briefCard)
-  window.addEventListener("load", () => void addCuriosityToBrief(briefList || briefCard, Boolean(briefList)), { once: true });
-if (location.hash === "#composer")
-  window.addEventListener("load", () => openBuilder("build", $("nav-builder")), { once: true });
+function openWorkspaceAnchor() {
+  const url = new URL(location.href);
+  const { anchor, params } = workspaceFragment(url);
+  const list = params.get("brief-list") || url.searchParams.get("brief-list");
+  const card = params.get("brief-card") || url.searchParams.get("brief-card");
+  if (list || card) {
+    for (const key of ["brief-list", "brief-card"]) {
+      url.searchParams.delete(key);
+      params.delete(key);
+    }
+    setWorkspaceFragment(url, "composer", params);
+    history.replaceState(history.state, "", url);
+    syncURL();
+    void addCuriosityToBrief(list || card, Boolean(list));
+  }
+  if (anchor === "composer" || list || card) openBuilder("build", $("nav-builder"));
+  if (params.size && ["reading-room", "personalization"].includes(anchor))
+    $(anchor).scrollIntoView({ block: "start" });
+}
+window.addEventListener("load", openWorkspaceAnchor, { once: true });
 loadNews().then(() => openLinkedArticle());
 loadHeadlines();
 loadTrending();
 loadCuriosity();
 deliveryStatus.restore();
-window.addEventListener("hashchange", () => {
-  if (location.hash === "#composer") openBuilder("build", $("nav-builder"));
-});
+window.addEventListener("hashchange", openWorkspaceAnchor);
 window.addEventListener("popstate", () => {
   clearTimeout(searchTimer);
   restoreURL();

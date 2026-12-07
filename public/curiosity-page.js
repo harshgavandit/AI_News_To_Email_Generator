@@ -57,7 +57,7 @@ export function renderReadingLists(grid, collections, onOpen, { action = "Read t
     open.setAttribute("aria-label", `${action}: ${list.title}`);
     open.addEventListener("click", () => onOpen(list.id));
     const brief = make("a", "text-button curiosity-list-brief", "Add all to a brief");
-    brief.href = `/?brief-list=${encodeURIComponent(list.id)}#composer`;
+    brief.href = `/#composer?brief-list=${encodeURIComponent(list.id)}`;
     brief.setAttribute("aria-label", `Add all ${count} stories in ${list.title} to a brief`);
     actions.append(open, brief);
     item.append(actions);
@@ -232,7 +232,7 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
       // A reading list or lesson is shown whole and in order; theme and filter controls step aside.
       byId("curiosity-list-kind").textContent = list.kind === "lesson" ? "Lesson" : "Reading list";
       byId("curiosity-list-name").textContent = list.title;
-      byId("curiosity-list-brief").href = `/?brief-list=${encodeURIComponent(list.id)}#composer`;
+      byId("curiosity-list-brief").href = `/#composer?brief-list=${encodeURIComponent(list.id)}`;
       if (!Array.isArray(list.cards)) {
         collection.setAttribute("aria-busy", String(Boolean(list.loading)));
         status.textContent = list.failed ? "" : `Loading ${number.format(list.card_count || 0)} stories…`;

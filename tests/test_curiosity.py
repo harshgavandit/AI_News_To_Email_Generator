@@ -681,7 +681,7 @@ def test_landmark_papers_have_source_notes_and_an_ordered_reading_path():
         assert card["related"][0]["id"] == next_card["id"]
     detail = client.get("/cards/raft-original-paper")
     assert detail.status_code == 200
-    assert '/?brief-card=raft-original-paper#composer' in detail.text
+    assert '/#composer?brief-card=raft-original-paper' in detail.text
     assert 'www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro' in detail.text
 
 

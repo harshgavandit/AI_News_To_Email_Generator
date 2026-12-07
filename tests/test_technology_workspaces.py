@@ -92,7 +92,7 @@ def test_public_tracker_html_matches_sitemap_and_keeps_publisher_context(archive
         assert "Kubernetes release &amp; upgrade notes" in tracker.text
         assert f'href="{article["url"]}"' in tracker.text
         assert "Publisher excerpt for the interactive reader." not in tracker.text
-        assert 'href="/?view=briefing#daily-delivery"' in tracker.text
+        assert 'href="/#daily-delivery?view=briefing"' in tracker.text
         assert "schema.org/BreadcrumbList" in tracker.text
         assert browser.get("/technologies/unknown").status_code == 404
 

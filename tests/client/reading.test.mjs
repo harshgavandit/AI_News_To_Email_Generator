@@ -407,6 +407,8 @@ test('daily briefing navigation, read state and modal brief pins work together',
   try {
     await import(`../../public/app.js?briefing=${Date.now()}`);
     await until(() => document.querySelector('#stories .story'));
+    assert.equal(location.search, '');
+    assert.equal(location.hash, '#reading-room?view=feed');
     assert.equal(document.getElementById('source-health-label').textContent, '3 feeds tracked');
     document.getElementById('source-health-button').click();
     const popover = document.getElementById('source-popover');
@@ -418,7 +420,8 @@ test('daily briefing navigation, read state and modal brief pins work together',
     await until(() => document.getElementById('stories').getAttribute('aria-busy') === 'false');
     assert.equal(document.getElementById('reading-title').textContent, 'Today');
     assert.equal(document.getElementById('briefing-intro').hidden, false);
-    assert.equal(new URL(location.href).searchParams.get('view'), 'briefing');
+    assert.equal(location.search, '');
+    assert.equal(location.hash, '#reading-room?view=briefing');
     assert.equal(document.querySelector('#stories .coverage-count').textContent, '2 publishers');
     assert.match(document.getElementById('briefing-progress-label').textContent, /^0 of 2 read$/);
     // Hiding a publisher removes its stories from the brief and can be undone.
@@ -475,8 +478,8 @@ test('media shortcuts show reviewed video links and open the podcast filter', as
   } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
 });
 
-test('the tracker email link opens and scrolls to the daily delivery form', async () => {
-  const env = mount(html, 'https://informa.test/?view=briefing#daily-delivery');
+async function checkDeliveryShortcut(shortcut) {
+  const env = mount(html, `https://informa.test${shortcut}`);
   const fetchBefore = globalThis.fetch, intervalBefore = globalThis.setInterval;
   globalThis.setInterval = () => 0;
   let scrolled = false;
@@ -490,9 +493,63 @@ test('the tracker email link opens and scrolls to the daily delivery form', asyn
     await until(() => scrolled);
     assert.equal(delivery.open, true);
     assert.equal(delivery.parentElement.hidden, false);
-    assert.equal(location.hash, '#daily-delivery');
+    assert.equal(location.search, '');
+    assert.equal(location.hash, '#daily-delivery?view=briefing');
     await delay(50);
   } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
+}
+
+test('both tracker email shortcuts open and scroll to the daily delivery form', async () => {
+  await checkDeliveryShortcut('/#daily-delivery?view=briefing');
+  await checkDeliveryShortcut('/?view=briefing#daily-delivery');
+});
+
+test('homepage links keep one canonical URL for the three Reading Room shortcuts', async () => {
+  const { window } = new JSDOM(html, { url: 'https://getinformdaily.com/' });
+  try {
+    const { document } = window;
+    const canonicals = [...document.querySelectorAll('head link[rel="canonical"]')];
+    assert.deepEqual(canonicals.map(link => link.href), ['https://getinformdaily.com/']);
+    for (const view of ['briefing', 'feed', 'for-you']) {
+      const link = document.querySelector(`a[data-edition-view="${view}"]`);
+      assert.equal(link.search, '');
+      assert.equal(link.hash, `#reading-room?view=${view}`);
+    }
+  } finally { window.close(); }
+});
+
+test('old and new Curiosity shortcuts pin the matching content exactly once', async t => {
+  for (const [shortcut, endpoint] of [
+    ['/#composer?brief-list=landmark-papers', '/api/curiosity/collections/landmark-papers'],
+    ['/?brief-list=landmark-papers#composer', '/api/curiosity/collections/landmark-papers'],
+    ['/#composer?brief-card=vllm-pagedattention', '/api/curiosity/cards/vllm-pagedattention'],
+    ['/?brief-card=vllm-pagedattention', '/api/curiosity/cards/vllm-pagedattention'],
+  ]) await t.test(shortcut, async () => {
+    const env = mount(html, `https://informa.test${shortcut}`);
+    const fetchBefore = globalThis.fetch, intervalBefore = globalThis.setInterval;
+    globalThis.setInterval = () => 0;
+    const card = { id: 'vllm-pagedattention', title: 'PagedAttention' };
+    const requests = [];
+    globalThis.fetch = async path => {
+      const url = String(path);
+      if (url === endpoint) requests.push(url);
+      return new Response(JSON.stringify(url === endpoint
+        ? { card, list: { title: 'Landmark papers', cards: [card] } }
+        : { ...catalog, articles: [], total: 0, facets: {} }));
+    };
+    try {
+      await import(`../../public/app.js?curiosity-shortcut=${encodeURIComponent(shortcut)}`);
+      window.dispatchEvent(new window.Event('load'));
+      assert.equal(document.getElementById('composer').getAttribute('aria-modal'), 'true');
+      await until(() => document.querySelector('#selected-stories .selected-item'));
+      assert.equal(document.querySelector('#selected-stories .selected-item span').textContent, card.title);
+      assert.equal(location.search, '');
+      assert.equal(location.hash, '#composer?view=feed');
+      window.dispatchEvent(new window.Event('hashchange'));
+      assert.deepEqual(requests, [endpoint]);
+      await delay(30);
+    } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
+  });
 });
 
 test('returning readers open Catch up and can mark cited updates as read', async () => {
