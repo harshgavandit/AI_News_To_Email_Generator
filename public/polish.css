@@ -19,7 +19,7 @@ body { text-rendering: optimizeLegibility; }
 .curiosity-schedule-note { margin: 0 0 12px; color: var(--muted); line-height: 1.55; }
 .curiosity-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; }
 .curiosity-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(145deg, var(--paper), var(--surface-bottom, var(--paper))); box-shadow: inset 0 1px 0 var(--edge-highlight), 0 2px 8px rgb(31 49 38 / 4%); transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease; }
-.curiosity-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--green) 32%, var(--line)); box-shadow: var(--shadow-small), inset 0 1px 0 var(--edge-highlight); }
+.curiosity-card:hover { border-color: color-mix(in srgb, var(--green) 32%, var(--line)); box-shadow: var(--shadow-small), inset 0 1px 0 var(--edge-highlight); }
 .curiosity-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font: 650 9px/1.5 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; }
 .curiosity-company { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--green); }
 .curiosity-year { flex: none; font-variant-numeric: tabular-nums; }

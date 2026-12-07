@@ -20,7 +20,7 @@ from app.curiosity_api import CARD_ID, find_card
 router = APIRouter()
 
 STYLESHEETS = ("styles.css", "launch.css", "workspace.css", "foundations.css", "polish.css", "curiosity-page.css",
-               "system.css", "command.css", "orbital.css", "signature.css")
+               "system.css", "command.css", "signature.css")
 CACHE_HTML = {"Cache-Control": "public, max-age=600, stale-while-revalidate=3600"}
 
 

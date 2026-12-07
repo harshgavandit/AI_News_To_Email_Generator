@@ -12,30 +12,12 @@
   --deck-curve: cubic-bezier(.16, 1, .3, 1);
 }
 
-/* ---------- Ambient signal network (ambient.js) ---------- */
-.ambient-field { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; pointer-events: none; opacity: .9; }
-:root[data-motion="off"] .ambient-field { display: none; }
-
-/* ---------- Site-wide motion switch ---------- */
-.motion-toggle {
-  display: inline-grid; place-items: center; width: 38px; height: 38px; flex: none; padding: 0; cursor: pointer;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--control-surface, var(--paper)); color: var(--green);
-  box-shadow: var(--sys-e1); transition: border-color 160ms, color 160ms, background-color 160ms;
-}
-.motion-toggle:hover { border-color: var(--sys-signal); color: var(--sys-signal); }
-.motion-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.motion-toggle .motion-pause { display: none; }
-.motion-toggle .motion-orbit { transform-origin: 10px 10px; animation: deck-spin 9s linear infinite; }
-.motion-toggle[aria-pressed="true"] .motion-pause { display: inline; }
-.motion-toggle[aria-pressed="true"] :is(.motion-orbit, circle) { display: none; }
-@keyframes deck-spin { to { transform: rotate(360deg); } }
-
 /* Pausing motion stops every decorative animation and transition on the site. */
 :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after {
   animation-duration: .001ms !important; animation-iteration-count: 1 !important;
   transition-duration: .001ms !important; scroll-behavior: auto !important;
 }
-:root[data-motion="off"] :is(.story, .desk-masthead, .curiosity-card, [data-sys-tilt]) { transform: none !important; }
+:root[data-motion="off"] :is(.story, .desk-masthead, .curiosity-card) { transform: none !important; }
 
 /* ---------- Spring-loaded controls (ambient.js sets --mag-x/--mag-y) ---------- */
 .button.primary, .signal-region, .curiosity-chip { translate: var(--mag-x, 0) var(--mag-y, 0); }
@@ -99,7 +81,6 @@
 .command-deck .signal-globe.is-live::after {
   content: ""; position: absolute; inset: -2%; border-radius: 50%; pointer-events: none;
   border: 1px dashed #7dd3fc2e; outline: 1px solid #7dd3fc14; outline-offset: 18px;
-  animation: deck-spin 120s linear infinite;
 }
 
 
@@ -119,73 +100,15 @@
   .command-deck .edition-coverage { padding: 12px 14px; }
 }
 
-/* ==========================================================================
-   Scroll-driven depth: cards rise out of the page as they enter the viewport.
-   Uses individual transform properties so hover tilts keep working.
-   ========================================================================== */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion="off"]) .stories:not(.story-list) > .story {
-      animation: deck-surface linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
-    }
-    :root:not([data-motion="off"]) :is(.priority-signals, .curiosity-card, .research-panel, .information-card, .source-row) {
-      animation: deck-surface linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
-    }
-    /* The globe recedes into the deck as the reader scrolls past it. */
-    :root:not([data-motion="off"]) .command-deck .signal-globe {
-      animation: deck-recede linear both; animation-timeline: view(); animation-range: exit 0% exit 100%;
-    }
-  }
-}
-@keyframes deck-surface {
-  from { opacity: 0; translate: 0 46px; rotate: x 16deg; scale: .96; }
-  to { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; }
-}
-@keyframes deck-recede { to { scale: .72; opacity: .2; filter: blur(3px); } }
-.stories:not(.story-list) { perspective: 1400px; }
 
-/* ==========================================================================
-   Cinematic page transitions between the Reading Room, Research Desk and
-   other pages (cross-document View Transitions; ignored where unsupported).
-   ========================================================================== */
-.site-header { view-transition-name: site-header; }
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) { animation: 280ms cubic-bezier(.4, 0, 1, 1) both deck-page-out; }
-  ::view-transition-new(root) { animation: 520ms var(--deck-curve) both deck-page-in; }
-}
-:root[data-motion="off"]::view-transition-old(root), :root[data-motion="off"]::view-transition-new(root) { animation: none; }
-@keyframes deck-page-out { to { opacity: 0; transform: scale(.985) translateY(-6px); filter: blur(6px); } }
-@keyframes deck-page-in { from { opacity: 0; transform: scale(1.012) translateY(14px); filter: blur(8px); } }
 
 /* ==========================================================================
    Page heroes across the product share the holographic deck treatment.
    ========================================================================== */
 :is(.research-header, .curiosity-hero, .information-hero, .directory-intro, .preview-empty) { position: relative; isolation: isolate; }
-.holo-floor {
-  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit;
-}
-.holo-floor::before {
-  content: ""; position: absolute; inset: 55% -20% -60%;
-  background:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--sys-signal) 22%, transparent) 0 1px, transparent 1px 56px),
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--sys-signal) 18%, transparent) 0 1px, transparent 1px 56px);
-  transform: perspective(480px) rotateX(66deg); transform-origin: 50% 0;
-  mask-image: linear-gradient(180deg, #000 0%, transparent 80%);
-  animation: deck-floor 14s linear infinite;
-}
-.holo-floor::after {
-  content: ""; position: absolute; inset: -40% -10%; opacity: .55;
-  background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--sys-signal) 16%, transparent) 50%, transparent 60%);
-  animation: deck-sweep 9s var(--deck-curve) infinite;
-}
-@keyframes deck-floor { to { background-position: 0 0, 0 56px; } }
-@keyframes deck-sweep { 0%, 35% { translate: -60% 0; } 100% { translate: 60% 0; } }
 
 /* ---------- Brief Builder: an assembly bay ---------- */
 .preview-empty { overflow: hidden; }
-.preview-empty .holo-floor::before { inset: 78% -20% -70%; }
-.preview-empty .preview-document { animation: deck-float 6s ease-in-out infinite; }
-@keyframes deck-float { 50% { translate: 0 -6px; rotate: y 10deg; } }
 /* While a brief is generating, a scan line sweeps the preview bay. */
 .preview-empty::after {
   content: ""; position: absolute; inset: 0 0 auto; height: 38%; z-index: 0; pointer-events: none; opacity: 0;
@@ -200,54 +123,13 @@
 
 /* ---------- Accessibility and output fallbacks ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .motion-toggle .motion-orbit, .holo-floor::before, .holo-floor::after, .command-deck .signal-globe.is-live::after,
-  .preview-empty .preview-document, .preview-empty::after, .workspace-content .composer.open { animation: none; }
+  .preview-empty::after, .workspace-content .composer.open { animation: none; }
 }
 @media (forced-colors: active) {
-  .ambient-field, .holo-floor { display: none !important; }
+  .preview-empty::after { display: none !important; }
 }
 @media print {
-  .ambient-field, .motion-toggle, .holo-floor { display: none !important; }
   .story, .priority-signals, .curiosity-card { animation: none !important; opacity: 1 !important; translate: none !important; rotate: none !important; scale: none !important; }
 }
 
-/* On small screens the motion switch floats bottom-left instead of crowding the header. */
-@media (max-width: 560px) {
-  .motion-toggle.is-floating { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 45; width: 40px; height: 40px; box-shadow: var(--sys-e2); }
-}
 
-/* ---------- Signal Orb: the globe docks beside the feed and follows the story being read ---------- */
-.signal-orb {
-  position: fixed; right: 76px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 12px;
-  max-width: 320px; padding: 8px 16px 8px 8px; border: 1px solid rgb(103 232 249 / 28%); border-radius: 999px;
-  color: #e7f1fc; text-align: left; cursor: pointer;
-  background: linear-gradient(150deg, rgb(6 22 50 / 92%), rgb(11 42 92 / 88%));
-  box-shadow: 0 18px 40px -18px rgb(4 11 25 / 70%), inset 0 1px 0 rgb(255 255 255 / 10%);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  animation: orb-dock 520ms var(--sys-curve, ease) both;
-}
-.signal-orb[hidden] { display: none; }
-.signal-orb:hover { border-color: rgb(103 232 249 / 55%); }
-.signal-orb:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-.signal-orb-sphere {
-  position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
-  background: radial-gradient(circle at 35% 30%, rgb(56 189 248 / 30%), rgb(4 11 25 / 90%) 70%);
-  box-shadow: 0 0 0 1px rgb(103 232 249 / 25%), 0 0 26px -4px rgb(34 211 238 / 55%);
-}
-.signal-orb-sphere canvas { display: block; width: 64px; height: 64px; }
-.signal-orb-text { display: grid; gap: 2px; min-width: 0; }
-.signal-orb-kicker { color: #67e8f9; font: 700 9px/1.4 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; }
-.signal-orb-place { overflow: hidden; color: #ffffff; font: 600 13px/1.35 var(--font-ui); text-overflow: ellipsis; white-space: nowrap; }
-@keyframes orb-dock { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.9); } to { opacity: 1; transform: none; } }
-:root[data-motion="off"] .signal-orb { display: none; }
-@media (max-width: 1099px) { .signal-orb { display: none; } }
-@media print { .signal-orb { display: none; } }
-
-/* Phones: the masthead lines and telemetry fade in quickly without a blur. Animating a 6px blur
-   on every line kept the header soft for a moment on mid-range phones. */
-@media (max-width: 760px) {
-  .desk-masthead > div > * { animation: hero-in-lite 360ms var(--sys-curve, ease-out) backwards; }
-  .desk-masthead > div > :nth-child(2) { animation-delay: 60ms; }
-  .desk-masthead > div > :nth-child(3) { animation-delay: 120ms; }
-}
-@keyframes hero-in-lite { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }

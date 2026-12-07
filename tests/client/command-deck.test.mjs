@@ -68,30 +68,23 @@ function ambientPage({ reduce = false, stored = null, width = 1280 } = {}) {
   return dom;
 }
 
-test('ambient layer: one motion switch, honouring system settings and the stored choice', () => {
+test('motion setting: follows system settings and a stored choice, with no on-page control', () => {
   let dom = ambientPage();
   let { document } = dom.window;
-  const button = document.getElementById('motion-toggle');
-  assert.ok(button && button.parentElement.classList.contains('site-tools'));
+  assert.equal(document.getElementById('motion-toggle'), null, 'nothing moves on its own, so no pause control');
   assert.equal(document.documentElement.dataset.motion, 'on');
-  assert.equal(button.getAttribute('aria-pressed'), 'false');
   const seen = [];
   dom.window.informaMotion.onChange((on) => seen.push(on));
-  button.click();
+  dom.window.informaMotion.set(false);
   assert.equal(document.documentElement.dataset.motion, 'off');
-  assert.equal(button.getAttribute('aria-label'), 'Play animations');
   assert.equal(dom.window.localStorage.getItem('informa-motion'), 'off');
   assert.deepEqual(seen, [false]);
   dom.window.close();
 
   dom = ambientPage({ reduce: true });
-  assert.equal(dom.window.document.documentElement.dataset.motion, 'off', 'reduced-motion readers start paused');
+  assert.equal(dom.window.document.documentElement.dataset.motion, 'off', 'reduced-motion readers start still');
   dom.window.close();
   dom = ambientPage({ reduce: true, stored: 'on' });
   assert.equal(dom.window.document.documentElement.dataset.motion, 'on', 'an explicit choice wins');
-  dom.window.close();
-  dom = ambientPage({ width: 390 });
-  ({ document } = dom.window);
-  assert.equal(document.getElementById('motion-toggle').parentElement, document.body, 'narrow screens float the switch');
   dom.window.close();
 });

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { layoutStep, nodeAt, seedLayout, themeGraph } from '../../public/curiosity-constellation.js';
-import { orbLabel, storyAtReadingLine } from '../../public/signal-orb.js';
 
 const labels = { 'game-engineering': 'Game engineering', ai: 'AI & LLMs', databases: 'Databases & storage', security: 'Security' };
 
@@ -41,21 +40,3 @@ test('the spring layout settles inside the frame, keeps stars apart and finds th
   assert.ok(ai.x < before.x, 'the pointer pushes a star away');
 });
 
-test('the Signal Orb follows the story at the reading line and names its region and publisher', () => {
-  const { document } = new JSDOM('<div id="s"></div>').window;
-  const story = (region, top, height, publisher) => {
-    const node = document.createElement('article');
-    node.className = 'story';
-    if (region) node.dataset.region = region;
-    if (publisher) node.dataset.publisher = publisher;
-    node.getBoundingClientRect = () => ({ top, bottom: top + height });
-    return node;
-  };
-  const stories = [story('NA', -400, 300), story('EU', 120, 260, 'Heise'), story('APAC', 400, 260), story(null, 300, 50), story('Nowhere', 330, 40)];
-  assert.equal(storyAtReadingLine(stories, 800).dataset.region, 'EU');
-  assert.equal(storyAtReadingLine(stories, 1200).dataset.region, 'APAC');
-  assert.equal(storyAtReadingLine([story('EU', 900, 100)], 800), null);
-  assert.equal(orbLabel('EU', 'Heise'), 'Europe · Heise');
-  assert.equal(orbLabel('APAC'), 'Asia-Pacific');
-  assert.equal(orbLabel('Nowhere', 'X'), '');
-});

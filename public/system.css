@@ -91,11 +91,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
   background:
     linear-gradient(115deg, transparent 38%, #ffffff12 48%, transparent 58%) 0 0 / 220% 100% no-repeat,
     radial-gradient(520px 220px at 100% 0, #b8743a2e, transparent 70%);
-  animation: sys-sheen 9s var(--sys-curve) 1.2s 1 both;
 }
 .desk-masthead .edition-date { color: #f1d9bd; display: inline-flex; align-items: center; gap: 8px; }
 .desk-masthead .edition-date::before { content: ""; width: 22px; height: 1px; background: var(--sys-signal); }
-@keyframes sys-sheen { from { background-position: 140% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
 
 /* ---------- Workspace sidebar ---------- */
 .workspace-links button { border-radius: 10px; transition: background-color 160ms, color 160ms, transform 160ms var(--sys-curve); }
@@ -126,12 +124,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
   border-radius: var(--sys-radius); background: var(--sys-card);
   border: 1px solid var(--line); box-shadow: var(--sys-e1), inset 0 1px 0 var(--edge-highlight);
   transition: transform 260ms var(--sys-curve), box-shadow 260ms var(--sys-curve), border-color 200ms, background 200ms;
-  animation: sys-rise 480ms var(--sys-curve) both;
-  animation-delay: calc(min(var(--sys-i, 0), 11) * 38ms);
-}
-.reading .story::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 240ms;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--sys-green-glow) / .10), transparent 62%);
 }
 .reading .story.pinned::before, .reading .story.is-unread::before {
   content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 3px;
@@ -222,7 +214,6 @@ dialog[open]:not(.dossier-drawer) { border-radius: 18px; box-shadow: var(--sys-e
 @media (max-width: 760px) { .sys-top { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px); right: 14px; } }
 
 /* ---------- Motion primitives ---------- */
-@keyframes sys-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes sys-pop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes sys-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @keyframes sys-pulse { 0% { box-shadow: 0 0 0 0 rgb(var(--sys-green-glow) / .45); } 100% { box-shadow: 0 0 0 9px rgb(var(--sys-green-glow) / 0); } }
@@ -376,12 +367,6 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { display:
 }
 .about-note { box-shadow: var(--sys-e3); }
 
-/* ---------- Subtle 3D tilt for feature cards (system.js sets --tx/--ty) ---------- */
-[data-sys-tilt] {
-  transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg));
-  transition: transform 420ms var(--sys-curve), box-shadow 300ms; will-change: transform;
-}
-[data-sys-tilt][data-tilting] { transition: transform 90ms linear, box-shadow 300ms; }
 
 /* ---------- Reading Room side rail ---------- */
 .priority-signals { border-top-width: 1px; position: relative; overflow: hidden; }
@@ -410,7 +395,6 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { display:
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; animation-timing-function: var(--sys-curve); }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-sys-tilt] { transform: none !important; transition: none !important; }
   .information-card, .sidebar-section .sidebar-secondary, .site-header :is(.site-nav, .research-nav) a::after { transition: none !important; }
   .information-card:hover { transform: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
@@ -453,17 +437,10 @@ body::before {
     radial-gradient(900px 420px at 18% 4%, var(--sys-aurora-a), transparent 70%),
     radial-gradient(760px 380px at 86% 2%, var(--sys-aurora-b), transparent 68%),
     radial-gradient(680px 520px at 60% 92%, color-mix(in srgb, var(--sys-aurora-a) 60%, transparent), transparent 70%);
-  animation: sys-drift 42s ease-in-out infinite alternate;
-  will-change: transform;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--sys-grain-opacity);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@keyframes sys-drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-2.5%, 1.8%, 0) scale(1.05); }
-  100% { transform: translate3d(2%, -1.2%, 0) scale(1.02); }
 }
 
 /* ---------- Header lifts off the page once content scrolls beneath it ---------- */
@@ -473,32 +450,13 @@ body::after {
 /* ---------- Masthead: a lit 3D plate with parallax layers ---------- */
 /* At rest the plate and its text are flat, so headlines are never resampled at fractional zoom (125%, 150%).
    The depth only appears while the pointer is tilting the plate. */
-.desk-masthead {
-  transform-style: preserve-3d;
-  transition: transform 700ms var(--sys-curve), box-shadow 400ms var(--sys-curve);
-}
-.desk-masthead[data-tilting] {
-  transform: perspective(1400px) rotateX(var(--hy, 0deg)) rotateY(var(--hx, 0deg));
-  transition: transform 120ms linear, box-shadow 400ms;
-}
-@media (min-width: 761px) {
-  .desk-masthead { background-position: 0 0, calc(100% + var(--px, 0px)) calc(49% + var(--py, 0px) + var(--hs, 0px)); }
-}
 .desk-masthead::before {
   content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none; mix-blend-mode: screen; opacity: .9;
   background:
     radial-gradient(260px 200px at 22% 30%, #3fa38a40, transparent 70%),
     radial-gradient(320px 220px at 78% 70%, #d88a4a33, transparent 70%);
-  animation: sys-orbit 26s ease-in-out infinite alternate;
 }
-.desk-masthead > div { transition: transform 700ms var(--sys-curve); }
-.desk-masthead[data-tilting] > div { transform: translateZ(36px); }
-.desk-masthead > div > * { animation: sys-hero-in 900ms var(--sys-curve) backwards; }
-.desk-masthead > div > :nth-child(2) { animation-delay: 120ms; }
-.desk-masthead > div > :nth-child(3) { animation-delay: 240ms; }
 .desk-masthead h1 { text-shadow: 0 1px 0 #0003, 0 18px 40px #0006; }
-.desk-masthead[data-tilting] .edition-coverage { transform: translateZ(60px); }
-@keyframes sys-orbit { from { transform: translate3d(-4%, 2%, 0) rotate(0deg); } to { transform: translate3d(5%, -3%, 0) rotate(8deg); } }
 @keyframes sys-hero-in { from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* ---------- The Research Desk header carries a floating glass sphere lit from the upper left ---------- */
@@ -515,40 +473,17 @@ body::after {
     box-shadow:
       inset -10px -14px 28px color-mix(in srgb, var(--green) 30%, transparent), inset 8px 10px 22px #ffffffa6,
       0 30px 40px -24px rgb(var(--sys-green-glow) / .45), 0 60px 50px -52px #0b1d1866;
-    animation: sys-float 9s ease-in-out infinite alternate;
   }
   :root[data-theme="dark"] .research-header::before { opacity: .8; }
   .research-header > * { position: relative; }
 }
-@keyframes sys-float {
-  from { transform: translate3d(0, -8px, 0) rotate(-4deg); }
-  to { transform: translate3d(0, 10px, 0) rotate(5deg); }
-}
 
-/* ---------- Story cards: physical tilt, lift and specular light ---------- */
+/* ---------- Story cards: still; hover only sharpens the edge ---------- */
 .reading .stories:not(.story-list) .story {
-  --lift: 0px;
-  animation-name: sys-card-in; animation-fill-mode: backwards; animation-duration: 640ms;
-  transform: perspective(1100px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) translate3d(0, var(--lift), 0);
   box-shadow: var(--sys-e1), inset 0 1px 0 var(--edge-highlight), inset 0 -1px 0 var(--sys-edge-low);
 }
-.reading .stories:not(.story-list) .story[data-tilting] { transition: transform 90ms linear, box-shadow 260ms var(--sys-curve), border-color 200ms, background 200ms; }
-.reading .stories:not(.story-list) .story::after {
-  background:
-    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), var(--sys-glare), transparent 62%),
-    radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--sys-green-glow) / .10), transparent 66%);
-}
 @media (hover: hover) and (pointer: fine) {
-  .reading .stories:not(.story-list) .story:hover {
-    --lift: -6px; transform: perspective(1100px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) translate3d(0, var(--lift), 0);
-    box-shadow: var(--sys-e3), inset 0 1px 0 var(--edge-highlight), inset 0 -1px 0 var(--sys-edge-low);
-  }
-  .reading .stories:not(.story-list) .story:active { --lift: -2px; box-shadow: var(--sys-e1), inset 0 1px 0 var(--edge-highlight); transition-duration: 90ms; }
-}
-.reading .stories:not(.story-list) .story h3 { transform: translateZ(0); }
-@keyframes sys-card-in {
-  from { opacity: 0; transform: perspective(1100px) translate3d(0, 26px, -40px) rotateX(9deg); }
-  to { opacity: 1; transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg); }
+  .reading .stories:not(.story-list) .story:hover { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
 }
 
 /* ---------- Material controls: a lit face, a darker lower edge, a real press ---------- */
@@ -577,15 +512,8 @@ body::after {
   .priority-signals { transition: transform 360ms var(--sys-curve), box-shadow 360ms var(--sys-curve); }
   .priority-signals:hover { transform: translate3d(0, -3px, 0); box-shadow: var(--sys-e2), inset 0 1px 0 var(--edge-highlight); }
   .curiosity-card { transition: transform 300ms var(--sys-curve), box-shadow 300ms var(--sys-curve); }
-  .curiosity-card:hover { transform: translate3d(0, -4px, 0); box-shadow: var(--sys-e2); }
 }
 
-/* ---------- Scroll reveal: content rises into place in perspective ---------- */
-[data-sys-reveal="pending"] { opacity: 0; transform: perspective(1000px) translate3d(0, 30px, 0) rotateX(8deg); }
-[data-sys-reveal="shown"] {
-  transition: opacity 640ms var(--sys-curve), transform 900ms var(--sys-curve);
-  transition-delay: calc(min(var(--sys-ri, 0), 6) * 70ms);
-}
 
 /* ---------- Story drawer swings in from the right ---------- */
 .dossier-drawer[open] { animation: sys-drawer-in 560ms var(--sys-curve) both; transform-origin: 100% 50%; }
@@ -605,14 +533,13 @@ body::after {
   .research-header::before { animation: none !important; }
   .desk-masthead, .reading .stories:not(.story-list) .story, .priority-signals, .curiosity-card, .button, .sys-top { transform: none !important; transition: none !important; }
   .reading .stories:not(.story-list) .story { animation: none !important; }
-  [data-sys-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
   .desk-masthead { background-position: 0 0, right 49% !important; }
 }
 @media (forced-colors: active) {
   body::after, .desk-masthead::before, .research-header::before { display: none; }
   .desk-masthead, .reading .story { transform: none !important; }
 }
-@media print { body::after, .desk-masthead::before { display: none !important; } [data-sys-reveal] { opacity: 1 !important; transform: none !important; } }
+@media print { body::after, .desk-masthead::before { display: none !important; } }
 
 /* ---------- Source directory: subject coverage chips ---------- */
 .coverage-subjects-title { margin: 18px 0 8px; font: 650 12px/1.4 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -675,9 +602,7 @@ body::after {
     repeating-linear-gradient(0deg, #7dd3fc1c 0 1px, transparent 1px 64px);
   transform: perspective(520px) rotateX(64deg); transform-origin: 50% 0;
   mask-image: linear-gradient(180deg, #000 10%, transparent 85%);
-  animation: atlas-grid 16s linear infinite;
 }
-@keyframes atlas-grid { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 64px; } }
 .desk-masthead::before {
   background:
     radial-gradient(260px 200px at 22% 30%, #38bdf833, transparent 70%),
