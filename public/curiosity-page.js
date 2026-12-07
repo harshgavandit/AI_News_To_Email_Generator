@@ -91,7 +91,7 @@ export function startCuriosityMedia(section, fetcher = fetch) {
   function render() {
     const label = active === "video" ? "videos" : "podcasts";
     more.href = `/?view=feed&kind=${active}&language=en&window=archive#reading-room`;
-    more.textContent = active === "video" ? "Browse video archive ↗" : "Browse podcast archive ↗";
+    more.textContent = active === "video" ? "Browse video archive" : "Browse podcast archive";
     for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.mediaKind === active));
     if (!media) return;
     const items = Array.isArray(media[active]) ? media[active] : [];

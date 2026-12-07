@@ -20,7 +20,7 @@ from app.curiosity_api import CARD_ID, find_card
 router = APIRouter()
 
 STYLESHEETS = ("styles.css", "launch.css", "workspace.css", "foundations.css", "polish.css", "curiosity-page.css",
-               "system.css", "command.css", "orbital.css", "signature.css")
+               "system.css", "command.css", "signature.css")
 CACHE_HTML = {"Cache-Control": "public, max-age=600, stale-while-revalidate=3600"}
 
 
@@ -153,7 +153,7 @@ def render_card_page(card):
         <p class="curiosity-card-status small" role="status" aria-live="polite"></p>
       </article>
       <p class="curiosity-card-note small">Summarised from the original source by Informa AI. The full story, and every claim in it, belongs to the publisher.</p>
-      <p><a class="text-button" href="/cards">Browse the Curiosity Card directory →</a></p>
+      <p><a class="text-button" href="/cards">Browse the Curiosity Card directory</a></p>
     </main>
     {FOOTER}
   </body>

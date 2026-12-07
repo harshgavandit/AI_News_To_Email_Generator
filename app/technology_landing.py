@@ -98,7 +98,7 @@ PAGE = Template("""<!doctype html>
     <header class="research-header">
       <h1 id="technology-title">$title</h1>
       <p>$description</p>
-      <p><a href="$brief">Get the free daily tech brief ↗</a></p>
+      <p><a href="$brief">Get the free daily tech brief</a></p>
     </header>
     $content
   </main>

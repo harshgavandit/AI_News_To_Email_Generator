@@ -1,30 +1,30 @@
 .contribution-main { max-width: 1180px; padding-block: 36px; }
-.contribution-intro { margin-bottom: 15px; padding: clamp(20px, 3vw, 34px); background: linear-gradient(115deg, var(--wash), var(--surface-top) 65%, var(--surface-bottom)); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-small); }
+.contribution-intro { margin-bottom: 15px; padding: clamp(20px, 3vw, 34px); background: linear-gradient(115deg, var(--wash), var(--surface-top) 65%, var(--surface-bottom)); border: 1px solid var(--line); border-radius: 12px; box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-small); }
 .contribution-intro h1 { font: 400 clamp(36px, 4vw, 54px)/1.04 var(--serif); letter-spacing: -.022em; margin: 8px 0 11px; }
 .contribution-intro p { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 66ch; margin: 0; }
-.contribution-intro .eyebrow { color: var(--green); font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }
+.contribution-intro .eyebrow { color: var(--green); font-size: 13px; font-weight: 650; letter-spacing: 0; }
 .author-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
 .author-actions a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; }
 .author-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 0 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-top); box-shadow: var(--shadow-small); }
 .author-steps li + li { border-inline-start: 1px solid var(--line); }
-.author-steps a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 13px 15px; height: 100%; border-radius: 10px; text-decoration: none; transition: background-color var(--motion-fast); }
+.author-steps a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 13px 15px; height: 100%; border-radius: 12px; text-decoration: none; transition: background-color var(--motion-fast); }
 .author-steps a:is(:hover, :focus-visible) { background: var(--wash); }
-.author-steps span { grid-row: 1 / 3; display: grid; place-items: center; align-self: center; width: 32px; height: 32px; border-radius: 7px; background: var(--sage); color: var(--green); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.author-steps span { grid-row: 1 / 3; display: grid; place-items: center; align-self: center; width: 32px; height: 32px; border-radius: 6px; background: var(--sage); color: var(--green); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .author-steps strong { font-size: 13px; font-weight: 650; }
-.author-steps small { color: var(--muted); font-size: 12px; }
+.author-steps small { color: var(--muted); font-size: 13px; }
 .contribution-main :is(h2, form) { scroll-margin-top: calc(var(--header-offset) + 20px); }
 .contribution-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); grid-template-areas: "article identity"; gap: 18px; align-items: start; }
 .contribution-panel { border: 1px solid var(--line); border-radius: 12px; padding: clamp(17px, 2.5vw, 26px); background: var(--paper); box-shadow: var(--shadow-small); margin-bottom: 22px; min-width: 0; }
 .contribution-layout > aside { grid-area: identity; border-top: 3px solid var(--green); background: linear-gradient(145deg, var(--surface-top), var(--surface-bottom)); box-shadow: var(--shadow-raised); }
 .contribution-layout > section { grid-area: article; }
-.contribution-panel h2 { font: 650 19px/1.3 var(--font-ui); letter-spacing: -.023em; margin: 0 0 12px; }
-.contribution-panel p { font-size: 14px; line-height: 1.7; }
-.contribution-panel .small { font-size: 12px; color: var(--muted); }
+.contribution-panel h2 { font: 650 18px/1.3 var(--font-ui); letter-spacing: -.023em; margin: 0 0 12px; }
+.contribution-panel p { font-size: 15px; line-height: 1.7; }
+.contribution-panel .small { font-size: 13px; color: var(--muted); }
 .contribution-panel .contribution-pending { color: var(--muted); border-inline-start: 2px solid var(--accent-line); background: var(--surface-top); padding: 10px 12px; }
 .contribution-panel form, .contribution-panel fieldset { display: grid; gap: 11px; }
 .contribution-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .contribution-panel label { font-size: 13px; font-weight: 600; margin-top: 8px; }
-.contribution-panel input:not([type=checkbox]), .contribution-panel textarea, .contribution-panel select { width: 100%; min-height: 44px; color: var(--ink); background: var(--control-surface); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; font: inherit; box-sizing: border-box; }
+.contribution-panel input:not([type=checkbox]), .contribution-panel textarea, .contribution-panel select { width: 100%; min-height: 44px; color: var(--ink); background: var(--control-surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font: inherit; box-sizing: border-box; }
 .contribution-panel :is(input, textarea, select):focus-visible { border-color: var(--focus); }
 .contribution-panel textarea { resize: vertical; font-size: 13px; line-height: 1.7; }
 .contribution-panel fieldset:disabled { opacity: .65; }
@@ -39,10 +39,10 @@
 .permission-check input { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--green); }
 .contribution-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
 .contribution-list { display: grid; gap: 15px; }
-.submission-card { padding: 17px; border: 1px solid var(--line); border-radius: 7px; overflow-wrap: anywhere; }
+.submission-card { padding: 17px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
 .submission-card h3 { margin: 0 0 8px; font-size: 16px; }
 .submission-card .submission-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
-.submission-card pre { max-height: 300px; overflow: auto; padding: 14px; background: var(--subtle); border-radius: 6px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+.submission-card pre { max-height: 300px; overflow: auto; padding: 14px; background: var(--subtle); border-radius: 6px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
 .submission-preview { line-height: 1.85; font-size: 15px; padding: 14px 0; border-top: 1px solid var(--line); }
 .submission-preview h2, .submission-preview h3 { margin-top: 24px; }
 .submission-preview table { display: block; overflow-x: auto; border-collapse: collapse; }

@@ -12,16 +12,16 @@ test('every page loads the design-system layer after the legacy stylesheets', ()
   for (const page of pages) {
     const html = readFileSync(new URL(page, root), 'utf8');
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(sheets.slice(-4), ['/system.css', '/command.css', '/orbital.css', '/signature.css'],
-      `${page} must load system.css, command.css, orbital.css, then the signature finishing layer last`);
+    assert.deepEqual(sheets.slice(-3), ['/system.css', '/command.css', '/signature.css'],
+      `${page} must load system.css, command.css, then the signature finishing layer last`);
+    assert.doesNotMatch(html, /orbital\.(css|js)/, `${page} must not load the removed orbital layer`);
     assert.match(html, /<script defer src="\/system\.js"><\/script>/, `${page} must load system.js`);
     assert.match(html, /<script defer src="\/ambient\.js"><\/script>/, `${page} must load ambient.js`);
-    assert.ok(html.indexOf('/ambient.js') < html.indexOf('/orbital.js'), `${page} must load orbital.js after ambient.js`);
   }
 });
 
 test('the design-system stylesheets gate motion and avoid external resources', () => {
-  for (const sheet of ['system.css', 'command.css', 'orbital.css', 'signature.css']) {
+  for (const sheet of ['system.css', 'command.css', 'signature.css']) {
     const css = readFileSync(new URL(sheet, root), 'utf8');
     assert.match(css, /prefers-reduced-motion: reduce/);
     assert.match(css, /forced-colors: active/);
@@ -32,7 +32,7 @@ test('the design-system stylesheets gate motion and avoid external resources', (
   assert.match(command, /@media print/);
 });
 
-test('story cards get stagger indexes and action toasts mirror the status region', async () => {
+test('story cards arrive without staged entrances and action toasts mirror the status region', async () => {
   const dom = new JSDOM('<body><main><div id="stories"></div><input id="search"><p id="story-action-status" role="status"></p></main></body>',
     { url: 'https://informa.test/', runScripts: 'outside-only', pretendToBeVisual: true });
   const { window } = dom;
@@ -42,7 +42,7 @@ test('story cards get stagger indexes and action toasts mirror the status region
   const stories = window.document.getElementById('stories');
   for (let i = 0; i < 3; i++) stories.append(Object.assign(window.document.createElement('article'), { className: 'story' }));
   await new Promise(resolve => setTimeout(resolve, 20));
-  assert.deepEqual([...stories.children].map(card => card.style.getPropertyValue('--sys-i')), ['0', '1', '2']);
+  assert.deepEqual([...stories.children].map(card => card.style.getPropertyValue('--sys-i')), ['', '', ''], 'no staggered entrance');
   window.document.getElementById('story-action-status').textContent = 'Story saved. 1 saved on this browser.';
   await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(window.document.querySelector('.sys-toast')?.textContent, 'Story saved. 1 saved on this browser.');
@@ -86,19 +86,11 @@ function depthWindow({ top = 0, reduce = false } = {}) {
   return { window, observed };
 }
 
-test('only content that starts below the fold waits for a scroll reveal', async () => {
-  const visible = depthWindow({ top: 10 });
-  await new Promise(resolve => setTimeout(resolve, 40));
-  assert.equal(visible.window.document.getElementById('below').dataset.sysReveal, undefined);
-  visible.window.close();
-
+test('nothing waits for a scroll reveal: content below the fold is shown as it is', async () => {
   const below = depthWindow({ top: 5000 });
   await new Promise(resolve => setTimeout(resolve, 40));
-  const panel = below.window.document.getElementById('below');
-  assert.equal(panel.dataset.sysReveal, 'pending');
-  const [[observer, element]] = below.observed;
-  observer.callback([{ isIntersecting: true, target: element }]);
-  assert.equal(panel.dataset.sysReveal, 'shown');
+  assert.equal(below.window.document.getElementById('below').dataset.sysReveal, undefined);
+  assert.equal(below.observed.length, 0);
   below.window.close();
 });
 
@@ -109,15 +101,57 @@ test('reduced motion never hides content for a reveal', async () => {
   window.close();
 });
 
-test('the depth layer removes its motion under reduced motion and forced colours', () => {
+test('the drawer entrance is removed under reduced motion', () => {
   const css = readFileSync(new URL('system.css', root), 'utf8');
   const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map(match => match[1]).join('\n');
-  for (const selector of ['body::before', '.desk-masthead::before', '.research-header::before', '[data-sys-reveal]', '.dossier-drawer[open]'])
+  for (const selector of ['.dossier-drawer[open]'])
     assert.ok(reduced.includes(selector), `${selector} must be disabled under reduced motion`);
 });
 
-test('reveal animation never hides tall panels or waits for a fraction of a long list', () => {
+test('no decorative motion runs on its own', () => {
   const script = readFileSync(new URL('system.js', root), 'utf8');
-  assert.match(script, /threshold: 0 \}/);
-  assert.match(script, /box\.height > innerHeight \* 1\.2/);
+  assert.doesNotMatch(script, /sysReveal|data-tilting|tilting|--sys-i/);
+  for (const sheet of ['system.css', 'command.css', 'signature.css']) {
+    const css = readFileSync(new URL(sheet, root), 'utf8');
+    for (const match of css.matchAll(/animation:[^;]*infinite/g)) {
+      assert.ok(/scan|shimmer/.test(match[0]), `${sheet}: only loading feedback may loop (${match[0]})`);
+    }
+  }
+});
+
+test('type scale: no text below 13px and no all-caps labels', () => {
+  for (const sheet of readdirSync(root).filter(name => name.endsWith('.css'))) {
+    const css = readFileSync(new URL(sheet, root), 'utf8');
+    assert.doesNotMatch(css, /text-transform:\s*uppercase/, `${sheet}: labels are sentence case`);
+    for (const match of css.matchAll(/font(?:-size)?:[^;{}]*?(?<![\w-])(\d*\.?\d+)px/g)) {
+      if (/clamp\(|calc\(|min\(|max\(/.test(match[0])) continue;
+      assert.ok(Number(match[1]) >= 13 || Number(match[1]) === 0, `${sheet}: ${match[0].trim()} is below 13px`);
+    }
+  }
+});
+
+test('the ↗ mark is kept for links that open another site', () => {
+  for (const page of pages) {
+    const html = readFileSync(new URL(page, root), 'utf8');
+    for (const match of html.matchAll(/<a(\b[^>]*)>([\s\S]*?)<\/a>/g)) {
+      if (!match[2].includes('↗')) continue;
+      const external = /href="https?:\/\/(?!getinformdaily\.com)/.test(match[1]) || /target="_blank"/.test(match[1]);
+      assert.ok(external, `${page}: internal link "${match[2].trim().slice(0, 40)}" should not carry ↗`);
+    }
+    for (const match of html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)) {
+      assert.doesNotMatch(match[1], /[↗→]/, `${page}: button "${match[1].trim().slice(0, 40)}" should not carry an arrow`);
+    }
+  }
+});
+
+test('corner radius comes from one family: 6px, 12px, pill or circle', () => {
+  const allowed = new Set(['0', '6px', '12px', '999px', '50%', 'inherit']);
+  for (const sheet of readdirSync(root).filter(name => name.endsWith('.css'))) {
+    const css = readFileSync(new URL(sheet, root), 'utf8');
+    for (const match of css.matchAll(/border-radius:\s*([^;}!]+)/g)) {
+      const value = match[1].trim();
+      if (/var\(|max\(/.test(value)) continue;
+      for (const part of value.split(/\s+/)) assert.ok(allowed.has(part), `${sheet}: border-radius ${value}`);
+    }
+  }
 });

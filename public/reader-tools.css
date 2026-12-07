@@ -1,4 +1,4 @@
-.reader-page-nav, .reader-actions {
+.reader-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -24,7 +24,7 @@
   margin-block: 1rem;
   padding: 1rem;
   border: 1px solid var(--line, currentColor);
-  border-radius: .75rem;
+  border-radius: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -43,7 +43,7 @@
   margin-block: .65rem 1rem;
   padding: .75rem 1rem;
   border-inline-start: 2px solid currentColor;
-  font-size: .9rem;
+  font-size: 15px;
 }
 
 .reader-freshness p {

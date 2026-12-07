@@ -55,14 +55,11 @@
     <script type="module" src="/ask.js"></script>
     <script type="module" src="/globe-home.js"></script>
     <script type="module" src="/command-center.js"></script>
-    <script type="module" src="/signal-orb.js"></script>
     <link rel="stylesheet" href="/system.css" />
     <link rel="stylesheet" href="/command.css" />
-    <link rel="stylesheet" href="/orbital.css" />
     <link rel="stylesheet" href="/signature.css" />
   <script defer src="/system.js"></script>
   <script defer src="/ambient.js"></script>
-  <script defer src="/orbital.js"></script>
 </head>
   <body>
     <a class="skip" href="#reading-room">Skip to stories</a>
@@ -104,14 +101,14 @@
         <details class="sidebar-more">
         <summary>More from Informa</summary>
         <div class="sidebar-section">
-          <a class="sidebar-secondary" href="/inbox.html">Inbox ↗</a>
-          <a class="sidebar-secondary" href="/research.html">Research Desk ↗</a>
-          <a class="sidebar-secondary" href="/trackers.html">Trackers ↗</a>
-          <a class="sidebar-secondary" href="/recap.html">This week in tech ↗</a>
-          <a class="sidebar-secondary" href="/technologies">Technology trackers ↗</a>
-          <a class="sidebar-secondary" href="/curiosity.html#curiosity-media">Podcasts &amp; videos ↗</a>
-          <a class="sidebar-secondary" href="/explore.html">Explore technology coverage ↗</a>
-          <a class="sidebar-secondary" href="/projects.html">Research projects ↗</a>
+          <a class="sidebar-secondary" href="/inbox.html">Inbox</a>
+          <a class="sidebar-secondary" href="/research.html">Research Desk</a>
+          <a class="sidebar-secondary" href="/trackers.html">Trackers</a>
+          <a class="sidebar-secondary" href="/recap.html">This week in tech</a>
+          <a class="sidebar-secondary" href="/technologies">Technology trackers</a>
+          <a class="sidebar-secondary" href="/curiosity.html#curiosity-media">Podcasts &amp; videos</a>
+          <a class="sidebar-secondary" href="/explore.html">Explore technology coverage</a>
+          <a class="sidebar-secondary" href="/projects.html">Research projects</a>
           <h2>Explore topics</h2>
           <div id="sidebar-topics" class="workspace-links" role="group" aria-label="Explore topics"></div>
         </div>
@@ -122,11 +119,11 @@
         </div>
         </details>
         <div class="sidebar-footer">
-          <a href="/sources.html">Source directory <span aria-hidden="true">↗</span></a>
-          <a href="/feeds.html">RSS feeds <span aria-hidden="true">↗</span></a>
-          <a href="/contribute.html">For authors <span aria-hidden="true">↗</span></a>
-          <a href="/privacy.html">Privacy &amp; controls <span aria-hidden="true">↗</span></a>
-          <a href="/about.html">About Informa AI <span aria-hidden="true">↗</span></a>
+          <a href="/sources.html">Source directory</a>
+          <a href="/feeds.html">RSS feeds</a>
+          <a href="/contribute.html">For authors</a>
+          <a href="/privacy.html">Privacy &amp; controls</a>
+          <a href="/about.html">About Informa AI</a>
           <button type="button" class="sidebar-secondary install-app" data-install-app hidden>Install the app</button>
         </div>
       </aside>
@@ -134,6 +131,7 @@
         <section id="command-deck" class="desk-masthead command-deck" aria-labelledby="hero-title">
           <div class="deck-copy"><time id="edition-date" class="edition-date"></time>
             <h1 id="hero-title">The technology desk.</h1>
+            <div id="edition-coverage" class="edition-coverage" hidden></div>
             <p>Global technology news, research, and releases, with the sources behind each story.</p>
             <div class="edition-entry" aria-label="Start reading">
               <a id="edition-start" class="button primary" href="/#reading-room?view=briefing" data-edition-view="briefing">Read today’s brief</a>
@@ -145,31 +143,14 @@
               <div id="edition-interest-options" class="edition-entry"></div>
               <p id="edition-interest-status" class="small" role="status">Optional. Your choices stay in this browser.</p>
             </fieldset>
+            <p id="deck-status" class="deck-status" hidden></p>
             <p id="edition-freshness" class="edition-freshness" hidden></p>
             <ul id="signal-regions" class="signal-globe-regions" aria-label="Browse stories by publisher region"></ul>
-            <dl id="deck-telemetry" class="deck-telemetry" hidden>
-              <div class="deck-stat" hidden><dt>Stories · 24 h</dt><dd data-stat="stories">0</dd></div>
-              <div class="deck-stat" hidden><dt>Publishers</dt><dd data-stat="publishers">0</dd></div>
-              <div class="deck-stat" hidden><dt>Regions reporting</dt><dd data-stat="regions">0</dd></div>
-              <div class="deck-stat" hidden><dt>Feeds tracked</dt><dd data-stat="feeds">0</dd></div>
-            </dl>
           </div>
 
           <div id="signal-globe" class="signal-globe">
             <canvas class="signal-globe-canvas" aria-hidden="true"></canvas>
             <p class="signal-globe-tip" aria-hidden="true" hidden></p>
-            <span id="deck-beam" class="deck-beam" aria-hidden="true" hidden></span>
-            <div id="deck-transmission" class="deck-transmission" role="group" aria-label="Featured headline" hidden>
-              <span class="deck-transmission-region"></span>
-              <a class="deck-transmission-link" href="/" target="_blank" rel="noopener noreferrer"></a>
-              <span class="deck-transmission-meta"></span>
-            </div>
-          </div>
-          <div id="edition-coverage" class="edition-coverage" hidden></div>
-          <div id="deck-wire" class="deck-wire" data-paused="false" hidden>
-            <span class="deck-wire-label"><span class="deck-wire-dot" aria-hidden="true"></span>Live wire</span>
-            <div class="deck-wire-track"></div>
-            <button id="deck-wire-toggle" class="deck-wire-toggle" type="button" aria-pressed="false" aria-label="Pause live wire"><span class="deck-wire-toggle-text">Pause</span></button>
           </div>
         </section>
       <div class="desk-layout">
@@ -207,7 +188,7 @@
                 <p id="updated" class="small" hidden></p>
                 <p id="next-source-sweep" class="small" hidden></p>
                 <div id="source-health-list"></div>
-                <a href="/sources.html">See all sources ↗</a>
+                <a href="/sources.html">See all sources</a>
               </div>
             </div>
           </div>
@@ -219,7 +200,7 @@
               <button id="view-feed" type="button" aria-pressed="true">All stories</button>
               <button id="view-for-you" type="button" aria-pressed="false">For You</button>
               <button id="view-saved" type="button" aria-pressed="false">Saved <span id="saved-count" hidden></span></button>
-              <a href="/inbox.html">Inbox <span aria-hidden="true">↗</span></a>
+              <a href="/inbox.html">Inbox</a>
             </div>
             <div class="reading-stream-actions">
               <span id="story-keyboard-hints" class="keyboard-hints" title="When a story has focus, use J and K to browse, P to pin, and S to save."><kbd>J</kbd>/<kbd>K</kbd> browse · <kbd>P</kbd> pin · <kbd>S</kbd> save</span>
@@ -462,7 +443,7 @@
           <section id="video-picks" class="video-picks" aria-labelledby="video-picks-title" hidden>
             <div class="video-picks-heading">
               <h3 id="video-picks-title">Tech news video picks</h3>
-              <a href="/?view=feed&amp;kind=podcast&amp;window=7d#reading-room">Browse podcasts →</a>
+              <a href="/?view=feed&amp;kind=podcast&amp;window=7d#reading-room">Browse podcasts</a>
             </div>
             <ul>
               <li>
@@ -478,9 +459,9 @@
           <div class="results-line" id="story-results-line">
             <div class="reading-result-context">
               <p id="news-status" role="status" aria-live="polite">Loading stories…</p>
-              <button id="archive-search" class="text-button" type="button" hidden>Search the technology archive →</button>
+              <button id="archive-search" class="text-button" type="button" hidden>Search the technology archive</button>
               <button id="reset-filters" type="button" class="text-button" hidden>Reset filters</button>
-              <button id="brief-from-view" type="button" class="text-button" hidden>Build a brief for this view <span aria-hidden="true">↗</span></button>
+              <button id="brief-from-view" type="button" class="text-button" hidden>Build a brief for this view</button>
               <button id="export-saved-md" type="button" class="text-button" hidden>Export Markdown</button>
               <button id="pin-all-saved" type="button" class="text-button" hidden>Pin all to brief</button>
             </div>
@@ -666,7 +647,7 @@
 
                 <div class="build-actions">
                   <button id="generate" class="button primary full" type="submit">
-                    Generate preview <span aria-hidden="true">→</span>
+                    Generate preview
                   </button>
                   <p id="config-note" class="small">The brief links to the original sources.</p>
                   <ol id="generation-stages" class="generation-stages" hidden aria-label="Brief preparation progress">
@@ -718,7 +699,7 @@
                         <input id="preview-subscribe" type="checkbox" />
                         <span>Also send a daily brief at 8 AM in my local time</span>
                       </label>
-                      <button id="send" type="submit" class="button primary">Send to my inbox ↗</button>
+                      <button id="send" type="submit" class="button primary">Send to my inbox</button>
                     </form>
                     <form id="webhook-form" hidden>
                       <div>
@@ -758,7 +739,7 @@
         <section class="ask-panel ask-panel-below" data-ask aria-labelledby="home-ask-title">
           <div class="ask-actions">
             <h2 id="home-ask-title">Ask Informa</h2>
-            <a href="/ask.html" class="text-button">Open Ask Informa ↗</a>
+            <a href="/ask.html" class="text-button">Open Ask Informa</a>
           </div>
           <form method="post" action="/api/ask">
             <fieldset class="ask-mode" data-ask-mode>
@@ -803,7 +784,7 @@
         <div id="curiosity-cards" aria-live="polite" aria-busy="true">
           <p class="curiosity-empty">Loading Curiosity Cards…</p>
         </div>
-        <a class="curiosity-explore" href="/curiosity.html">Explore the full collection by theme <span aria-hidden="true">→</span></a>
+        <a class="curiosity-explore" href="/curiosity.html">Explore the full collection by theme</a>
       </section>
         <div id="trending-bar" class="trending-bar" aria-label="Trending Topics" hidden>
           <span class="trending-title">On the radar</span>
@@ -878,7 +859,7 @@
       <strong id="pinned-bar-count">0 stories pinned</strong
       ><button id="pinned-clear" class="text-button" type="button">Clear</button
       ><button id="pinned-build" class="button primary" type="button">
-        Build with these ↗
+        Build with these
       </button>
     </div>
     <button
@@ -977,7 +958,7 @@
           <span id="dossier-index" class="dossier-counter"></span>
           <div class="dossier-nav-arrows" role="group" aria-label="Browse stories">
             <button id="dossier-prev" class="dossier-nav-btn" type="button" aria-label="Previous story (Left arrow)">←</button>
-            <button id="dossier-next" class="dossier-nav-btn" type="button" aria-label="Next story (Right arrow)">→</button>
+            <button id="dossier-next" class="dossier-nav-btn" type="button" aria-label="Next story (Right arrow)"></button>
           </div>
         </div>
         <button id="dossier-close" class="dialog-close" type="button" aria-label="Close story details">×</button>
@@ -1028,7 +1009,7 @@
           <button id="dossier-follow-publication" class="button secondary" type="button" aria-pressed="false">Follow publication</button>
           <button id="dossier-listen-btn" class="button secondary" type="button">Listen</button>
           <button id="dossier-share-btn" class="button secondary" type="button" aria-label="Share story">
-            Share ↗
+            Share
           </button>
           <a id="dossier-discussion" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Join discussion ↗</a>
           <button id="dossier-font-btn" class="button secondary" type="button" aria-label="Toggle reading font size" aria-pressed="false">
@@ -1043,7 +1024,7 @@
           </div>
         </details>
         <p id="dossier-feedback" class="status" role="status"></p>
-        <a id="dossier-development" class="text-button" hidden>View story timeline ↗</a>
+        <a id="dossier-development" class="text-button" hidden>View story timeline</a>
         <div id="dossier-impact"></div>
         <div class="dossier-layers">
           <details id="dossier-highlights" class="dossier-section dossier-highlights" hidden>
@@ -1059,7 +1040,7 @@
             <div id="dossier-english-preview" hidden></div>
             <div id="dossier-full-body" class="dossier-full-body" hidden></div>
             <p id="dossier-reading-notice" class="dossier-reading-notice">Publisher-supplied excerpt. Read the original for the complete article, images, and any subscriber content.</p>
-            <a id="dossier-research" class="text-button" href="/research.html">Analyze this story and its coverage ↗</a>
+            <a id="dossier-research" class="text-button" href="/research.html">Analyze this story and its coverage</a>
           </section>
           <section id="dossier-why-section" class="dossier-section dossier-why-box" hidden>
             <h3 class="dossier-section-title">Why it matters</h3>
@@ -1085,8 +1066,8 @@
               <div><dt>Publisher region</dt><dd id="dossier-audit-region"></dd></div>
               <div id="dossier-indexed-by-row" hidden><dt>Also indexed by</dt><dd id="dossier-indexed-by"></dd></div>
             </dl>
-            <a id="dossier-topic-link" hidden>Browse more on this topic <span aria-hidden="true">→</span></a>
-            <a id="dossier-contribute" class="dossier-contribute-link">Own this article? Offer full-text reading permission →</a>
+            <a id="dossier-topic-link" hidden>Browse more on this topic</a>
+            <a id="dossier-contribute" class="dossier-contribute-link">Own this article? Offer full-text reading permission</a>
             <div id="dossier-references" hidden>
               <h3 class="dossier-section-title">References supplied by the publisher</h3>
               <p class="muted">Links from the feed excerpt; their contents have not been independently verified.</p>
@@ -1141,7 +1122,7 @@
             <button id="coverage-compare" type="button" aria-pressed="true">Compare</button>
             <button id="coverage-timeline" type="button" aria-pressed="false">Timeline</button>
           </div>
-          <a id="coverage-archive" class="text-button">Search the archive →</a>
+          <a id="coverage-archive" class="text-button">Search the archive</a>
         </div>
         <ol id="coverage-dialog-sources" class="coverage-comparison" aria-label="Publisher coverage"></ol>
       </div>

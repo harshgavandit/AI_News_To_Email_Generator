@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { orbitalPosition, orbitals, ringAround, shortestAngle, toVector } from '../../public/globe.js';
-import { pickTransmissions, relativeAge, renderWire, safeLink } from '../../public/command-center.js';
+import { deckStatus, relativeAge, safeLink } from '../../public/command-center.js';
 
 const root = new URL('../../public/', import.meta.url);
 
@@ -26,29 +26,13 @@ test('globe motion helpers: shortest turns, ripples on the surface and bounded o
   }
 });
 
-test('transmissions use one safe headline per publisher and alternate regions, including Global', () => {
-  const articles = [
-    { id: 1, title: 'EU chip rules', url: 'https://a.example/1', publisher: 'A', region_id: 'EU' },
-    { id: 2, title: 'Second from A', url: 'https://a.example/2', publisher: 'A', region_id: 'EU' },
-    { id: 3, title: 'Lagos fintech', url: 'https://b.example/3', publisher: 'B', region_id: 'Africa' },
-    { id: 4, title: 'Bad link', url: 'javascript:alert(1)', publisher: 'C', region_id: 'NA' },
-    { id: 5, title: 'No region', url: 'https://d.example/5', publisher: 'D', region_id: 'Moon' },
-    { id: 6, title: 'Paris AI lab', url: 'https://e.example/6', publisher: 'E', region_id: 'EU' },
-    { id: 7, title: '   ', url: 'https://f.example/7', publisher: 'F', region_id: 'NA' },
-    { id: 8, title: 'Insecure', url: 'http://g.example/8', publisher: 'G', region_id: 'APAC' },
-  ];
-  const picked = pickTransmissions(articles);
-  assert.deepEqual(picked.map((item) => item.id), ['1', '3', '5', '6']);
-  assert.equal(picked[1].region, 'Africa');
-  assert.equal(picked[2].region, 'Global', 'stories without a regional hub ride the wire as Global');
+test('the deck status is one plain sentence about today\'s coverage', () => {
+  assert.equal(deckStatus({ stories: 1664, publishers: 184, regions: 6 }), '1,664 stories from 184 publishers across 6 regions in the last 24 hours.');
+  assert.equal(deckStatus({ stories: 12, publishers: 1, regions: 1 }), '12 stories from 1 publisher in the last 24 hours.');
+  assert.equal(deckStatus({ stories: 40 }), '40 stories in the last 24 hours.');
+  assert.equal(deckStatus({ stories: 0, publishers: 3 }), '');
   assert.equal(safeLink('https://user:pw@x.example/'), '');
-  assert.equal(pickTransmissions(null).length, 0);
-  const ranked = pickTransmissions([
-    { id: 'r', title: 'Release v1.2', url: 'https://r.example/', publisher: 'R', coverage: 'release' },
-    { id: 'h', title: 'Ask HN', url: 'https://h.example/', publisher: 'H', coverage: 'discussion' },
-    { id: 'n', title: 'Reported story', url: 'https://n.example/', publisher: 'N', coverage: 'reporting' },
-  ]);
-  assert.deepEqual(ranked.map((item) => item.id), ['n', 'h'], 'reporting first, release notes left to the feed');
+  assert.equal(safeLink('https://x.example/a'), 'https://x.example/a');
 });
 
 test('relative ages stay readable across the day boundary', () => {
@@ -59,37 +43,16 @@ test('relative ages stay readable across the day boundary', () => {
   assert.equal(relativeAge('not a date', now), '');
 });
 
-test('the live wire is a real list of publisher links with an inert looping copy', () => {
-  const dom = new JSDOM('<div id="deck-wire" hidden><div class="deck-wire-track"></div></div>');
-  globalThis.document = dom.window.document;
-  try {
-    const wire = dom.window.document.getElementById('deck-wire');
-    renderWire(wire, [
-      { id: '1', title: 'Chip rules <b>tighten</b>', url: 'https://a.example/1', publisher: 'A', region: 'EU', published: '' },
-      { id: '2', title: 'Lagos fintech', url: 'https://b.example/2', publisher: 'B', region: 'Africa', published: '' },
-    ]);
-    assert.equal(wire.hidden, false);
-    const [list, echo] = wire.querySelectorAll('ul');
-    assert.equal(list.getAttribute('aria-label'), 'Latest headlines');
-    assert.equal(echo.getAttribute('aria-hidden'), 'true');
-    const links = [...list.querySelectorAll('a')];
-    assert.deepEqual(links.map((a) => a.href), ['https://a.example/1', 'https://b.example/2']);
-    assert.ok(links.every((a) => a.target === '_blank' && /noopener/.test(a.rel)));
-    assert.match(links[0].textContent, /Chip rules <b>tighten<\/b>/, 'titles are text, never markup');
-    assert.equal(list.querySelector('b'), null);
-    assert.ok([...echo.querySelectorAll('a')].every((a) => a.tabIndex === -1));
-    renderWire(wire, []);
-    assert.equal(wire.hidden, true);
-  } finally { delete globalThis.document; dom.window.close(); }
-});
-
 test('the homepage carries the deck markup and loads the deck after the globe', () => {
   const html = readFileSync(new URL('index.html', root), 'utf8');
-  for (const id of ['command-deck', 'deck-telemetry', 'deck-transmission', 'deck-beam', 'deck-wire', 'deck-wire-toggle']) {
+  for (const id of ['command-deck', 'signal-globe', 'deck-status', 'edition-coverage']) {
     assert.match(html, new RegExp(`id="${id}"`), `index.html needs #${id}`);
   }
+  // The front page leads with the news: no ticker, floating headline cards or stat tiles.
+  for (const id of ['deck-telemetry', 'deck-transmission', 'deck-beam', 'deck-wire']) {
+    assert.doesNotMatch(html, new RegExp(`id="${id}"`), `#${id} was removed from the front page`);
+  }
   assert.ok(html.indexOf('/globe-home.js') < html.indexOf('/command-center.js'));
-  assert.match(html, /id="deck-wire-toggle"[^>]*aria-pressed="false"/);
 });
 
 function ambientPage({ reduce = false, stored = null, width = 1280 } = {}) {
@@ -105,30 +68,23 @@ function ambientPage({ reduce = false, stored = null, width = 1280 } = {}) {
   return dom;
 }
 
-test('ambient layer: one motion switch, honouring system settings and the stored choice', () => {
+test('motion setting: follows system settings and a stored choice, with no on-page control', () => {
   let dom = ambientPage();
   let { document } = dom.window;
-  const button = document.getElementById('motion-toggle');
-  assert.ok(button && button.parentElement.classList.contains('site-tools'));
+  assert.equal(document.getElementById('motion-toggle'), null, 'nothing moves on its own, so no pause control');
   assert.equal(document.documentElement.dataset.motion, 'on');
-  assert.equal(button.getAttribute('aria-pressed'), 'false');
   const seen = [];
   dom.window.informaMotion.onChange((on) => seen.push(on));
-  button.click();
+  dom.window.informaMotion.set(false);
   assert.equal(document.documentElement.dataset.motion, 'off');
-  assert.equal(button.getAttribute('aria-label'), 'Play animations');
   assert.equal(dom.window.localStorage.getItem('informa-motion'), 'off');
   assert.deepEqual(seen, [false]);
   dom.window.close();
 
   dom = ambientPage({ reduce: true });
-  assert.equal(dom.window.document.documentElement.dataset.motion, 'off', 'reduced-motion readers start paused');
+  assert.equal(dom.window.document.documentElement.dataset.motion, 'off', 'reduced-motion readers start still');
   dom.window.close();
   dom = ambientPage({ reduce: true, stored: 'on' });
   assert.equal(dom.window.document.documentElement.dataset.motion, 'on', 'an explicit choice wins');
-  dom.window.close();
-  dom = ambientPage({ width: 390 });
-  ({ document } = dom.window);
-  assert.equal(document.getElementById('motion-toggle').parentElement, document.body, 'narrow screens float the switch');
   dom.window.close();
 });

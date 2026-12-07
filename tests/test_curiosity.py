@@ -1101,7 +1101,7 @@ def test_card_pages_are_server_rendered_escaped_and_listed_in_the_cards_sitemap(
     ld = html.split('<script type="application/ld+json">')[1].split("</script>")[0]
     assert _json.loads(ld)["@type"] == "Article"
     sheets = [line.split('href="/')[1].split('"')[0] for line in html.splitlines() if 'rel="stylesheet"' in line]
-    assert sheets[-4:] == ["system.css", "command.css", "orbital.css", "signature.css"]
+    assert sheets[-3:] == ["system.css", "command.css", "signature.css"]
     missing = client.get("/cards/no-such-card")
     assert missing.status_code == 404 and 'content="noindex"' in missing.text
     sitemap = client.get("/sitemap-cards.xml")
