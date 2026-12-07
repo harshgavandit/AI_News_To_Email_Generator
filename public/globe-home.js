@@ -23,7 +23,9 @@ export function mountSignalGlobe(root = document) {
   if (host.signalGlobe) return host.signalGlobe;  // Mount once, even if called again.
   const canvas = host.querySelector("canvas");
   const tip = host.querySelector(".signal-globe-tip");
-  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const reducedMotion = () => window.informaMotion
+    ? !window.informaMotion.allowed()
+    : window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   const number = new Intl.NumberFormat();
   const buttons = new Map();
   const noun = host.dataset.noun || "in this view";
@@ -52,7 +54,7 @@ export function mountSignalGlobe(root = document) {
   let globe = null;
   try {
     globe = canvas ? createGlobe(canvas, {
-      reduceMotion: reduce,
+      reduceMotion: reducedMotion(),
       onSelect: (hub) => choose(hub.id),
       onHover: (hub, x, y) => {
         if (!tip) return;
@@ -66,6 +68,7 @@ export function mountSignalGlobe(root = document) {
     }) : null;
   } catch { globe = null; }
   host.classList.toggle("is-live", Boolean(globe));
+  window.informaMotion?.onChange((on) => globe?.setMotion(on));
 
   function choose(id) {
     const next = select.value === id ? "" : id;
@@ -73,7 +76,7 @@ export function mountSignalGlobe(root = document) {
     select.value = next;
     select.dispatchEvent(new Event("change", { bubbles: true }));
     if (next) globe?.focus(next);
-    document.getElementById(results)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    document.getElementById(results)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   }
 
   function sync() {
@@ -97,6 +100,6 @@ export function mountSignalGlobe(root = document) {
 }
 
 if (typeof document !== "undefined" && document.getElementById("signal-globe")) {
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mountSignalGlobe());
-  else mountSignalGlobe();
+  if (window.informaMotion || document.readyState === "complete") mountSignalGlobe();
+  else document.addEventListener("DOMContentLoaded", () => mountSignalGlobe(), { once: true });
 }

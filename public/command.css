@@ -1,10 +1,6 @@
 /* ==========================================================================
    Informa AI — Command layer.
-   The immersive pass on top of the Signal Atlas design system: the homepage
-   command deck (telemetry, transmissions, live wire), the ambient signal network,
-   scroll-driven depth, cinematic page transitions and spring-loaded controls.
-   Every effect is decorative: headlines, summaries and publisher links read the
-   same with motion off, in forced colours, in print and without JavaScript.
+   Homepage globe and headline ticker, plus motion controls and Brief Builder transitions.
    ========================================================================== */
 
 :root {
@@ -84,6 +80,56 @@
   content: ""; position: absolute; inset: -2%; border-radius: 50%; pointer-events: none;
   border: 1px dashed #7dd3fc2e; outline: 1px solid #7dd3fc14; outline-offset: 18px;
 }
+/* These selectors only turn on when the resolved motion preference allows it. */
+.command-deck[data-globe-spinning] .signal-globe.is-live::after { animation: deck-orbit 120s linear infinite !important; }
+@keyframes deck-orbit { to { transform: rotate(360deg); } }
+
+.deck-live:not([hidden]) {
+  position: relative; z-index: 2; grid-column: 1 / -1; grid-row: 3;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  border-top: 1px solid #7dd3fc38; padding: 8px 0;
+}
+.deck-wire:not([hidden]) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
+}
+.deck-wire h2 {
+  display: flex; align-items: center; gap: 7px; margin: 0; color: #7de8f5;
+  font: 700 13px/1.4 var(--font-ui); white-space: nowrap;
+}
+.deck-wire h2::before {
+  content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: currentColor;
+}
+.deck-motion {
+  grid-column: 2; justify-self: end; min-height: 40px; padding: 0 10px;
+  border: 1px solid #7591b5; border-radius: 6px; background: #0e2345;
+  color: #eaf4ff; font: 650 13px/1.2 var(--font-ui); cursor: pointer;
+}
+.deck-motion:hover { border-color: #7de8f5; }
+.deck-wire-viewport { min-width: 0; overflow-x: auto; container-type: inline-size; }
+.deck-wire-track { display: flex; inline-size: max-content; }
+.deck-wire-list { display: flex; margin: 0; padding: 0; list-style: none; min-inline-size: 100cqw; }
+.deck-wire-list li { display: flex; flex: 1 0 clamp(220px, 27vw, 360px); }
+.deck-wire-list a {
+  display: grid; align-content: center; gap: 2px; flex: 1; min-width: 0; padding: 7px 12px;
+  border-inline-start: 1px solid #7dd3fc38; color: #eaf4ff; text-decoration: none;
+}
+.deck-wire-list a:focus-visible, .deck-motion:focus-visible { outline: 2px solid #7de8f5; outline-offset: -2px; }
+.deck-wire-headline {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  overflow-wrap: anywhere; font: 650 14px/1.35 var(--font-ui);
+}
+.deck-wire-list a:hover .deck-wire-headline { text-decoration: underline; }
+.deck-wire-publisher { color: #b9cce5; font-size: 13px; overflow-wrap: anywhere; }
+.deck-wire-list[aria-hidden] { display: none; }
+:root[data-motion="on"] .deck-wire[data-loop] .deck-wire-viewport:not(:has(a:focus-visible)) { overflow: hidden; }
+:root[data-motion="on"] .deck-wire[data-loop] .deck-wire-viewport:not(:has(a:focus-visible)) .deck-wire-list[aria-hidden] { display: flex; }
+:root[data-motion="on"] .deck-wire[data-loop] .deck-wire-viewport:not(:has(a:focus-visible)) .deck-wire-track {
+  animation: deck-headlines var(--wire-duration) linear infinite var(--wire-play-state, paused) !important;
+}
+:root[data-motion="on"] .deck-wire[data-running] .deck-wire-viewport:not(:hover):not(:has(a:focus-visible)) .deck-wire-track {
+  --wire-play-state: running;
+}
+@keyframes deck-headlines { to { transform: translateX(-50%); } }
 
 @media (max-width: 1100px) {
   .command-deck { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; min-height: 0; }
@@ -103,6 +149,10 @@
   .command-deck .signal-globe { --globe-size: 180px; right: -65px; top: -24px; }
   .command-deck .edition-entry { margin-block: 9px; }
   .command-deck .edition-coverage { padding: 12px 14px; }
+  .deck-live:has(.deck-wire:not([hidden])) { display: block; }
+  .deck-wire:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .deck-wire h2 { min-height: 40px; padding-inline-end: 120px; }
+  .deck-wire:not([hidden]) + .deck-motion { position: absolute; inset: 8px 0 auto auto; }
 }
 
 /* ==========================================================================
@@ -132,5 +182,6 @@
   .preview-empty::after { display: none !important; }
 }
 @media print {
+  .deck-live { display: none !important; }
   .story, .priority-signals, .curiosity-card { animation: none !important; opacity: 1 !important; translate: none !important; rotate: none !important; scale: none !important; }
 }

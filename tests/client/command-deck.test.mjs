@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { orbitalPosition, orbitals, ringAround, shortestAngle, toVector } from '../../public/globe.js';
-import { deckStatus, relativeAge, safeLink } from '../../public/command-center.js';
+import { deckStatus, pickWireStories, relativeAge, renderWire, safeLink } from '../../public/command-center.js';
 
 const root = new URL('../../public/', import.meta.url);
 
@@ -45,14 +45,41 @@ test('relative ages stay readable across the day boundary', () => {
 
 test('the homepage carries the deck markup and loads the deck after the globe', () => {
   const html = readFileSync(new URL('index.html', root), 'utf8');
-  for (const id of ['command-deck', 'signal-globe', 'deck-status', 'edition-coverage']) {
+  for (const id of ['command-deck', 'signal-globe', 'deck-status', 'edition-coverage', 'deck-wire', 'motion-toggle']) {
     assert.match(html, new RegExp(`id="${id}"`), `index.html needs #${id}`);
   }
-  // The front page leads with the news: no ticker, floating headline cards or stat tiles.
-  for (const id of ['deck-telemetry', 'deck-transmission', 'deck-beam', 'deck-wire']) {
+  for (const id of ['deck-telemetry', 'deck-transmission', 'deck-beam']) {
     assert.doesNotMatch(html, new RegExp(`id="${id}"`), `#${id} was removed from the front page`);
   }
   assert.ok(html.indexOf('/globe-home.js') < html.indexOf('/command-center.js'));
+});
+
+test('live news renders only safe and distinct publisher links and one keyboard focus target per story', () => {
+  const dom = new JSDOM(readFileSync(new URL('index.html', root), 'utf8'));
+  try {
+    const wire = dom.window.document.getElementById('deck-wire');
+    const stories = pickWireStories([
+      { title: '<b>Chip industry report</b>', url: 'https://news.example/chips', publisher: 'News' },
+      { title: 'Second story from the same publisher', url: 'https://news.example/cloud', publisher: 'NEWS' },
+      { title: 'Syndicated link', url: 'https://news.example/chips', publisher: 'Syndicator' },
+      { title: 'Unsafe link', url: 'javascript:alert(1)', publisher: 'Unsafe' },
+      { title: 'Release notes', url: 'https://updates.example/releases', publisher: 'Updates', coverage: 'release' },
+      { title: 'Architecture discussion', url: 'https://engineering.example/post', publisher: 'Engineering' },
+    ]);
+    assert.equal(stories.length, 2);
+    renderWire(wire, stories);
+    assert.equal(wire.hidden, false);
+    assert.equal(wire.hasAttribute('data-loop'), true);
+    assert.equal(wire.querySelector('b'), null);
+    assert.equal(wire.querySelector('.deck-wire-headline').textContent, '<b>Chip industry report</b>');
+    assert.deepEqual([...wire.querySelectorAll('a:not([tabindex="-1"])')].map(a => a.href), stories.map(story => story.url));
+    assert.equal(wire.querySelectorAll('[aria-hidden="true"] a[tabindex="-1"]').length, 2);
+    renderWire(wire, stories.slice(0, 1));
+    assert.equal(wire.hasAttribute('data-loop'), false);
+    assert.equal(wire.querySelectorAll('a').length, 1);
+    renderWire(wire, []);
+    assert.equal(wire.hidden, true);
+  } finally { dom.window.close(); }
 });
 
 function ambientPage({ reduce = false, stored = null, width = 1280 } = {}) {
@@ -68,10 +95,9 @@ function ambientPage({ reduce = false, stored = null, width = 1280 } = {}) {
   return dom;
 }
 
-test('motion setting: follows system settings and a stored choice, with no on-page control', () => {
+test('motion setting follows system settings and a stored choice', () => {
   let dom = ambientPage();
   let { document } = dom.window;
-  assert.equal(document.getElementById('motion-toggle'), null, 'nothing moves on its own, so no pause control');
   assert.equal(document.documentElement.dataset.motion, 'on');
   const seen = [];
   dom.window.informaMotion.onChange((on) => seen.push(on));

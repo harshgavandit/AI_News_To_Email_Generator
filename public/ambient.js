@@ -1,10 +1,8 @@
 "use strict";
 
 /*
- * Informa AI motion setting: one site-wide switch that the remaining animations check.
- * It follows the reader's system preference unless they chose otherwise on an earlier visit.
- * Motion on the site answers a reader's action (opening, expanding, turning the globe);
- * nothing moves on its own, so no on-page pause control is needed (WCAG 2.2.2).
+ * The homepage pause control and interactive animations share a motion preference.
+ * Follow the system preference until the reader makes an explicit choice.
  */
 (() => {
   const root = document.documentElement;
@@ -12,18 +10,24 @@
   const systemReduce = matchMedia("(prefers-reduced-motion: reduce)");
   const listeners = new Set();
   const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-  const stored = read();
+  let choice = read();
+
+  function apply(on) {
+    root.dataset.motion = on ? "on" : "off";
+    for (const listener of listeners) listener(on);
+  }
 
   const motion = {
     allowed: () => root.dataset.motion !== "off",
     set(on) {
-      root.dataset.motion = on ? "on" : "off";
-      try { localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* Private mode: keep for this page. */ }
-      for (const listener of listeners) listener(on);
+      choice = on ? "on" : "off";
+      try { localStorage.setItem(KEY, choice); } catch { /* Private mode: keep for this page. */ }
+      apply(on);
     },
     onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); },
   };
-  root.dataset.motion = stored === "on" || stored === "off" ? stored : systemReduce.matches ? "off" : "on";
-  systemReduce.addEventListener?.("change", (event) => { if (!read()) motion.set(!event.matches); });
+  if (choice !== "on" && choice !== "off") choice = null;
+  apply(choice === null ? !systemReduce.matches : choice === "on");
+  systemReduce.addEventListener?.("change", (event) => { if (choice === null) apply(!event.matches); });
   window.informaMotion = motion;
 })();

@@ -46,6 +46,58 @@ def seed_archive() -> None:
         event_intelligence.observe(store, row)  # type: ignore[no-untyped-call]
 
 
+def exercise_live_news(page: Page) -> None:
+    wire = page.get_by_role("region", name="Live news")
+    track = wire.locator(".deck-wire-track")
+    globe = page.locator("#signal-globe.is-live")
+    toggle = page.get_by_role("button", name="Resume motion")
+    expect(wire.get_by_role("link").first).to_contain_text("Sample cloud provider")
+    expect(toggle).to_be_visible()
+    expect(track).to_have_css("animation-name", "none")
+
+    toggle.click()
+    expect(track).to_have_css("animation-name", "deck-headlines")
+    expect(track).to_have_css("animation-play-state", "running")
+    if globe.count():
+        expect(page.locator("#command-deck")).to_have_attribute(
+            "data-globe-spinning", ""
+        )
+        assert globe.evaluate(
+            """async element => {
+                const globe = element.signalGlobe.globe;
+                const before = globe.project('EU').x;
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                return globe.project('EU').x !== before;
+            }"""
+        )
+    assert track.evaluate(
+        """async element => {
+            const animation = element.getAnimations()[0];
+            const startingTime = animation.currentTime;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            return animation.currentTime > startingTime;
+        }"""
+    )
+    wire.locator(".deck-wire-viewport").hover()
+    expect(track).to_have_css("animation-play-state", "paused")
+    links = wire.get_by_role("link")
+    links.first.press("Tab")
+    expect(links.nth(1)).to_be_focused()
+    expect(links.nth(1)).to_be_in_viewport()
+    expect(track).to_have_css("animation-name", "none")
+    page.get_by_role("button", name="Pause motion").click()
+    expect(track).to_have_css("animation-name", "none")
+    expect(page.locator("html")).to_have_attribute("data-motion", "off")
+    expect(page.locator("#command-deck[data-globe-spinning]")).to_have_count(0)
+
+    page.set_viewport_size({"width": 320, "height": 740})
+    expect(toggle).to_be_visible()
+    assert page.evaluate(
+        "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+    )
+    assert page.evaluate("localStorage.getItem('informa-motion')") == "off"
+
+
 def exercise_mobile_reading(page: Page) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.reload(wait_until="domcontentloaded")
@@ -54,7 +106,16 @@ def exercise_mobile_reading(page: Page) -> None:
     heading = page.get_by_role("heading", name="Catch up", exact=True)
     expect(heading).to_be_focused()
     expect(heading).to_be_in_viewport()
-    expect(page.locator("#home-catchup-results article h3").first).to_be_in_viewport()
+    card = page.locator("#home-catchup-results .catchup-card").first
+    expect(card.locator("h3")).to_be_in_viewport()
+    expect(card.locator(".catchup-card-head")).to_have_css("display", "flex")
+    expect(card.get_by_role("heading").get_by_role("button")).to_have_css(
+        "border-top-width", "0px"
+    )
+    expect(card.locator(".catchup-source-names")).to_have_css("display", "grid")
+    expect(card.locator(".catchup-read")).to_have_attribute(
+        "href", re.compile("^https://")
+    )
     assert page.evaluate(
         "document.querySelector('#reading-title').getBoundingClientRect().top "
         ">= document.querySelector('.site-header').getBoundingClientRect().bottom"
@@ -64,6 +125,9 @@ def exercise_mobile_reading(page: Page) -> None:
     assert page.evaluate(
         "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
     )
+    page.set_viewport_size({"width": 320, "height": 740})
+    assert card.evaluate("(card) => card.scrollWidth <= card.clientWidth")
+    page.set_viewport_size({"width": 390, "height": 844})
 
 
 def exercise_mobile_research(page: Page) -> None:
@@ -285,6 +349,7 @@ def main() -> None:
                             "#headlines-content, #signals-content"
                         ).get_by_text("Sample cloud provider")
                         expect(rail_copies).to_have_count(0)
+                        exercise_live_news(page)
                         exercise_mobile_reading(page)
                         page.get_by_role("button", name="Missing coverage?").click()
                         expect(
