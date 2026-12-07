@@ -72,7 +72,7 @@
   width: 100%;
   min-width: 0;
   min-height: 42px;
-  border-radius: 8px;
+  border-radius: 12px;
   font: 400 15px/1.35 var(--font-ui);
 }
 
@@ -84,7 +84,7 @@
   min-width: 0;
   margin-top: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface-bottom);
   box-shadow: inset 0 1px 0 var(--edge-highlight);
 }
@@ -96,7 +96,7 @@
   justify-content: space-between;
   min-height: 42px;
   padding: 7px 14px;
-  border-radius: 9px;
+  border-radius: 12px;
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
@@ -150,7 +150,7 @@
   margin-block: 0 20px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--subtle, var(--bg));
 }
 
@@ -180,7 +180,7 @@
   flex: 0 0 44px;
   min-height: 44px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   text-decoration: none;
 }
 
@@ -223,8 +223,8 @@
   text-align: center;
 }
 .preview-document { display: grid; place-items: center; width: 82px; height: 78px; margin-block-end: 3px; perspective: 320px; }
-.preview-document > span { position: relative; width: 48px; height: 61px; border: 1px solid var(--accent-line); border-radius: 7px; background: linear-gradient(150deg, var(--paper), var(--surface-bottom)); box-shadow: inset 0 1px 0 var(--edge-highlight), 4px 4px 0 var(--wash), 5px 5px 0 var(--accent-line), 0 12px 22px -9px #122f2670; transform: rotateY(-13deg) rotateZ(-6deg); transition: transform var(--motion-panel) var(--ease-out); }
-.preview-document > span::before { content: ""; position: absolute; top: 10px; inset-inline-start: 9px; width: 13px; height: 9px; border-radius: 2px; background: var(--green); }
+.preview-document > span { position: relative; width: 48px; height: 61px; border: 1px solid var(--accent-line); border-radius: 6px; background: linear-gradient(150deg, var(--paper), var(--surface-bottom)); box-shadow: inset 0 1px 0 var(--edge-highlight), 4px 4px 0 var(--wash), 5px 5px 0 var(--accent-line), 0 12px 22px -9px #122f2670; transform: rotateY(-13deg) rotateZ(-6deg); transition: transform var(--motion-panel) var(--ease-out); }
+.preview-document > span::before { content: ""; position: absolute; top: 10px; inset-inline-start: 9px; width: 13px; height: 9px; border-radius: 6px; background: var(--green); }
 .preview-document > span::after { content: ""; position: absolute; inset: 27px 9px auto; height: 3px; border-radius: 6px; background: var(--accent-line); box-shadow: 0 7px 0 var(--accent-line), 0 14px 0 var(--accent-line); }
 .preview-empty:focus-within .preview-document > span { transform: translateZ(9px) rotateY(0) rotateZ(0); }
 @media (hover: hover) and (pointer: fine) {
@@ -340,7 +340,7 @@
   min-width: 0;
   margin-bottom: 0;
   padding: clamp(16px, 2.8vw, 28px);
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-raised);
   overflow-wrap: anywhere;
 }
@@ -374,7 +374,7 @@
 #mail-dialog .status:not(:empty) {
   margin: 10px 0 0;
   padding: 9px 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--sage);
   color: var(--green);
   font-size: 13px;
@@ -393,7 +393,7 @@
   margin: auto;
   padding: clamp(18px, 4vw, 26px);
   overscroll-behavior: contain;
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: var(--shadow-overlay);
 }
 #mail-dialog[open] { animation: surface-enter var(--motion-panel) var(--ease-out); }
@@ -416,7 +416,7 @@
   flex: 0 0 44px;
   min-height: 44px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   color: var(--ink);
   font-size: 24px;
 }
@@ -472,7 +472,7 @@
     max-height: min(90dvh, 840px);
     margin-inline: auto;
     padding: 0 clamp(14px, 4vw, 24px) max(20px, env(safe-area-inset-bottom));
-    border-radius: 16px 16px 0 0;
+    border-radius: 12px 12px 0 0;
     overscroll-behavior: contain;
   }
 
@@ -501,7 +501,7 @@
     flex: 0 0 44px;
     min-height: 44px;
     padding: 0;
-    border-radius: 8px;
+    border-radius: 12px;
     color: var(--ink);
   }
 
@@ -525,7 +525,7 @@
     min-width: 18px;
     margin-left: 4px;
     padding: 1px 3px;
-    border-radius: 5px;
+    border-radius: 6px;
     background: var(--sage);
     color: var(--green);
   }

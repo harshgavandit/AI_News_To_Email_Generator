@@ -11,7 +11,7 @@
 .intelligence-citations { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .intelligence-citations li, .intelligence-actions .button { white-space: normal; }
 .intelligence-page form label { display: grid; gap: 4px; }
-.intelligence-page form textarea { box-sizing: border-box; width: 100%; min-height: 70px; resize: vertical; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 8px; }
+.intelligence-page form textarea { box-sizing: border-box; width: 100%; min-height: 70px; resize: vertical; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
 .intelligence-page form > * + * { margin-top: 9px; }
 .intelligence-page .research-panel > h2 { overflow-wrap: anywhere; }
 .intelligence-page details { margin-block: 10px; }

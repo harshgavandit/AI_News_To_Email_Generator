@@ -46,8 +46,8 @@
   --shadow-raised: 0 2px 4px #14291c06, 0 14px 32px -16px #14291c32;
   --shadow-overlay: 0 12px 32px #14291c18, 0 40px 100px -28px #14291c55;
   --shadow-focus: 0 0 0 3px var(--sage);
-  --radius-panel: 14px;
-  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-control: 6px;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --motion-fast: 160ms;
   --motion-panel: 220ms;
@@ -105,7 +105,7 @@ button:disabled, select:disabled, fieldset:disabled :is(input, textarea, button)
   .site-header { background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(12px); }
 }
 .site-header .brand { letter-spacing: -.055em; }
-.site-header .brand-icon { border-radius: 8px; transition: transform 240ms var(--ease-out); }
+.site-header .brand-icon { border-radius: 12px; transition: transform 240ms var(--ease-out); }
 .site-header .site-nav a { transition: color var(--motion-fast), border-color var(--motion-fast); }
 .site-header .site-nav a:hover { text-decoration: none; border-bottom-color: var(--accent-line); }
 .site-header .site-nav a[aria-current="page"] { border-bottom-color: var(--green); }
@@ -123,7 +123,7 @@ button:disabled, select:disabled, fieldset:disabled :is(input, textarea, button)
 .site-footer::before { content: ""; position: absolute; inset: -1px 0 auto auto; width: 38px; height: 2px; background: var(--accent-line); }
 .site-footer a { text-underline-offset: 4px; }
 .site-footer p { margin: 0; }
-.skip { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-raised); }
+.skip { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-raised); }
 :is(dialog[open], .saved-views-panel, .source-popover) { box-shadow: var(--shadow-overlay); }
 dialog[open]:not(.dossier-drawer) { animation: surface-enter var(--motion-panel) var(--ease-out); }
 summary { list-style-position: inside; }

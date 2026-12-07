@@ -24,7 +24,7 @@
   margin-block: 1rem;
   padding: 1rem;
   border: 1px solid var(--line, currentColor);
-  border-radius: .75rem;
+  border-radius: 12px;
   overflow-wrap: anywhere;
 }
 

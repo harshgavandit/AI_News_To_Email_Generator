@@ -143,3 +143,15 @@ test('the ↗ mark is kept for links that open another site', () => {
     }
   }
 });
+
+test('corner radius comes from one family: 6px, 12px, pill or circle', () => {
+  const allowed = new Set(['0', '6px', '12px', '999px', '50%', 'inherit']);
+  for (const sheet of readdirSync(root).filter(name => name.endsWith('.css'))) {
+    const css = readFileSync(new URL(sheet, root), 'utf8');
+    for (const match of css.matchAll(/border-radius:\s*([^;}!]+)/g)) {
+      const value = match[1].trim();
+      if (/var\(|max\(/.test(value)) continue;
+      for (const part of value.split(/\s+/)) assert.ok(allowed.has(part), `${sheet}: border-radius ${value}`);
+    }
+  }
+});

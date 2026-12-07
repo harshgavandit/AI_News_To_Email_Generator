@@ -1,7 +1,7 @@
 .saved-views {
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--paper);
   box-shadow: var(--shadow-small);
 }
@@ -16,7 +16,7 @@
 .saved-views > summary {
   min-height: 44px;
   padding: 11px 14px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -68,7 +68,7 @@
   min-height: 44px;
   padding: 6px 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: none;
   text-align: start;
   overflow-wrap: anywhere;

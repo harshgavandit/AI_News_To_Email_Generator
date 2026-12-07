@@ -43,7 +43,7 @@
   min-height: 40px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--paper);
   color: var(--muted);
   font-size: 13px;
@@ -60,7 +60,7 @@
 .command-shortcuts-strip kbd {
   padding: 2px 5px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--paper);
   color: var(--ink);
   font: 600 13px var(--font-ui, system-ui);
@@ -83,7 +83,7 @@
 .command-dialog {
   width: min(600px, calc(100% - 28px));
   max-height: min(580px, calc(100dvh - 32px));
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 0;
 }
 
@@ -142,7 +142,7 @@
   align-items: center;
   min-height: 44px;
   padding: 8px 10px;
-  border-radius: 7px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 15px;
   font-weight: 550;
@@ -217,7 +217,7 @@
   min-height: 44px;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
   font-size: 16px;
@@ -240,7 +240,7 @@
 .dossier-headline:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 3px;
+  border-radius: 6px;
 }
 
 .dossier-byline {
@@ -305,7 +305,7 @@
   padding: 14px 16px;
   background: var(--surface-bottom);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -357,7 +357,7 @@
 .meta-pill {
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -373,7 +373,7 @@
   align-items: center;
   gap: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   background: linear-gradient(140deg, var(--surface-top), var(--surface-bottom));
   box-shadow: var(--shadow-overlay);
 }
@@ -413,7 +413,7 @@
   min-height: 44px;
   padding: 0 9px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--paper);
   color: var(--ink);
   font-size: 13px;
