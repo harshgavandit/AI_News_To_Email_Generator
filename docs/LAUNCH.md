@@ -8,7 +8,7 @@ The unified Inbox adds the `brief_monitor_delivery` table for per-watch mute and
 
 Readers opt in explicitly, can follow up to six queries, and can delete their background watches under Privacy & controls. Sessions expire after 30 days of browser inactivity, alerts expire after 14 days, and each inbox retains up to 60 alerts. A scheduler invocation checks at most 48 watches within a 30-second monitoring budget. Higher watch volume can lengthen the polling interval. Alert freshness also depends on the source's ingestion cadence and publisher availability. Source references include publisher names and original article links, and independent reporting on one development can be grouped under one alert.
 
-The Research Desk can download source notes as Markdown. It displays the cached AI edition when available and a labeled publisher-evidence edition while that generation is pending. Existing OpenAI settings and quota controls continue to power semantic search and synthesis. Background watches, source selection, and trend-window comparisons run without model calls.
+The Research Desk can download source notes as Markdown. The daily briefing shows selected publisher evidence. OpenAI settings and quota controls apply to reader-requested analysis and optional semantic search. Background watch matching, source selection, and trend-window comparisons use the archive and rules.
 
 ## Google Search
 
@@ -48,7 +48,7 @@ Global briefs use a five-minute cache and personal briefs use a 30-minute cache 
 
 The homepage’s Top Stories uses the last 72 hours of independent reporting and limits the number of candidates per publisher. Reviewed developing stories in `app/headlines.py` have links, an update timestamp, and an expiration. Review those summaries against the linked reporting when extending or updating them. After adding publishers in `app/sources.py`, the next sweep populates their stories. Verify checks in `/api/sources` and coverage in `/api/headlines`.
 
-Personalization uses feed titles and excerpts. The summarizer skips headlines without excerpts, reuses successful summaries from the archive, and falls back to publisher material if synthesis fails. The curator can rerank the selected unpinned stories. The preview keeps the original source, headline, and publication date throughout. Model requests use bounded output, a 45-second SDK timeout, and one retry for transient connection timeouts or server failures. Global briefs and newsletter introductions are assembled without a model call.
+Personalization ranks stored titles and publisher excerpts. Brief previews, exports, and email work without OpenAI. Reader-requested model calls have bounded output and a 45-second SDK timeout. A timeout or server failure is not automatically replayed.
 
 Enable INFO-level application logs in your runtime to collect API request IDs, route templates, status codes, and timings. Application error logs record exception types. Treat `/api/ready` as archive readiness and `/api/health` as liveness and configuration status. The browser polls for updates when the first page is idle. The scheduled worker remains the durable refresh mechanism when the browser closes or the runtime ends a background task.
 
@@ -70,7 +70,7 @@ Hashnode's legacy `gql.hashnode.com` endpoint redirects to a paid-access announc
 
 The new subject filter applies to search, pagination, saved views and digest generation. Keywords, authors and tags are searchable in both archive and direct-feed modes. Search remains database-backed keyword matching rather than semantic vector search. For You selects from a bounded, per-source-and-topic pool from the last seven days. It uses explainable preference weights, freshness, small engagement signals, source diversity and canonical URL deduplication. Distinct reporting on the same event stays separate. Recommendations do not consume AI tokens. Browser preferences are local and submitted only when requesting rankings; the server does not create accounts or store preference identities.
 
-The reader defaults to short supplied excerpts, publisher attribution and original links. It distinguishes publisher reading-time estimates from excerpts and does not display generated impact claims unless supplied by the existing AI briefing pipeline. Complete text can be displayed only through an active owner-reviewed reading permission. One-story AI briefs still use publisher excerpts and the existing quota, structured-output validation, caching and fallback behavior. Requests never fetch an arbitrary article URL. Thumbnails are restricted to reviewed HTTPS hosts in both application validation and the CSP; the frontend uses lazy loading and `no-referrer`.
+The reader defaults to short publisher excerpts, attribution, and original links. Complete text can be displayed only through an active owner-reviewed reading permission. Source questions and technical explanations use the stored evidence, quota, citation validation, and caching. Requests never fetch an arbitrary article URL. Thumbnails are restricted to reviewed HTTPS hosts in application validation and the CSP.
 
 When deploying, verify migration, `/api/sources`, subject search, `/api/recommendations`, `/api/articles/{id}` and a global brief independently of Vercel's Ready status. The CI PostgreSQL job rehearses the archive upgrade on an isolated service. Browser automation may be unavailable in a restricted desktop session; record that limit separately from successful API and asset checks. UI source wiring is checked during `npm run build`, including literal element references in the entry scripts.
 
@@ -189,7 +189,7 @@ Vercel builds the latest commit and serves pages and API requests. It starts no 
 | Full publisher sweep, then due morning briefs | `30 2,14` (08:00 and 20:00 IST) | `scripts.run_publisher_sweep --run full` |
 | Finish or start a sweep GitHub skipped | `47 */2` (seconds when nothing is left) | same |
 | Busiest sources | `32 8,20` (02:00 and 14:00 IST) | `scripts.run_publisher_sweep --run priority` |
-| Due morning briefs, watches and alerts, AI index and briefing, device alerts, editor drafts | `7 *` (hourly) | `scripts.run_site_jobs hourly` |
+| Due morning briefs, watches and alerts, optional semantic index, device alerts | `7 *` (hourly) | `scripts.run_site_jobs hourly` |
 | Weekly recap | `47 0` (06:17 IST) | `scripts.run_site_jobs recap` |
 
 - The jobs connect to `NEWS_DATABASE_URL` and use the site's own code, leases and limits, so a subscription is still sent once a day and the AI budget is shared. A job fails with a named error when a required setting is missing.
@@ -201,9 +201,9 @@ Vercel builds the latest commit and serves pages and API requests. It starts no 
 
 ### Narrated brief
 
-The Brief page's Listen button plays clips voiced on GitHub, not on Vercel. After each hourly site job, the `brief-audio` job writes a host-style line for every new brief story, voices it with `gpt-audio-1.5` (Chat Completions; the Speech endpoint's models shut down on 6 January 2027) and publishes MP3 clips with `day.json` and `week.json` manifests on GitHub Pages. A story is voiced once and reused while it stays in the brief, so most runs make no model calls and deploy nothing. The browser's voice still reads the brief when a story on screen has no clip yet. The intro and a label under the button say the voice is AI-generated, as OpenAI's usage policy requires.
+The Brief and Weekly Recap Listen buttons can read publisher metadata aloud using the browser's speech synthesis. Previously published MP3s remain available for matching stories and editions. The workflows no longer generate or publish audio clips.
 
-To turn it on: in the repository settings, set Pages → Build and deployment → Source to **GitHub Actions**, then add the repository variable `NEWS_BRIEF_AUDIO=1`. Optional variables: `NEWS_AUDIO_VOICE` (default `marin`; falls back to `alloy` if the model rejects it) and `NEWS_AUDIO_DAILY_CLIPS` (default 80 new clips a day). `NEWS_AI_DAILY_BUDGET_USD` also stops narration once reached.
+See [AI usage](AI-USAGE.md) for current model call paths.
 - `GITHUB_SWEEP_TOKEN` can be deleted from Vercel and revoked on GitHub. `CRON_SECRET` is no longer used by any schedule.
 
 

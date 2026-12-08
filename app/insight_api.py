@@ -233,7 +233,7 @@ def catch_up(body: ai_insights.CatchupRequest, request: Request, response: Respo
     admit_expensive(store, request, "home-catch-up" if body.summary_only else "catch-up",
                     30 if body.summary_only else 10, 600)
     result = ai_insights.catchup(store, body.profile, body.seen, hours=body.hours, since=body.since,
-                                 allow_generate=not body.summary_only, pool=shared_event_pool(store, body.hours))
+                                 pool=shared_event_pool(store, body.hours))
     source_ids = {row.get("source_id") for event in result["events"] for row in event["articles"]}
     result["coverage_freshness"] = reader_freshness.coverage_snapshot(store, topics=body.profile.topics, source_ids=source_ids)
     if (brief := result.pop("brief", None)) and not body.summary_only:
@@ -246,7 +246,7 @@ def catch_up(body: ai_insights.CatchupRequest, request: Request, response: Respo
 
 @router.post("/api/intelligence/visit-catchup")
 def catch_up_since_visit(body: visit_catchup.VisitCatchupRequest, request: Request, response: Response):
-    from app.server import admit_expensive, rate_limit
+    from app.server import rate_limit
 
     try:
         since, as_of, window = visit_catchup.visit_window(body)
@@ -255,9 +255,7 @@ def catch_up_since_visit(body: visit_catchup.VisitCatchupRequest, request: Reque
     store = archive()
     if body.analyze:
         monitoring.protect_write(request)
-        admit_expensive(store, request, "visit-catchup-analysis", 6, 600)
-    else:
-        rate_limit(request, "visit-catchup-evidence", 60)
+    rate_limit(request, "visit-catchup-evidence", 60)
     response.headers["Cache-Control"] = "private, no-store"
     return visit_catchup.build_visit_catchup(store, since, as_of, window, analyze=body.analyze)
 
@@ -272,8 +270,7 @@ def package_check(body: stack_intelligence.PackageCheck, request: Request, respo
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
         raise HTTPException(502, "The advisory database could not complete this check.") from error
     response.headers["Cache-Control"] = "private, no-store"
-    return {**result, "answer": ai_insights.explain(store, result["evidence"], depth="developer",
-        prompt=ai_insights.PROMPT + " Explain the published issue and only the mitigation explicitly described in the advisory.")}
+    return {**result, "answer": {"status": "source_evidence", "claims": [], "limitations": ""}}
 
 
 @router.post("/api/intelligence/converse")

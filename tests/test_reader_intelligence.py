@@ -32,17 +32,21 @@ def seed(store, source_id, title, excerpt):
     return event_intelligence.observe(store, row)[0]
 
 
-def test_source_bound_impact_and_development_reads(reader_client):
+def test_source_bound_impact_and_development_reads(reader_client, monkeypatch):
+    from app import ai_insights
+
+    monkeypatch.setattr(ai_insights, "explain", lambda *_a, **_kw: pytest.fail("Read the official status excerpt."))
     store, client = reader_client
     event_id = seed(store, "google-cloud-status", "Google Cloud incident update",
                    "Compute Engine was affected in us-central1 while Storage was affected in europe-west1.")
-    payload = {"article_id": "google-cloud-status", "cloud": [
+    payload = {"article_id": "google-cloud-status", "explain": True, "cloud": [
         {"provider": "google-cloud", "service": "Compute Engine", "region": region}
         for region in ("us-central1", "europe-west1")]}
     response = client.post("/api/intelligence/personal-impact", json=payload)
     assert response.status_code == 200
     assert response.headers["cache-control"] == "private, no-store"
     data = response.json()
+    assert data["explanation"] is None
     assert [row["status"] for row in data["cloud"]] == ["match", "unknown"]
     assert data["cloud"][0]["evidence"][0]["excerpt"] == "Compute Engine was affected in us-central1"
     assert client.post("/api/intelligence/personal-impact", json=payload, headers={"Origin": "https://unrelated.test"}).status_code == 403

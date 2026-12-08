@@ -44,13 +44,12 @@ export function createVisitCatchup({ region, request, openArticle }) {
   const status = element("p", "visit-catchup-status");
   status.setAttribute("role", "status");
   const actions = element("div", "visit-catchup-actions");
-  const analyze = makeButton("Summarize with AI");
   const retry = makeButton("Retry catch-up");
   const refresh = makeButton("Check for updates");
   const answer = element("div", "visit-catchup-answer");
   const sources = element("div", "visit-catchup-sources");
   const notice = element("p", "visit-catchup-note");
-  actions.append(analyze, retry, refresh);
+  actions.append(retry, refresh);
   content.replaceChildren(range, description, status, actions, answer, sources, notice);
 
   let input, activeRequest, period, snapshot;
@@ -162,94 +161,62 @@ export function createVisitCatchup({ region, request, openArticle }) {
 
   function renderAnswer(result, rows) {
     answer.replaceChildren();
-    if (!result) return false;
-    const highlights = result.status === "source_highlights";
+    if (result?.status !== "source_highlights") return;
     const records = new Map(rows.map(row => [row.id, row]));
     const list = element("ol", "visit-catchup-claims");
     for (const claim of result.claims || []) {
-      const ids = claim.source_ids || [];
-      const citations = ids.map(id => records.get(id));
-      if (!claim.text || !citations.length || new Set(ids).size !== ids.length || citations.some(row => !row || !publisherURL(row.url))) continue;
+      const row = records.get(claim.source_ids?.[0]);
+      const quote = claim.quotes?.[0];
+      if (!row || !publisherURL(row.url) || !quote) continue;
       const item = element("li", "visit-catchup-claim");
-      if (claim.kind === "analysis") item.append(element("p", "visit-catchup-change", "Interpretation"));
-      const text = element("p", "", claim.text);
-      text.dir = "auto";
-      if (!highlights) item.append(text);
-      for (const [index, row] of citations.entries()) {
-        const attribution = sourceAttribution(row);
-        const quote = claim.quotes?.[index];
-        if (!quote) {
-          item.append(attribution);
-          continue;
-        }
-        const citation = element("div", "visit-catchup-citation");
-        const excerpt = element("blockquote", "", quote);
-        excerpt.dir = "auto";
-        if (row.language) excerpt.lang = row.language;
-        citation.append(attribution, excerpt);
-        item.append(citation);
-      }
+      const citation = element("div", "visit-catchup-citation");
+      const excerpt = element("blockquote", "", quote);
+      excerpt.dir = "auto";
+      if (row.language) excerpt.lang = row.language;
+      citation.append(sourceAttribution(row), excerpt);
+      item.append(citation);
       list.append(item);
     }
-    if (!list.childElementCount) return false;
-    answer.append(element(sectionHeading, "visit-catchup-subheading", highlights ? "Source highlights" : "AI summary"), list);
-    if (result.limitations) answer.append(element("p", "visit-catchup-note", result.limitations));
-    return true;
+    if (list.childElementCount) answer.append(element(sectionHeading, "visit-catchup-subheading", "Source highlights"), list);
   }
 
   function renderSnapshot() {
     renderPeriod();
     const rows = snapshot?.evidence || [];
-    const rendered = renderAnswer(snapshot?.answer, rows);
-    const summarized = rendered && snapshot.answer.status !== "source_highlights";
+    renderAnswer(snapshot?.answer, rows);
     renderSources(rows);
-    analyze.hidden = !rows.some(row => row.excerpt);
-    analyze.disabled = false;
-    analyze.setAttribute("aria-disabled", String(summarized));
-    analyze.textContent = summarized ? "AI summary ready" : "Summarize with AI";
     retry.hidden = true;
     refresh.hidden = false;
     notice.textContent = snapshot?.notice || "";
-    status.textContent = summarized ? "Cited AI summary ready." : rendered ? "Source highlights are ready." : rows.length ?
+    status.textContent = rows.length ?
       `${rows.length} ${rows.length === 1 ? "development" : "developments"} in this period.` :
       "No developments from the archive in this period.";
-    return rendered;
   }
 
-  async function load(useAI = false) {
-    if (activeRequest || !input || (useAI && (analyze.hidden || analyze.getAttribute("aria-disabled") === "true"))) return;
+  async function load() {
+    if (activeRequest || !input) return;
     const controller = new AbortController();
     activeRequest = controller;
     actions.setAttribute("aria-busy", "true");
-    status.textContent = useAI ? "Preparing a cited AI summary…" : "Checking the archive for developments…";
-    analyze.disabled = retry.disabled = refresh.disabled = true;
+    status.textContent = "Checking the archive for developments…";
+    retry.disabled = refresh.disabled = true;
     try {
       const data = await request(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
-        body: JSON.stringify({ since: useAI ? period.since : input.since,
-          as_of: useAI ? period.as_of : input.until, analyze: useAI }),
+        body: JSON.stringify({ since: input.since, as_of: input.until, analyze: true }),
       });
       if (controller.signal.aborted) return;
       if (!Array.isArray(data?.evidence) || !Number.isFinite(Date.parse(data.since)) || !Number.isFinite(Date.parse(data.as_of))) {
         throw new Error("Unexpected catch-up response");
       }
-      if (!useAI) period = { since: data.since, as_of: data.as_of, window: data.window };
-      if (useAI && !data.answer?.claims?.length) {
-        status.textContent = data.answer?.limitations || "An AI summary is unavailable. You can still explore the source evidence.";
-        analyze.disabled = false;
-        return;
-      }
+      period = { since: data.since, as_of: data.as_of, window: data.window };
       snapshot = data;
-      const summarized = renderSnapshot();
-      if (useAI && !summarized) status.textContent = "No cited AI summary was available for these sources.";
+      renderSnapshot();
     } catch {
       if (controller.signal.aborted) return;
-      status.textContent = useAI ? "The AI summary could not be prepared. The source evidence is still available." :
-        snapshot ? "The catch-up could not be refreshed. The previous results are still shown." :
-          "The catch-up could not be loaded. Try again shortly.";
-      if (useAI) analyze.disabled = false;
-      else if (snapshot) analyze.disabled = false;
-      else retry.hidden = false;
+      status.textContent = snapshot ? "The catch-up could not be refreshed. The previous results are still shown." :
+        "The catch-up could not be loaded. Try again shortly.";
+      if (!snapshot) retry.hidden = false;
     } finally {
       if (activeRequest === controller) {
         actions.removeAttribute("aria-busy");
@@ -264,7 +231,6 @@ export function createVisitCatchup({ region, request, openArticle }) {
     activeRequest = null;
     actions.removeAttribute("aria-busy");
   };
-  analyze.addEventListener("click", () => load(true));
   retry.addEventListener("click", () => load());
   refresh.addEventListener("click", () => load());
 
@@ -283,7 +249,7 @@ export function createVisitCatchup({ region, request, openArticle }) {
       answer.replaceChildren();
       sources.replaceChildren();
       notice.textContent = "";
-      analyze.hidden = retry.hidden = refresh.hidden = true;
+      retry.hidden = refresh.hidden = true;
       renderPeriod();
       load();
     },

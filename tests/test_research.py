@@ -119,7 +119,7 @@ def test_cookie_holder_can_delete_an_expired_monitor_before_the_worker_purges_it
         assert conn.execute(select(monitor_watches)).first() is None
 
 
-def test_research_daily_has_source_evidence_before_a_generated_edition(archive):
+def test_research_daily_has_publisher_evidence(archive):
     _, browser = archive
     result = browser.get("/api/intelligence/daily").json()
     assert result["brief"] is None
@@ -306,29 +306,22 @@ def test_job_omits_ai_issue_when_provider_is_healthy(archive, monkeypatch):
     assert response["status"] == "checked" and "ai_issue" not in response
 
 
-def test_scheduled_brief_validates_evidence_and_respects_source_pause(archive, monkeypatch):
+def test_research_briefs_use_publishers_even_with_models_configured(archive, monkeypatch):
     store, client = archive
-    activate(monkeypatch)
+    activate(monkeypatch, vectors=True)
+    forbidden = Mock(side_effect=AssertionError("no model call for a source brief"))
+    monkeypatch.setattr(research, "generate_response", forbidden)
+    monkeypatch.setattr(research, "embed", forbidden)
+    store.save_summary("research:daily:v1", {"answer": {"claims": ["Historical AI output"]}})
 
-    def generate(prompt, _, schema, **kwargs):
-        evidence = json.loads(prompt)["evidence"]
-        source = next(row for row in evidence if "200" in row["excerpt"])
-        return schema(status="answered", limitations="Published excerpts only.", claims=[
-            {"text": "A recall affected 200 battery packs.", "kind": "fact", "source_ids": [source["id"]],
-             "quotes": [source["excerpt"][:145]]},
-        ]).model_dump_json()
-
-    monkeypatch.setattr(research, "generate_response", generate)
-    assert research.refresh_research_brief(store) == "answered"
-    assert research.refresh_research_brief(store) == "current"
-    data = client.get("/api/intelligence/daily").json()
-    assert data["status"] == "available"
-    assert data["brief"]["answer"]["status"] == "answered"
-    cited_id = data["brief"]["answer"]["claims"][0]["source_ids"][0]
-    store.enable(store.pinned_articles([cited_id])[0]["source_id"], False)
-    assert client.get("/api/intelligence/daily").json()["status"] == "pending"
-    assert research.refresh_research_brief(store) == "answered"
-    assert client.get("/api/intelligence/daily").json()["status"] == "available"
+    daily = client.get("/api/intelligence/daily").json()
+    assert daily["status"] == "available" and daily["brief"] is None
+    assert daily["source_edition"]["evidence"]
+    result = client.post("/api/intelligence/research", json={"q": "Northstar", "mode": "brief"})
+    assert result.status_code == 200
+    assert result.json()["answer"] is None and result.json()["evidence"]
+    assert result.json()["retrieval"] == "keyword"
+    forbidden.assert_not_called()
 
 
 def test_watch_requires_all_keywords_and_can_group_multiple_sources(archive):
@@ -428,10 +421,10 @@ def test_local_development_names_the_reason_an_ai_answer_failed(monkeypatch):
         "claims": [{"text": "The chip ships in 2029.", "kind": "fact", "source_ids": ["a"],
                     "quotes": ["The firm’s chip ships in 2027 after delays."]}]}))
     monkeypatch.delenv("VERCEL", raising=False)
-    local = research.synthesize(None, "visit_catchup", "Catch up", evidence)
+    local = research.synthesize(None, "analyze", "What changed?", evidence)
     assert local["status"] == "unavailable" and "local diagnostic: ValueError: New numerical claim ['2029']" in local["limitations"]
     monkeypatch.setenv("VERCEL", "1")
-    production = research.synthesize(None, "visit_catchup", "Catch up", evidence)
+    production = research.synthesize(None, "analyze", "What changed?", evidence)
     assert production["limitations"] == "A cited answer could not be generated. Review the source evidence below."
 
 def index_with(store, monkeypatch, semantic_ids):
@@ -508,7 +501,7 @@ def test_hourly_job_makes_no_model_calls_beyond_the_search_index(archive, monkey
     monkeypatch.setattr(openai_client, "generate_response", forbidden)
     monkeypatch.setattr(openai_client, "generate_bounded_response", forbidden)
     monkeypatch.setattr(research, "generate_response", forbidden)
-    monkeypatch.setattr(ai_insights, "prepare_recent_changes", forbidden)
+    monkeypatch.setattr(ai_insights, "generate_response", forbidden)
     monkeypatch.setattr(editor_agent, "run", forbidden)
     response = client.get("/api/jobs/intelligence", headers={"Authorization": "Bearer research-test-job-secret"}).json()
     assert response["brief_status"] == "disabled" and response["editor_status"] == "off"

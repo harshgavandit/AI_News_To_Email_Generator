@@ -41,20 +41,17 @@ def process_digests(limit: Optional[int] = None) -> dict:
                 article_type=article_type
             )
             
-            if digest_result:
-                repo.create_digest(
-                    article_type=article_type,
-                    article_id=article_id,
-                    url=article["url"],
-                    title=digest_result.title,
-                    summary=digest_result.summary,
-                    published_at=article.get("published_at")
-                )
+            stored = repo.create_digest(
+                article_type=article_type,
+                article_id=article_id,
+                url=article["url"],
+                title=digest_result.title,
+                summary=digest_result.summary,
+                published_at=article.get("published_at")
+            )
+            if stored is not None:
                 processed += 1
                 logger.info(f"✓ Successfully created digest for {article_type} {article_id}")
-            else:
-                failed += 1
-                logger.warning(f"✗ Failed to generate digest for {article_type} {article_id}")
         except Exception as e:
             failed += 1
             logger.error("legacy_digest_failed article_type=%s error_type=%s", article_type, type(e).__name__)

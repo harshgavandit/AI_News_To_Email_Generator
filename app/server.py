@@ -70,7 +70,7 @@ from app.reader_signals import ReaderFeedback
 from app.syndication import router as syndication_router
 from app.discovery_health import router as discovery_router
 from app import research as research_service
-from app import editor_agent, editor_api, monitoring, watch_storage
+from app import editor_api, monitoring, watch_storage
 from app import research_projects
 from app import curiosity_api, curiosity_pages, feature_usage, feedback, feeds, push_alerts, push_api, story_groups, trackers, weekly_recap
 from app import ai_insights, ask, deep_ask, event_intelligence, mcp_connector
@@ -603,18 +603,17 @@ def archive_research(body: ResearchRequest, request: Request):
 @app.get("/api/intelligence/daily")
 def research_daily(response: Response):
     store = get_store()
-    # The same for every reader; GitHub writes the saved brief, so the CDN answers repeat requests.
+    # The source edition is shared by every reader.
     response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
     response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
-    saved = research_service.recent_research_brief(store) if store else None
     source_edition = None
-    if store and not saved:
+    if store:
         current = cached_briefing(store, 24)
         evidence = [research_service.evidence_record(row) for row in current["articles"]]
         if evidence:
             source_edition = {"evidence": evidence, "updated_at": current["updated_at"], "basis": "publisher_evidence"}
-    return {"status": "available" if saved else "pending",
-            "brief": saved, "source_edition": source_edition, "ai_available": research_service.ai_enabled()}
+    return {"status": "available" if source_edition else "pending", "brief": None, "source_edition": source_edition,
+            "ai_available": research_service.ai_enabled()}
 
 
 @app.get("/api/intelligence/options")
@@ -1083,13 +1082,9 @@ def weekly_recap_job(authorization: str | None = Header(default=None)):
     store = source_store()
     started = time.monotonic()
     week = weekly_recap.last_complete_week()
-    try:
-        editor_progress = editor_agent.draft_recap(store, week)
-    except SQLAlchemyError as error:
-        logger.warning("editor_recap_unavailable type=%s", type(error).__name__)
-        editor_progress = {"editor_recap_status": "unavailable"}
     status = weekly_recap.prepare(store)
-    return {"recap_status": status, "week": week, **editor_progress, "seconds": round(time.monotonic() - started, 1)}
+    return {"recap_status": status, "week": week, "editor_recap_status": "off",
+            "seconds": round(time.monotonic() - started, 1)}
 
 
 @app.get("/api/jobs/morning")
@@ -1462,9 +1457,6 @@ def load_archive_page(store, filters, *, catalog=None):
 
 @app.post("/api/digest")
 def generate(body: DigestRequest, request: Request, response: Response, stream: bool = False):
-    world = body.edition == "world"
-    if not world and not os.getenv("OPENAI_API_KEY"):
-        raise HTTPException(503, "Personalized synthesis is temporarily unavailable. Try the global brief.")
     store = get_store()
     admit_expensive(store, request, "brief", 10, 600)
     if stream:
@@ -1509,7 +1501,7 @@ def assemble_digest(body, store, progress=None):
     inputs.update(name=name, focus=focus, sources=sorted(body.sources), topics=[])
     archive = str(store.engine.url) if store else "local"
     ttl = 300 if world else 1800
-    key = hashlib.sha256(json.dumps([archive, inputs, int(time.time()) // ttl, os.getenv("OPENAI_MODEL")],
+    key = hashlib.sha256(json.dumps([archive, inputs, int(time.time()) // ttl],
                                     sort_keys=True).encode()).hexdigest()
     try:
         digest, _ = _digest_cache.get(key)

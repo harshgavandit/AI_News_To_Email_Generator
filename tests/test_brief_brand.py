@@ -1,5 +1,4 @@
 from datetime import UTC, datetime
-from unittest.mock import Mock
 
 from bs4 import BeautifulSoup
 from markdown import markdown
@@ -84,16 +83,13 @@ def test_global_edition_explains_pins_and_excludes_unusable_excerpts():
     assert "Headline only" in brief["html"] and "AI summary" not in brief["html"]
 
 
-def test_invalid_legacy_overview_has_a_grounded_fallback(monkeypatch):
-    complete = Mock(return_value="Not valid structured output.")
-    monkeypatch.setattr(email_agent, "generate_response", complete)
+def test_legacy_overview_uses_reader_name_and_source_count():
     intro = email_agent.EmailAgent({"name": "Reader"}).generate_introduction([
         {"title": "Story", "summary": "Publisher summary."},
     ])
     assert intro.greeting.startswith("Your technology brief for")
-    assert "Follow the source links" in intro.introduction
-    assert "Not valid" not in intro.introduction
-    complete.assert_called_once()
+    assert "Reader" in intro.greeting
+    assert intro.introduction == "1 story selected for your interests. Follow the publisher links for details."
 
 
 def test_workspace_messages_carry_why_it_matters():

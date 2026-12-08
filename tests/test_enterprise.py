@@ -96,11 +96,10 @@ def test_workspace_dispatch_checks_recipient_and_url_and_is_idempotent(workspace
 
 
 def test_personal_brief_preserves_citations_and_publisher_text(monkeypatch):
-    from app.agent import curator_agent, digest_agent, email_agent
+    from app.agent import openai_client
     from app.web_digest import build_digest
 
-    for agent in (digest_agent, curator_agent, email_agent):
-        monkeypatch.setattr(agent, "generate_response", Mock(side_effect=AssertionError("no model call")))
+    monkeypatch.setattr(openai_client, "get_client", Mock(side_effect=AssertionError("no model call")))
     result = build_digest([{"id": "runtime", "title": "New runtime", "description": "Release notes for a runtime.",
                             "url": "https://github.blog/release", "source": "github-blog", "publisher": "The GitHub Blog",
                             "published_at": datetime.now(UTC).isoformat()}], "Reader", "cloud", persona="engineer")

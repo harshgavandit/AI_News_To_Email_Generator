@@ -1,24 +1,14 @@
-"""The existing summarizer, curator, and email agent as a stateless web flow."""
-import copy
-import hashlib
+"""Build and render a source-linked brief from publisher metadata."""
 import html
-import json
-import logging
 import os
 import re
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from app.agent.email_agent import EmailDigestResponse, EmailIntroduction, RankedArticleDetail
-from app.agent.openai_client import get_openai_model, route_model
 from app.brand import BRIEF_SUBJECT, HEADLINE, NAME, PILLARS, PUBLIC_SITE, TAGLINE
 from app.coverage import public_article
 from app.news import canonical_url
-from app.profiles.user_profile import USER_PROFILE
-from app.sanitation import sanitize_text
 from app.selection import words
-
-logger = logging.getLogger(__name__)
 
 SUMMARY_LABELS = {
     "ai_feed_summary": "AI summary of publisher feed",
@@ -149,55 +139,29 @@ def digest_markdown(digest):
     return "\n\n".join(filter(None, lines))
 
 
-PERSONA_GUIDANCE = {
-    "executive": "Connect the news to strategy, investment, ROI, and partnerships.",
-    "engineer": "Explain reported architecture, benchmarks, SDK changes, and latency tradeoffs.",
-    "security": "Cover reported risks, mitigations, compliance, and governance. Omit exploit instructions.",
-    "product": "Focus on user impact, competitive positioning, adoption, and rollout decisions.",
-}
-
-
 def build_digest(articles: list[dict], name: str, focus: str, *, store=None,
                  pinned_ids: list[str] | None = None, style: str = "executive",
                  persona: str = "executive", all_pool: list[dict] | None = None, progress=None) -> dict:
-    profile = copy.deepcopy(USER_PROFILE)
-    profile["name"] = name
-    profile["interests"] = [focus] if focus else ["Global technology news"]
-    framing = PERSONA_GUIDANCE[persona]
-    profile["background"] = "Technology news reader"
-    profile["expertise_level"] = "Technical" if persona == "engineer" else "General"
-    profile["preferences"] = {"Editorial angle": framing}
-
     pinned_set = set(pinned_ids or [])
-
-    # Informa AI points readers to the original: each story keeps the publisher's own excerpt, and the
-    # order is the rule-based selection order (pins first). No model writes or ranks anything here.
-    def summarize(article):
-        source = public_article(article)
-        excerpt = source["cleanSummary"] if source["has_excerpt"] else ""
-        return dict(article, summary=excerpt or "Read the publisher for details.", keyTakeaway="", whyItMatters="",
-                    summary_basis="publisher_excerpt" if excerpt else "headline_only")
 
     if progress:
         progress(2)
-    summaries = [summarize(article) for article in articles]
-    by_id = {a["id"]: a for a in summaries}
-    order = list(pinned_ids or []) + [row["id"] for row in summaries if row["id"] not in pinned_set]
+    by_id = {article["id"]: public_article(article) for article in articles}
+    order = list(pinned_ids or []) + [row["id"] for row in articles if row["id"] not in pinned_set]
 
     details = []
     for rank_idx, ident in enumerate(order, start=1):
-        item = by_id[ident]
-        source = public_article(item)
+        source = by_id[ident]
+        excerpt = source["cleanSummary"] if source["has_excerpt"] else ""
         details.append(RankedArticleDetail(
             digest_id=ident,
             rank=rank_idx,
             relevance_score=10.0 if ident in pinned_set else None,
-            title=item["title"],
-            summary=item["summary"],
-            url=item["url"],
-            article_type=item["source"],
-            reasoning=None,
-            publisher=item.get("publisher", ""),
+            title=source["title"],
+            summary=excerpt or "Read the publisher for details.",
+            url=source["url"],
+            article_type=source["source"],
+            publisher=source["publisher"],
             author=source.get("author", ""),
             topic=source["topic"],
             topic_label=source["topic_label"],
@@ -206,11 +170,8 @@ def build_digest(articles: list[dict], name: str, focus: str, *, store=None,
             region_id=source["region_id"],
             language=source["language"],
             research_status=source.get("research_status"),
-            published_at=item.get("published_at", ""),
-            whyItMatters=item.get("whyItMatters", ""),
-            keyTakeaway=item.get("keyTakeaway", ""),
-            summary_basis=item["summary_basis"],
-            publisher_excerpt="",
+            published_at=source["published_at"],
+            summary_basis="publisher_excerpt" if excerpt else "headline_only",
         ))
 
     # Prefer distinct publisher regions and skip near-duplicates of selected stories.
@@ -276,7 +237,7 @@ def safe_email_html(digest: dict, unsubscribe_url: str | None = None, *, schedul
     # The morning brief is narrated on the site; the link opens the Brief page with Listen ready.
     listen = (f'<p class="email-text" style="font-size:13px;margin:10px 0 0;color:#506158;">'
               f'<a class="email-link" href="{origin}/?view=briefing&amp;listen=1" style="color:#294a3b;font-weight:600;">'
-              f'Listen to today\'s brief</a> · narrated by an AI voice</p>') if scheduled else ""
+              f'Listen to today\'s brief</a></p>') if scheduled else ""
     unsubscribe_href = safe_href(unsubscribe_url)
     unsubscribe = (
         f'<a class="email-link" href="{escape(unsubscribe_href, quote=True)}" style="color:#375e48;">Unsubscribe</a> · '

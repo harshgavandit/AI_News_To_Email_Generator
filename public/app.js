@@ -1610,7 +1610,7 @@ $("mute-dialog").addEventListener("close", () => muteReturnFocus?.focus?.({ prev
 
 $("briefing-mark-all").addEventListener("click", () => $("mark-all-read").click());
 
-// The brief is read by the narrated clips GitHub publishes; the browser voice covers stories not voiced yet.
+// Play previously published clips when available, otherwise read the brief with the browser voice.
 let briefSpeech = null;
 let briefPlayer = null;
 let briefListen = 0;
@@ -2384,7 +2384,7 @@ function generationStage(stage) {
     [
       "",
       "Filtering and deduplicating stories…",
-      "Summarizing and ranking the selected stories…",
+      "Preparing publisher excerpts…",
       "Formatting the preview…",
     ][stage] || "Preparing your brief…",
   );
@@ -3617,7 +3617,7 @@ function cancelSpeech() {
   window.speechSynthesis?.cancel();
 }
 
-// Stories in today's or this week's brief were voiced on GitHub; play those clips instead of the browser voice.
+// Previously published brief clips remain playable through the archived audio manifests.
 let narratedStories = null;
 async function narratedClips() {
   if (!narratedStories || Date.now() - narratedStories.at > 10 * 60_000) {

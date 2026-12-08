@@ -66,3 +66,41 @@ test('recap dates read as calendar dates', async () => {
   assert.equal(readableDate('2026-11-23'), 'Nov 23, 2026');
   assert.equal(readableDate('soon'), 'soon');
 });
+
+test('the weekly recap reads publisher metadata with the browser and no audio manifest request', async () => {
+  const html = readFileSync(new URL('../../public/recap.html', import.meta.url), 'utf8');
+  const dom = new JSDOM(html, { url: 'https://getinformdaily.com/recap.html?week=2026-W46' });
+  for (const key of ['document', 'location']) globalThis[key] = dom.window[key];
+  let spoken;
+  let stops = 0;
+  dom.window.SpeechSynthesisUtterance = class {
+    constructor(text) { this.text = text; }
+  };
+  dom.window.speechSynthesis = {
+    getVoices: () => [],
+    speak(utterance) { spoken = utterance; },
+    cancel() { stops++; },
+  };
+  try {
+    const { startRecap } = await import(`../../public/recap-page.js?browserVoice=${Date.now()}`);
+    await startRecap({
+      win: dom.window,
+      async fetcher(url) {
+        assert.equal(url, '/api/recap/2026-W46');
+        return { ok: true, json: async () => recap('2026-W46', 'Weekly recap') };
+      },
+    });
+    const button = dom.window.document.getElementById('recap-listen');
+    assert.equal(button.hidden, false);
+    button.click();
+    assert.match(spoken.text, /CrowdStrike agrees to acquire Zscaler.*TechCrunch/);
+    assert.match(spoken.text, /A record security deal/);
+    assert.equal(button.textContent, 'Stop');
+    button.click();
+    assert.equal(stops, 1);
+    assert.equal(button.textContent, 'Listen');
+  } finally {
+    for (const key of ['document', 'location']) delete globalThis[key];
+    dom.window.close();
+  }
+});

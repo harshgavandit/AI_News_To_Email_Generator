@@ -89,11 +89,8 @@ def test_chunked_request_size_limit_without_running_provider(monkeypatch):
 
 
 def test_brief_uses_publisher_text_in_selection_order_without_model_calls(monkeypatch):
-    from app.agent import curator_agent, digest_agent
-
     no_call = Mock(side_effect=AssertionError("Informa AI points to the original; no model call"))
-    monkeypatch.setattr(digest_agent, "generate_response", no_call)
-    monkeypatch.setattr(curator_agent, "generate_response", no_call)
+    monkeypatch.setattr(openai_client, "get_client", no_call)
     result = build_digest([story("headline", "Headline only", 1), story("release", "New runtime", 2,
                            "Release notes describe a runtime.")], "Reader", "runtime", pinned_ids=["release"])
     assert [a["digest_id"] for a in result["articles"]] == ["release", "headline"]
@@ -104,15 +101,14 @@ def test_brief_uses_publisher_text_in_selection_order_without_model_calls(monkey
     no_call.assert_not_called()
 
 
-def test_provider_retries_one_fast_connection_error(monkeypatch):
+def test_provider_does_not_replay_a_connection_error(monkeypatch):
     from openai import APIConnectionError
 
-    create = Mock(side_effect=[APIConnectionError(request=httpx.Request("POST", "https://api.openai.com")),
-                               Mock(choices=[Mock(message=Mock(content='{}'))])])
+    create = Mock(side_effect=APIConnectionError(request=httpx.Request("POST", "https://api.openai.com")))
     monkeypatch.setattr(openai_client, "get_client", lambda: Mock(chat=Mock(completions=Mock(create=create))))
-    monkeypatch.setattr(openai_client.time, "sleep", Mock())
-    assert openai_client.generate_response("Fixture") == "{}"
-    assert create.call_count == 2
+    with pytest.raises(APIConnectionError):
+        openai_client.generate_response("Fixture")
+    create.assert_called_once()
 
 
 def test_manual_direct_refresh_has_shared_cooldown(monkeypatch):
@@ -141,11 +137,10 @@ def test_email_export_rejects_unsafe_story_links():
 
 
 def test_legacy_video_without_excerpt_skips_ai_and_keeps_thumbnail(monkeypatch):
-    from app.agent import digest_agent
     from app.coverage import public_article
 
     complete = Mock(side_effect=AssertionError("Headline-only entries do not need a model"))
-    monkeypatch.setattr(digest_agent, "generate_response", complete)
+    monkeypatch.setattr(openai_client, "get_client", complete)
     row = dict(story("video", "New runtime", 1, "Video by AI Engineer covering New runtime."),
                source="youtube", source_id="ai-engineer", publisher="AI Engineer", kind="video",
                url="https://www.youtube.com/watch?v=abcdefghijk")
@@ -190,7 +185,6 @@ def test_shared_generation_lease_blocks_same_brief(monkeypatch, tmp_path):
 
 
 def test_personal_stream_stores_the_source_linked_export(monkeypatch, tmp_path):
-    from app.agent import digest_agent
     from app.cache import Cache
 
     store = Store(f"sqlite:///{tmp_path / 'preview.db'}")
@@ -199,7 +193,7 @@ def test_personal_stream_stores_the_source_linked_export(monkeypatch, tmp_path):
     monkeypatch.setenv("OPENAI_API_KEY", "fixture-only")
     monkeypatch.setattr(server, "get_store", lambda: store)
     monkeypatch.setattr(server, "_digest_cache", Cache("personal-stream-test"))
-    monkeypatch.setattr(digest_agent, "generate_response", Mock(side_effect=AssertionError("no model call")))
+    monkeypatch.setattr(openai_client, "get_client", Mock(side_effect=AssertionError("no model call")))
     response = TestClient(server.app).post("/api/digest?stream=true", json={
         "top_n": 1, "focus": "vector runtime", "sources": ["openai-news"], "pinned_ids": [row["id"]],
     })

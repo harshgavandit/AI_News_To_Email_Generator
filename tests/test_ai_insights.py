@@ -111,6 +111,7 @@ def test_public_catchup_returns_a_signed_source_linked_preview(tmp_path, monkeyp
     store.ingest(row["source_id"], [row], True)
     event_intelligence.observe(store, row)
     monkeypatch.setattr(insight_api, "get_store", lambda: store)
+    monkeypatch.setattr(ai_insights, "explain", lambda *_a, **_kw: pytest.fail("Catch-up must reuse publisher excerpts."))
     request = Request({"type": "http", "method": "POST", "path": "/api/intelligence/catchup",
         "headers": [(b"user-agent", b"test")], "client": ("127.0.0.1", 8080), "scheme": "http", "query_string": b""})
     body = insight_api.catch_up(insight_api.ai_insights.CatchupRequest.model_validate({
@@ -120,6 +121,8 @@ def test_public_catchup_returns_a_signed_source_linked_preview(tmp_path, monkeyp
     assert body["status"] == "ready"
     assert body["events"][0]["articles"][0]["url"] == row["url"]
     assert body["preview"]["digest"]["edition"] == "catchup"
+    assert body["preview"]["digest"]["articles"][0]["summary_basis"] == "publisher_excerpt"
+    assert body["ai_explanations"] == 0
     assert body["preview"]["preview_id"]
 
 
@@ -140,7 +143,7 @@ def test_explanation_requires_an_exact_publisher_quote_and_supported_numbers():
 
 def test_exact_package_lookup_filters_withdrawn_records_and_reuses_cache(tmp_path, monkeypatch):
     import httpx
-    from app import stack_intelligence
+    from app import insight_api, stack_intelligence
 
     store = Store(f"sqlite:///{tmp_path / 'stack.sqlite'}")
     calls = []
@@ -157,6 +160,13 @@ def test_exact_package_lookup_filters_withdrawn_records_and_reuses_cache(tmp_pat
     result = stack_intelligence.advisories(store, package)
     assert [item["id"] for item in result["evidence"]] == ["GHSA-test-one"]
     assert stack_intelligence.advisories(store, package) == result
+    monkeypatch.setattr(insight_api, "get_store", lambda: store)
+    monkeypatch.setattr(ai_insights, "explain", lambda *_a, **_kw: pytest.fail("Package checks must use OSV directly."))
+    request = Request({"type": "http", "method": "POST", "path": "/api/intelligence/package-check",
+                       "headers": [], "client": ("127.0.0.1", 8080), "scheme": "http", "query_string": b""})
+    checked = insight_api.package_check(package, request, Response())
+    assert checked["answer"]["status"] == "source_evidence"
+    assert checked["evidence"] == result["evidence"]
     assert calls == [("https://api.osv.dev/v1/query", {"package": {"ecosystem": "npm", "name": "@example/library"}, "version": "1.2.3"})]
     rows = [{"title": "Compute incident in us-central1", "publisher": "Google Cloud Status", "coverage": "status"}]
     assert stack_intelligence.mentions("Google Cloud | us-central1", rows)
@@ -221,7 +231,7 @@ def test_explicit_feedback_affects_both_reading_and_email(tmp_path):
     profile = ai_insights.RadarProfile(feedback=feedback)
     assert ai_insights.rank_events(pool, profile, {})[0]["id"] == company["id"]
     profile.feedback.muted_topics = [other["articles"][0]["topic"]]
-    brief = ai_insights.catchup(store, profile, {}, pool=pool, allow_generate=False)
+    brief = ai_insights.catchup(store, profile, {}, pool=pool)
     assert other["id"] not in {event["id"] for event in brief["events"]}
 
 

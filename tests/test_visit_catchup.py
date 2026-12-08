@@ -1,7 +1,6 @@
 """Anonymous catch-up windows and evidence-only reads use a disposable archive."""
 
 from datetime import UTC, datetime, timedelta
-import json
 
 from fastapi.testclient import TestClient
 import pytest
@@ -115,77 +114,36 @@ def test_invalid_interval_and_unexpected_identity_are_rejected(archive, body):
     assert client.post(ENDPOINT, json=body).status_code == 422
 
 
-def test_explicit_synthesis_validates_citations_and_retains_evidence_on_failure(archive, monkeypatch):
+def test_highlights_quote_the_archive_without_calling_a_model(archive, monkeypatch):
     store, client = archive
     row = publish(store, "launch", "A chipmaker launches an enterprise processor",
                   excerpt="The processor ships to enterprise customers this month.")
-    body = {"analyze": True, "since": "2026-11-18T00:00:00Z", "as_of": NOW.isoformat()}
-    monkeypatch.setattr(research, "ai_enabled", lambda: False)
-    disabled = client.post(ENDPOINT, json=body).json()
-    assert disabled["answer"]["status"] == "source_highlights"
-    assert disabled["answer"]["claims"] == [
+    body = {"since": "2026-11-18T00:00:00Z", "as_of": NOW.isoformat()}
+
+    def forbidden(*_args, **_kwargs):
+        pytest.fail("Catch-up must not call a model.")
+
+    monkeypatch.setattr(research, "ai_enabled", lambda: True)
+    monkeypatch.setattr(research, "generate_response", forbidden)
+    evidence_only = client.post(ENDPOINT, json=body).json()
+    result = client.post(ENDPOINT, json={**body, "analyze": True}).json()
+    assert evidence_only["answer"] is None
+    assert result["window"] == "since_visit"
+    assert result["answer"]["status"] == "source_highlights"
+    assert result["answer"]["claims"] == [
         {"kind": "fact", "text": row["description"], "source_ids": [row["id"]], "quotes": [row["description"]]},
     ]
-    monkeypatch.setattr(research, "ai_enabled", lambda: True)
-    monkeypatch.setattr(research, "generate_response", lambda *args, **kwargs: json.dumps({
-        "status": "answered", "claims": [{"kind": "fact", "text": "A different claim.", "source_ids": ["invented"],
-            "quotes": [row["description"]]}],
-        "limitations": "Based on supplied reporting."}))
-    rejected = client.post(ENDPOINT, json=body).json()
-    assert rejected["answer"] == disabled["answer"]
-    assert rejected["evidence"] == disabled["evidence"]
-
-    monkeypatch.setattr(research, "generate_response", lambda *args, **kwargs: json.dumps({
-        "status": "answered", "claims": [{"kind": "fact", "text": "An unsupported claim.",
-            "source_ids": [row["id"]], "quotes": ["A quotation absent from the source excerpt."]}],
-        "limitations": "Based on the publisher excerpt."}))
-    rejected = client.post(ENDPOINT, json=body).json()
-    assert rejected["answer"] == disabled["answer"]
-    assert rejected["evidence"] == disabled["evidence"]
-
-    def respond(payload, _system, schema, **_kwargs):
-        request = json.loads(payload)
-        assert request["task"] == "visit_catchup"
-        assert [item["id"] for item in request["evidence"]] == [row["id"]]
-        quote_schema = schema.model_json_schema()["$defs"]["ResearchClaim"]["properties"]["quotes"]["items"]
-        assert quote_schema == {"type": "string"}
-        return json.dumps({"status": "answered", "claims": [{"kind": "fact", "text": row["description"],
-            "source_ids": [row["id"]], "quotes": [row["description"]]}], "limitations": "Based on the publisher excerpt."})
-
-    monkeypatch.setattr(research, "generate_response", respond)
-    answer = client.post(ENDPOINT, json=body).json()
-    assert answer["window"] == "since_visit" and answer["answer"]["status"] == "answered"
-    assert answer["answer"]["claims"][0]["source_ids"] == [row["id"]]
-    assert answer["evidence"] == disabled["evidence"]
+    assert result["evidence"] == evidence_only["evidence"]
 
 
-def test_full_catchup_keeps_long_publisher_excerpts_out_of_provider_schema(archive, monkeypatch):
+def test_highlights_skip_unusable_excerpts(archive, monkeypatch):
     _, client = archive
-    evidence = [
-        {"id": f"story-{i}", "title": f"Technology development {i}", "publisher": f"Publisher {i}",
-         "excerpt": f"The publisher reported development {i} and " + "detailed technical information " * 9 + "is available."}
-        for i in range(8)
-    ]
-    monkeypatch.setattr(visit_catchup, "select_rows", lambda *_: evidence)
-    monkeypatch.setattr(research, "ai_enabled", lambda: True)
-    monkeypatch.setattr(research, "reserve", lambda *_: True)
-    sent = []
-
-    def respond(payload, _system, schema, **_kwargs):
-        rows = json.loads(payload)["evidence"]
-        sent.append((rows, schema.model_json_schema()))
-        quote = rows[0]["excerpt"]
-        return json.dumps({"status": "answered", "limitations": "Based on the cited report.",
-                           "claims": [{"kind": "fact", "text": quote, "source_ids": [rows[0]["id"]], "quotes": [quote]}]})
-
-    monkeypatch.setattr(research, "generate_response", respond)
-    response = client.post(ENDPOINT, json={"analyze": True})
-    assert response.status_code == 200, response.text
-    [(rows, schema)] = sent
-    assert len(rows) == 8 and all(len(row["excerpt"]) > 256 for row in rows)
-    assert "detailed technical information" not in json.dumps(schema)
-    assert schema["$defs"]["ResearchClaim"]["properties"]["quotes"]["items"] == {"type": "string"}
-    assert response.json()["answer"]["status"] == "answered"
+    row = {"id": "story", "title": "Publisher headline", "excerpt": "", "url": "https://example.com/story"}
+    monkeypatch.setattr(visit_catchup, "select_rows", lambda *_: [row])
+    result = client.post(ENDPOINT, json={"analyze": True}).json()
+    assert result["answer"]["status"] == "insufficient"
+    assert result["answer"]["claims"] == []
+    assert result["evidence"] == [row]
 
 
 def test_evidence_falls_back_to_publications_when_event_index_is_unavailable(archive, monkeypatch):

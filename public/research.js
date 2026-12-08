@@ -267,7 +267,7 @@ const taskHelp = {
   analyze: "Ask a question and review the source excerpts behind each finding.",
   compare: "See what publishers agree on and where their reporting differs.",
   global_compare: "Compare available reporting across source languages and choose the answer language.",
-  brief: "Prepare a cited overview of the main developments and open questions on a topic.",
+  brief: "Collect publisher headlines and excerpts for a topic into a source brief.",
 };
 
 function syncSearchDestinations() {
@@ -355,7 +355,7 @@ async function search(body) {
       coverageWarning(data.coverage_freshness) ? "No matching sources in the available archive. Some source checks are incomplete." :
       "No matching sources. Try a different term, topic, or time range.";
     render(data, { answer: body.mode === "global_compare" ? "Cross-language coverage comparison" : body.mode === "compare" ? "AI coverage comparison" :
-      body.mode === "brief" ? "AI topic briefing" : "AI analysis", evidence: "Source evidence",
+      "AI analysis", evidence: body.mode === "brief" ? "Topic brief sources" : "Source evidence",
       context: body.q || data.evidence[0]?.title });
     if (body.article_id && data.evidence.length) question.value = data.evidence[0].title.slice(0, 320);
   } catch (error) {
@@ -510,7 +510,7 @@ async function catchMeUp(event) {
     rememberRadar();
     const data = await api("/api/intelligence/catchup", { profile, seen: radarSeen,
       hours: Number(byId("radar-hours").value) });
-    feedback.textContent = data.message || `${data.events?.length || 0} developments ready. AI explanations are linked to publisher evidence.`;
+    feedback.textContent = data.message || `${data.events?.length || 0} developments ready. Open a publisher link to read the full story.`;
     const list = byId("radar-results");
     list.replaceChildren();
     const freshness = freshnessNotice(data.coverage_freshness);
@@ -576,11 +576,6 @@ byId("package-check-form").addEventListener("submit", async (event) => {
     const data = await api("/api/intelligence/package-check", Object.fromEntries(new FormData(form)));
     feedback.textContent = data.evidence.length ? `${data.evidence.length} matching advisories${data.partial ? " in the results checked" : ""}.` :
       `No matching advisories in the OSV results checked.${data.partial ? " Additional results may exist." : ""}`;
-    const catalog = new Map(data.evidence.map((item) => [item.id, item]));
-    for (const claim of data.answer?.claims || []) {
-      const source = catalog.get(claim.source_id);
-      if (source) output.append(element("p", claim.text), link(source.id, source.url));
-    }
     if (data.evidence.length) output.append(timelineList(data.evidence));
   } catch (error) { feedback.textContent = readableError(error); }
   finally { button.disabled = false; }
@@ -971,7 +966,7 @@ byId("show-daily").addEventListener("click", () => {
   conversationScope = { hours: 24, topic: "all", language: byId("radar-language").value };
   results.setAttribute("aria-busy", "false");
   status.textContent = "Intelligence briefing · Past 24 hours";
-  render(daily, { answer: "AI intelligence briefing", evidence: "Briefing sources", context: "Past 24 hours" });
+  render(daily, { evidence: "Briefing sources", context: "Past 24 hours" });
   results.scrollIntoView({ block: "nearest" });
 });
 

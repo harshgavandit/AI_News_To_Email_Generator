@@ -1,35 +1,24 @@
-# Where Informa AI uses AI (8 December 2026)
+# AI usage in Informa AI
 
-Informa AI is a discovery platform: it finds the latest news, engineering posts, articles and papers and sends
-readers to the original publisher. It does not rewrite or summarize articles. Feeds, APIs, the publisher's own
-metadata and rule-based processing come first; a model is called only where it adds clear value.
+Informa AI helps readers discover technology news, engineering articles, research papers, videos, and podcasts. Use publisher feeds, official APIs, and original metadata first. Display the publisher's headline, attribution, short excerpt where available, and direct link. Use headline-only cards when the source provides no usable excerpt.
 
-## No model calls
+## Tasks that run without a model
 
-| Feature | What readers see now | Before |
-| --- | --- | --- |
-| Brief Builder (personal brief, email, export) | The publisher's excerpt (or the headline alone), in rule-based selection order with pins first | A model summarized every story and a second call ranked them; 60 briefs a day limit |
-| Curiosity Cards (fresh discoveries) | The publisher's excerpt; saved cards from before show the excerpt too | Up to 40 model summaries per snapshot build |
-| Brief "Why it matters" | The rule-based note quoting the publisher (`front_page.why_it_matters`) | A model wrote three lines per brief story (`app/brief_notes.py`, removed) |
-| Daily research page (`/api/intelligence/daily`) | The publisher-evidence edition of the 24-hour brief | A model wrote a briefing every hour |
-| Development update explanations | Written only when a reader asks | Two pre-written per hourly run |
-| Editor agent and weekly editor recap | Off; the weekly recap is assembled by rules from stored coverage | A model reviewed the archive hourly and drafted the recap |
-| Watch alerts (scheduled) | Matched by the watch's own phrases (keyword mode) | A model judged each candidate story |
-| Narrated brief | The AI voice reads the headline, the publisher's first sentence and the publisher | A model rewrote each story as a host script first |
-| New paper sources (OpenAlex top venues, Hugging Face Daily Papers, IEEE Xplore) | Headline and metadata only | n/a |
+| Area | How it works |
+| --- | --- |
+| Discovery and ingestion | Approved sources supply their own metadata. Rules handle language validation, categorization, duplicate detection, relevance, and source health. |
+| Feed, Curiosity Cards, research papers, and personalized recommendations | Select and rank stored records with source metadata, topics, dates, publication signals, and reader preferences. |
+| Daily and topic briefs, Catch Up, and Tech Radar | Show selected publisher excerpts, original links, and observed timeline changes. Previous AI brief snapshots and cached explanations are excluded from these views. |
+| Brief Builder, email, and export | Build from publisher metadata in selection order, with pinned stories first. The legacy email CLI uses original titles and excerpts even for existing digest records. |
+| Package and cloud impact checks | Show exact-version OSV matches and provider-reported incident scope with links to the original records. |
+| Scheduled alerts and weekly recap | Match saved watch conditions, group coverage, and assemble the recap from the archive. Existing editor review records remain accessible. |
+| Listen | Use browser speech synthesis for new material. Previously published audio clips remain playable where available. GitHub Actions no longer generates clips. |
 
-The "Reading style" and "Reader perspective" brief options and the story drawer's "Create AI brief" button were
-removed, because nothing is rewritten any more.
+## AI calls that remain
 
-## Where AI remains
+- **Reader questions and comparisons.** Ask Informa, Deep Ask, coverage comparisons, source conversations, and project or technology analysis use cited archive evidence. Article explanations and technical breakdowns require an explicit reader action.
+- **Watch drafting.** A reader can ask AI to turn a sentence into editable watch conditions. Scheduled matching uses the confirmed conditions.
+- **Optional semantic retrieval.** `NEWS_AI_VECTORS=1` enables bounded embedding batches and semantic queries. The default is keyword search. Feed sweeps and recap jobs receive no OpenAI credential. The hourly site job receives the key only when embeddings are explicitly enabled.
+- **Manual live evaluations.** Regular checks use fixtures. Explicit live mode in the evaluation workflow or CLI can spend API credits.
 
-- **Questions readers ask**: Ask, Deep Ask, Research Desk analysis (compare, explain, technology, project, catch-up
-  summary) and story questions. Each runs only when a reader asks, answers from cited source evidence, and stays
-  inside the daily spend ceiling (`ai_usage`).
-- **Creating a watch from a sentence**: one small call when a reader writes a watch in plain language.
-- **Narration voice**: text-to-speech for new brief stories (capped per run and per day; clips are reused).
-- **Search index**: small embedding batches that power semantic search and semantic watches; lexical search
-  works without them.
-
-A test (`tests/test_research.py::test_hourly_job_makes_no_model_calls_beyond_the_search_index`) fails if the
-hourly job starts calling a model again.
+The existing AI budget and usage counters still apply. The OpenAI client may use a fallback model when the provider explicitly rejects the first request and the fallback can help. It does not automatically replay timeouts or server errors that may already have incurred usage.

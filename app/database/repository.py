@@ -1,6 +1,9 @@
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
+from sqlalchemy import literal, select, union_all
 from sqlalchemy.orm import Session
+
+from app.sanitation import sanitize_story_excerpt, sanitize_text
 from .models import YouTubeVideo, OpenAIArticle, AnthropicArticle, Digest
 from .connection import get_session
 
@@ -144,63 +147,30 @@ class Repository:
             return True
         return False
     
+    @staticmethod
+    def digest_metadata():
+        """Read original metadata without loading article bodies or transcripts."""
+        sources = (
+            ("youtube", "YouTube", YouTubeVideo, YouTubeVideo.video_id),
+            ("openai", "OpenAI", OpenAIArticle, OpenAIArticle.guid),
+            ("anthropic", "Anthropic", AnthropicArticle, AnthropicArticle.guid),
+        )
+        return union_all(*(select(
+            literal(kind).label("type"), literal(publisher).label("publisher"),
+            source_id.label("id"), model.title, model.url, model.description.label("content"),
+            model.published_at,
+        ) for kind, publisher, model, source_id in sources)).subquery()
+
     def get_articles_without_digest(self, limit: Optional[int] = None) -> List[Dict[str, Any]]:
-        articles: List[Dict[str, Any]] = []
-        seen_ids = set()
-        
-        digests = self.session.query(Digest).all()
-        for d in digests:
-            seen_ids.add(f"{d.article_type}:{d.article_id}")
-        
-        youtube_videos = self.session.query(YouTubeVideo).filter(
-            YouTubeVideo.transcript.isnot(None),
-            YouTubeVideo.transcript != "__UNAVAILABLE__"
-        ).all()
-        for video in youtube_videos:
-            key = f"youtube:{video.video_id}"
-            if key not in seen_ids:
-                articles.append({
-                    "type": "youtube",
-                    "id": video.video_id,
-                    "title": video.title,
-                    "url": video.url,
-                    "content": video.transcript or video.description or "",
-                    "published_at": video.published_at
-                })
-        
-        openai_articles = self.session.query(OpenAIArticle).all()
-        for article in openai_articles:
-            key = f"openai:{article.guid}"
-            if key not in seen_ids:
-                articles.append({
-                    "type": "openai",
-                    "id": article.guid,
-                    "title": article.title,
-                    "url": article.url,
-                    "content": article.description or "",
-                    "published_at": article.published_at
-                })
-        
-        anthropic_articles = self.session.query(AnthropicArticle).filter(
-            AnthropicArticle.markdown.isnot(None)
-        ).all()
-        for article in anthropic_articles:
-            key = f"anthropic:{article.guid}"
-            if key not in seen_ids:
-                articles.append({
-                    "type": "anthropic",
-                    "id": article.guid,
-                    "title": article.title,
-                    "url": article.url,
-                    "content": article.markdown or article.description or "",
-                    "published_at": article.published_at
-                })
-        
+        metadata = self.digest_metadata()
+        has_digest = select(Digest.id).where(
+            Digest.article_type == metadata.c.type, Digest.article_id == metadata.c.id,
+        ).exists()
+        query = select(metadata).where(~has_digest).order_by(metadata.c.published_at.desc(), metadata.c.id)
         if limit:
-            articles = articles[:limit]
-        
-        return articles
-    
+            query = query.limit(limit)
+        return [dict(row) for row in self.session.execute(query).mappings()]
+
     def create_digest(self, article_type: str, article_id: str, url: str, title: str, summary: str, published_at: Optional[datetime] = None) -> Optional[Digest]:
         digest_id = f"{article_type}:{article_id}"
         existing = self.session.query(Digest).filter_by(id=digest_id).first()
@@ -229,20 +199,18 @@ class Repository:
     
     def get_recent_digests(self, hours: int = 24) -> List[Dict[str, Any]]:
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hours)
-        digests = self.session.query(Digest).filter(
-            Digest.created_at >= cutoff_time
-        ).order_by(Digest.created_at.desc()).all()
-        
-        return [
-            {
-                "id": d.id,
-                "article_type": d.article_type,
-                "article_id": d.article_id,
-                "url": d.url,
-                "title": d.title,
-                "summary": d.summary,
-                "created_at": d.created_at
-            }
-            for d in digests
-        ]
-
+        metadata = self.digest_metadata()
+        # Older digests may contain rewritten titles and summaries. Rejoin to the original metadata.
+        query = select(
+            Digest.id, Digest.article_type, Digest.article_id, Digest.created_at,
+            metadata.c.title, metadata.c.url, metadata.c.content, metadata.c.publisher,
+        ).join(metadata, (Digest.article_type == metadata.c.type) & (Digest.article_id == metadata.c.id)).where(
+            Digest.created_at >= cutoff_time,
+        ).order_by(Digest.created_at.desc(), Digest.id)
+        result = []
+        for record in self.session.execute(query).mappings():
+            row = dict(record)
+            row["title"] = sanitize_text(row["title"], 500) or "Publisher update"
+            row["summary"] = sanitize_story_excerpt(row.pop("content"), row["article_type"], video_fallback=False)
+            result.append(row)
+        return result

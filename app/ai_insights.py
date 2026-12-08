@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, create_model, field_validator
 
 from app import event_intelligence, research, stack_intelligence, technology
 from app.news_signals import impact_score
-from app.agent.openai_client import generate_response, get_openai_model, route_model
+from app.agent.openai_client import generate_response, route_model
 from app.coverage import TOPICS
 from app.discovery import search_terms, search_text
 from app.intelligence import subjects_for
@@ -44,14 +44,6 @@ TECHNICAL_FIELDS = {
     "release": {"changes": "What changed", "breaking": "Breaking changes", "migration": "Documented migration"},
     "research": {"method": "What was tested", "findings": "Reported findings", "limitations": "Reported limitations"},
 }
-UPDATE_PROMPT = PROMPT + """
-Compare the current publisher update with earlier evidence, when supplied.
-Use earlier evidence only as context and cite only the current evidence.
-Explain the newly reported fact and attribute confirmations, recoveries and corrections to the source.
-If the operator newly confirms something previously reported elsewhere, describe that confirmation as the change.
-If the current excerpt only repeats earlier facts, return insufficient."""
-
-
 def technical_format(coverage):
     return {"release": "release", "preprint": "research", "journal": "research"}.get(coverage)
 
@@ -167,20 +159,16 @@ def validate_explanation(answer, evidence):
     return answer.model_copy(update={"claims": claims}).model_dump()
 
 
-def explain(store, evidence, *, depth="simple", language="en", allow_generate=True, prompt=PROMPT, sections=None,
-            earlier=()):
+def explain(store, evidence, *, depth="simple", language="en", prompt=PROMPT, sections=None):
     # Store and render only supplied excerpts; no arbitrary URL/article extraction.
     material = [row for row in evidence if len(row.get("excerpt", "")) >= 32][:5]
     fallback = {"status": "insufficient", "claims": [], "language": language,
                 "limitations": "There is not enough publisher text for a useful explanation. Read the original source."}
     if not material:
         return fallback
-    previous = list(earlier)[:2]
-    key = explanation_key({"current": material, "earlier": previous} if previous else material, depth, language, prompt)
+    key = explanation_key(material, depth, language, prompt)
     if cached := store.get_summary(key):
         return dict(cached, cached=True)
-    if not allow_generate:
-        return dict(fallback, status="not_prepared", limitations="Original publisher excerpts are shown; an AI explanation has not been prepared.")
     if not research.ai_enabled():
         return dict(fallback, status="unavailable", limitations="AI is unavailable. Original publisher evidence remains available.")
     lease = store.claim_refresh(scope="explanation:" + key)
@@ -193,7 +181,7 @@ def explain(store, evidence, *, depth="simple", language="en", allow_generate=Tr
             return dict(fallback, status="budget_limited", limitations="Today's AI allowance is used. Original publisher evidence remains available.")
         output_schema = explanation_schema(material, sections or ())
         payload = json.dumps({"depth": DEPTHS[depth], "output_language": OUTPUT_LANGUAGES[language],
-                              "evidence": material, "earlier_evidence": previous}, ensure_ascii=False)
+                              "evidence": material}, ensure_ascii=False)
         try:
             raw = generate_response(payload, prompt, output_schema, max_tokens=1500,
                                     task="technical_brief" if sections else "explain")
@@ -218,10 +206,6 @@ def technical_brief(store, evidence, format_id, language):
     return explain(store, evidence, depth="technical", language=language, prompt=prompt, sections=fields)
 
 
-def evidence_for(event):
-    return [research.evidence_record(row) for row in event["articles"][:5]]
-
-
 def update_evidence(changes):
     from app.provenance import notice
     return [{"id": item["id"], "title": item["title"], "excerpt": item["excerpt"],
@@ -230,33 +214,6 @@ def update_evidence(changes):
              "change_label": item["change_label"], "coverage": item["source"].get("coverage"),
              "reported_fact": item.get("reported_fact"), "evidence_basis": item.get("evidence_basis"),
              "uncertainty": item.get("uncertainty")} for item in changes]
-
-
-def earlier_evidence(timeline):
-    if not timeline or not timeline["changes"]:
-        return []
-    first_change = min(item["observed"] for item in timeline["changes"])
-    earlier = [item for item in timeline["entries"] if item["observed"] < first_change and item["excerpt"]][:2]
-    return update_evidence(earlier)
-
-
-def prepare_recent_changes(store):
-    if not research.ai_enabled() or not event_intelligence.revisions_ready(store):
-        return
-    prepared = 0
-    for event in event_intelligence.catalog(store, hours=24, limit=12):
-        revision = int(event["digest_version"])
-        if revision < 2:
-            continue
-        timeline = event_intelligence.timeline(store, event["id"], since=revision - 1)
-        if not timeline or not timeline["changes"]:
-            continue
-        evidence = update_evidence(timeline["changes"][:1])
-        result = explain(store, evidence, prompt=UPDATE_PROMPT, earlier=earlier_evidence(timeline))
-        if not result.get("cached"):
-            prepared += 1
-        if prepared == 2:
-            break
 
 
 def rank_events(items, profile, seen, *, related_subjects=(), followed_only=False):
@@ -332,7 +289,7 @@ def rank_events(items, profile, seen, *, related_subjects=(), followed_only=Fals
     return picked
 
 
-def catchup(store, profile, seen, *, hours=168, allow_generate=True, pool=None, since=None, followed_only=False):
+def catchup(store, profile, seen, *, hours=168, pool=None, since=None, followed_only=False):
     items = pool if pool is not None else event_intelligence.catalog(store, hours=hours, limit=240)
     missing_follows = set(profile.followed_events) - {event["id"] for event in items}
     if missing_follows:
@@ -349,11 +306,7 @@ def catchup(store, profile, seen, *, hours=168, allow_generate=True, pool=None, 
                 "message": "No unseen matching developments in this window. Change your topics or time range."}
     rows = [event["articles"][0] for event in selected]
     brief = build_world(rows, hours)
-    prepared = 0
-    for index, (entry, event) in enumerate(zip(brief["articles"], selected)):
-        evidence = evidence_for(event)
-        change_sources = []
-        earlier = []
+    for entry, event in zip(brief["articles"], selected):
         if since is not None and datetime.fromisoformat(event["created_at"]).timestamp() < since:
             event["change"] = "updated"
         if event["change"] == "updated":
@@ -362,38 +315,21 @@ def catchup(store, profile, seen, *, hours=168, allow_generate=True, pool=None, 
                                                    observed_since=since)
             change_sources = update_evidence(timeline["changes"]) if timeline else []
             if change_sources:
-                evidence = change_sources[:1]
-                earlier = earlier_evidence(timeline)
                 event["change_sources"] = change_sources
                 entry["change_sources"] = change_sources
-        # Three foreground calls maximum; other stories reuse shared cache or excerpts.
-        answer = explain(store, evidence, depth=profile.depth, language=profile.language,
-                         allow_generate=allow_generate and index < 3,
-                         prompt=UPDATE_PROMPT if change_sources else PROMPT, earlier=earlier)
-        event["explanation"] = answer
         entry["whyItMatters"] = "; ".join(event["reasons"])
         entry["change"] = event["change"]
         entry["development_id"] = event["id"]
-        if answer["status"] == "answered":
-            prepared += 1
-            event["explanation_evidence"] = evidence
-            entry["summary"] = " ".join(claim["text"] for claim in answer["claims"])
-            entry["summary_basis"] = "ai_evidence_explanation"
-            entry["language"] = profile.language
-            sources = {row["id"]: row for row in evidence}
-            entry["claim_evidence"] = [{**sources[claim["source_id"]], "excerpt": claim["quote"]}
-                                       for claim in answer["claims"]]
     brief["edition"] = "catchup"
     if followed_only:
         brief["followed_updates"] = True
     brief["introduction"] = {"greeting": f"Your technology catch-up, {profile.name or 'Reader'}",
         "introduction": f"{len(selected)} new or updated developments selected for your radar. "
-            f"{prepared} shared AI explanations; other entries use original publisher excerpts. "
-            "Relevance notes explain selection, not verified impact on your systems."}
+            "Each entry links to its publisher and explains why it was selected."}
     brief["_catchup"] = [{"id": event["id"], "version": event["digest_version"]} for event in selected]
     brief["_radar_profile"] = profile.model_dump()
     brief["markdown"] = digest_markdown(brief)
     brief["html"] = safe_email_html(brief)
-    return {"status": "ready", "events": selected, "brief": brief, "ai_explanations": prepared,
+    return {"status": "ready", "events": selected, "brief": brief, "ai_explanations": 0,
             "history": {event["id"]: event["digest_version"] for event in selected},
-            "language": profile.language, "source_notice": "AI uses only retained publisher evidence. Original links remain available."}
+            "language": profile.language, "source_notice": "Publisher excerpts and original links."}

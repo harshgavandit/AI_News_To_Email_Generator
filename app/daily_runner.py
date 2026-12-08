@@ -5,8 +5,6 @@ from dotenv import load_dotenv
 load_dotenv(".env")
 
 from app.runner import run_scrapers
-from app.services.process_anthropic import process_anthropic_markdown
-from app.services.process_youtube import process_youtube_transcripts
 from app.services.process_digest import process_digests
 from app.services.process_email import send_digest_email
 
@@ -34,7 +32,7 @@ def run_daily_pipeline(hours: int = 24, top_n: int = 10) -> dict:
     }
     
     try:
-        logger.info("\n[1/5] Scraping articles from sources...")
+        logger.info("\n[1/3] Scraping articles from sources...")
         scraping_results = run_scrapers(hours=hours)
         results["scraping"] = {
             "youtube": len(scraping_results.get("youtube", [])),
@@ -45,25 +43,13 @@ def run_daily_pipeline(hours: int = 24, top_n: int = 10) -> dict:
                     f"{results['scraping']['openai']} OpenAI articles, "
                     f"{results['scraping']['anthropic']} Anthropic articles")
         
-        logger.info("\n[2/5] Processing Anthropic markdown...")
-        anthropic_result = process_anthropic_markdown()
-        results["processing"]["anthropic"] = anthropic_result
-        logger.info(f"✓ Processed {anthropic_result['processed']} Anthropic articles "
-                    f"({anthropic_result['failed']} failed)")
-        
-        logger.info("\n[3/5] Processing YouTube transcripts...")
-        youtube_result = process_youtube_transcripts()
-        results["processing"]["youtube"] = youtube_result
-        logger.info(f"✓ Processed {youtube_result['processed']} transcripts "
-                    f"({youtube_result['unavailable']} unavailable)")
-        
-        logger.info("\n[4/5] Creating digests for articles...")
+        logger.info("\n[2/3] Preparing briefs from publisher metadata...")
         digest_result = process_digests()
         results["digests"] = digest_result
         logger.info(f"✓ Created {digest_result['processed']} digests "
                     f"({digest_result['failed']} failed out of {digest_result['total']} total)")
         
-        logger.info("\n[5/5] Generating and sending email digest...")
+        logger.info("\n[3/3] Generating and sending email digest...")
         email_result = send_digest_email(hours=hours, top_n=top_n)
         results["email"] = email_result
         

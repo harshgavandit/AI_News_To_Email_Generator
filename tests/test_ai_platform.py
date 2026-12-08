@@ -108,21 +108,20 @@ def test_unavailable_model_falls_back_and_usage_is_recorded(store, monkeypatch):
     assert success["estimated_usd"] == pytest.approx((1000 * 0.10 + 500 * 0.50) / 1_000_000)
 
 
-def test_transient_openai_timeout_is_retried_once(store, monkeypatch):
-    attempts = []
+def test_timeout_is_not_replayed_on_the_same_or_fallback_model(store, monkeypatch):
+    from openai import APITimeoutError
+
+    monkeypatch.setenv("NEWS_AI_MODEL_DEEP", "gpt-4o")
     request = httpx.Request("POST", "https://api.openai.com/v1/chat/completions")
 
     def behaviour(model):
-        attempts.append(model)
-        if len(attempts) == 1:
-            from openai import APITimeoutError
-            raise APITimeoutError(request=request)
-        return "{}"
+        raise APITimeoutError(request=request)
 
-    client, _ = fake_client(behaviour)
+    client, calls = fake_client(behaviour)
     monkeypatch.setattr(openai_client, "get_client", lambda: client)
-    assert openai_client.generate_response("x", task="visit_catchup") == "{}"
-    assert attempts == ["gpt-6-luna", "gpt-6-luna"]
+    with pytest.raises(APITimeoutError):
+        openai_client.generate_response("x", task="compare")
+    assert calls == ["gpt-4o"]
 
 
 def test_authentication_errors_do_not_fall_back(store, monkeypatch):

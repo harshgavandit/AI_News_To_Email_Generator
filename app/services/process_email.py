@@ -39,16 +39,19 @@ def generate_email_digest(hours: int = 24, top_n: int = 10) -> EmailDigestRespon
     
     logger.info(f"Generating email digest with top {top_n} articles")
     
+    by_id = {digest["id"]: digest for digest in digests}
     article_details = [
         RankedArticleDetail(
             digest_id=a.digest_id,
             rank=a.rank,
             relevance_score=a.relevance_score,
             reasoning=a.reasoning,
-            title=next((d["title"] for d in digests if d["id"] == a.digest_id), ""),
-            summary=next((d["summary"] for d in digests if d["id"] == a.digest_id), ""),
-            url=next((d["url"] for d in digests if d["id"] == a.digest_id), ""),
-            article_type=next((d["article_type"] for d in digests if d["id"] == a.digest_id), "")
+            title=by_id[a.digest_id]["title"],
+            summary=by_id[a.digest_id]["summary"],
+            url=by_id[a.digest_id]["url"],
+            article_type=by_id[a.digest_id]["article_type"],
+            publisher=by_id[a.digest_id]["publisher"],
+            summary_basis="publisher_excerpt" if by_id[a.digest_id]["summary"] else "headline_only",
         )
         for a in ranked_articles
     ]

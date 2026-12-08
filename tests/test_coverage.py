@@ -96,9 +96,9 @@ def test_world_digest_diversifies_stories_and_eligible_quick_hits():
 
 
 def test_personalized_preprint_summary_and_exports_show_provenance(monkeypatch):
-    from app.agent import digest_agent
+    from app.agent import openai_client
 
-    monkeypatch.setattr(digest_agent, "generate_response", Mock(side_effect=AssertionError("no model call")))
+    monkeypatch.setattr(openai_client, "get_client", Mock(side_effect=AssertionError("no model call")))
     row = story("research", "arxiv-ai", "Adaptive networking protocol results")
     digest = build_digest([row], "Reader", "Computer networks")
     article = digest["articles"][0]

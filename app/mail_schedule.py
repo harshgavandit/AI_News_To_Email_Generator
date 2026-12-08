@@ -55,7 +55,7 @@ def with_unsubscribe(brief, url, *, scheduled=False):
         link = f'<p><a href="{escape(url, quote=True)}">Unsubscribe from morning briefs</a></p>'
         html = brief["html"]
         html = html.replace("</body>", f"{link}</body>") if "</body>" in html else html + link
-    listen = f"Listen to today's brief (AI voice): {public_site()}/?view=briefing&listen=1\n\n" if scheduled else ""
+    listen = f"Listen to today's brief: {public_site()}/?view=briefing&listen=1\n\n" if scheduled else ""
     return dict(brief, html=html, markdown=f'{brief["markdown"]}\n\n{listen}Unsubscribe: {url}')
 
 
@@ -276,7 +276,7 @@ def personalized_morning_brief(store, mailbox, fallback, load_events):
         followed_only = saved.get("delivery_mode") == "material_updates"
         profile = ai_insights.RadarProfile.model_validate(saved)
         seen = radar_store.histories(store, [mailbox]).get(mailbox, {})
-        result = ai_insights.catchup(store, profile, seen, hours=24, allow_generate=False,
+        result = ai_insights.catchup(store, profile, seen, hours=24,
                                      pool=load_events(), followed_only=followed_only)
         if result.get("brief"):
             return result["brief"], None

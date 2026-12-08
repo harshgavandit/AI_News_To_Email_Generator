@@ -1,5 +1,6 @@
 // Weekly recap page: last week's biggest stories plus model launches, exploited bugs, incidents and releases.
-import { briefPlaylist, loadEdition, playClips } from "./brief-audio.js";
+import { briefPlaylist, loadEdition, pickVoice, playClips } from "./brief-audio.js";
+import { speechScript } from "./daily-brief.js";
 
 const byId = (id) => document.getElementById(id);
 const WEEK = /^\d{4}-W\d{2}$/;
@@ -89,33 +90,55 @@ export function renderRecap(data) {
   byId("recap-notice").textContent = data.notice;
 }
 
-// Listen plays the narration GitHub voices for the latest recap; older weeks have none.
-function recapListener(fetcher, AudioCtor) {
+function recapListener(fetcher, win, AudioCtor) {
   const button = byId("recap-listen");
   const note = byId("recap-voice-note");
   let player = null;
   let clips = null;
+  let script = "";
+  let generation = 0;
+  const speech = win.speechSynthesis;
+  const browserVoice = Boolean(speech && win.SpeechSynthesisUtterance);
   const stop = () => {
-    player?.stop();
+    const active = player;
     player = null;
+    active?.stop();
     button.setAttribute("aria-pressed", "false");
     button.textContent = "Listen";
     note.hidden = true;
   };
   button.addEventListener("click", () => {
     if (player) return stop();
-    if (!clips) return;
+    if (!script && !clips) return;
     button.setAttribute("aria-pressed", "true");
     button.textContent = "Stop";
-    note.hidden = false;
-    player = playClips(clips, { AudioCtor, onEnd: stop, onError: stop });
+    if (script) {
+      const utterance = new win.SpeechSynthesisUtterance(script);
+      utterance.lang = "en";
+      utterance.voice = pickVoice(speech.getVoices(), "en");
+      const current = { stop: () => speech.cancel() };
+      player = current;
+      utterance.onend = utterance.onerror = () => { if (player === current) stop(); };
+      speech.speak(utterance);
+    } else {
+      note.hidden = false;
+      player = playClips(clips, { AudioCtor, onEnd: stop, onError: stop });
+    }
   });
   return async (data) => {
+    const current = ++generation;
     stop();
     clips = null;
+    script = browserVoice ? speechScript(data.top_stories.map(row => ({
+      title: row.title, publisher: row.first_publisher, why: { happened: row.summary },
+    })), { label: `the week of ${readableDate(data.start)}` }) : "";
+    if (script) {
+      button.hidden = false;
+      return;
+    }
     button.hidden = true;
     const manifest = await loadEdition("recap", { fetcher });
-    if (manifest?.week !== data.week) return;
+    if (current !== generation || manifest?.week !== data.week) return;
     clips = briefPlaylist(manifest, data.top_stories);
     button.hidden = !clips;
   };
@@ -124,7 +147,7 @@ function recapListener(fetcher, AudioCtor) {
 export async function startRecap({ fetcher = globalThis.fetch, win = window, AudioCtor = globalThis.Audio } = {}) {
   const status = byId("recap-status");
   const select = byId("recap-week");
-  const narrate = recapListener(fetcher, AudioCtor);
+  const narrate = recapListener(fetcher, win, AudioCtor);
   let loaded = false;
 
   async function load(week) {

@@ -1,4 +1,3 @@
-import copy
 import time
 from datetime import datetime, timezone
 from unittest.mock import Mock
@@ -9,7 +8,6 @@ from fastapi.testclient import TestClient
 from app import news as feeds
 from app import server
 from app.agent.curator_agent import CuratorAgent
-from app.profiles.user_profile import USER_PROFILE
 from app.web_digest import safe_email_html
 
 
@@ -82,9 +80,12 @@ def test_trending_returns_topics(client, article, monkeypatch):
     assert "trending" in response.json()
 
 
-def test_missing_configuration(client, monkeypatch):
+def test_personal_brief_works_without_openai(client, article, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY")
-    assert client.post("/api/digest", json={}).status_code == 503
+    monkeypatch.setattr(server, "collect_news", lambda: {"articles": [article], "sources": []})
+    response = client.post("/api/digest", json={})
+    assert response.status_code == 200, response.text
+    assert response.json()["digest"]["articles"][0]["summary_basis"] == "publisher_excerpt"
     monkeypatch.delenv("APP_PASSWORD")
     assert client.get("/api/health").json()["email_configured"] is False
 
@@ -211,42 +212,51 @@ def test_feed_drops_unsafe_links(monkeypatch):
     assert articles[0]["description"] == "Source text"
 
 
-def test_curator_rejects_hallucinated_source_ids(monkeypatch):
-    from app.agent import curator_agent
-    monkeypatch.setattr(curator_agent, "generate_response", lambda *a, **kw: '{"articles":[{"digest_id":"invented","rank":1,"relevance_score":9,"reasoning":"test"}]}')
-    assert CuratorAgent(copy.deepcopy(USER_PROFILE)).rank_digests([{"id": "real", "title": "Source", "summary": "Text", "article_type": "openai"}]) == []
+def test_curator_ranks_interests_and_preserves_original_source_ids():
+    articles = [
+        {"id": "first", "title": "Hardware launch", "summary": "Publisher excerpt."},
+        {"id": "actual:source-id", "title": "PostgreSQL release", "summary": "Publisher excerpt."},
+        {"id": "third", "title": "Cloud update", "summary": "Publisher excerpt."},
+    ]
+    ranked = CuratorAgent({"interests": ["PostgreSQL"]}).rank_digests(articles)
+    assert [row.digest_id for row in ranked] == ["actual:source-id", "first", "third"]
+    assert [row.rank for row in ranked] == [1, 2, 3]
+    assert ranked[0].relevance_score > ranked[1].relevance_score
 
 
-@pytest.mark.parametrize("ids", [["9349f418e7bc7ab45091"], ["first-hash", "second-hash"]])
-def test_curator_schema_binds_exact_source_ids_and_preserves_ranking(monkeypatch, ids):
-    from app.agent import curator_agent
+def test_legacy_email_uses_metadata_for_old_and_new_digests(research_database, monkeypatch):
+    from datetime import UTC, datetime
 
-    def complete(*args, response_model, **kwargs):
-        schema = response_model.model_json_schema()
-        assert schema["$defs"]["SourceId"]["enum"] == ids
-        payload = {"articles": [{"digest_id": source_id, "rank": rank,
-                                 "relevance_score": 9, "reasoning": "Matches the reader's interests"}
-                                for rank, source_id in enumerate(reversed(ids), 1)]}
-        # Exercise the same typed parsing boundary used by the OpenAI client.
-        return response_model.model_validate(payload).model_dump_json()
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
 
-    monkeypatch.setattr(curator_agent, "generate_response", complete)
-    articles = [{"id": value, "title": "Source", "summary": "Text", "article_type": "openai"} for value in ids]
-    ranked = CuratorAgent(copy.deepcopy(USER_PROFILE)).rank_digests(articles)
-    assert [article.digest_id for article in ranked] == list(reversed(ids))
-    assert [article.rank for article in ranked] == list(range(1, len(ids) + 1))
+    from app.database.models import Base
+    from app.database.repository import Repository
+    from app.services import process_digest, process_email
 
+    engine = create_engine(research_database)
+    try:
+        Base.metadata.create_all(engine)
+        with Session(engine) as session:
+            repo = Repository(session)
+            monkeypatch.setattr(process_digest, "Repository", lambda: repo)
+            monkeypatch.setattr(process_email, "Repository", lambda: repo)
+            now = datetime.now(UTC)
+            repo.create_openai_article(
+                "historical", "Publisher's original headline", "https://openai.com/news/example/", now, "Original publisher excerpt."
+            )
+            repo.create_digest("openai", "historical", "https://openai.com/news/example/", "Old rewritten title", "Old AI summary.", now)
+            repo.create_anthropic_article("no-body", "Another original headline", "https://www.anthropic.com/news/example", now)
+            repo.create_youtube_video(
+                "no-transcript", "Video headline", "https://www.youtube.com/watch?v=example", "channel", now, "Creator description."
+            )
 
-def test_curator_schema_rejects_publisher_prefixed_ids(monkeypatch):
-    from pydantic import ValidationError
-    from app.agent import curator_agent
-
-    def complete(*args, response_model, **kwargs):
-        with pytest.raises(ValidationError):
-            response_model.model_validate({"articles": [{"digest_id": "openai:source-hash", "rank": 1,
-                                                          "relevance_score": 9, "reasoning": "Relevant"}]})
-        return '{"articles":[{"digest_id":"openai:source-hash","rank":1,"relevance_score":9,"reasoning":"Relevant"}]}'
-
-    monkeypatch.setattr(curator_agent, "generate_response", complete)
-    assert CuratorAgent(copy.deepcopy(USER_PROFILE)).rank_digests(
-        [{"id": "source-hash", "title": "Source", "summary": "Text", "article_type": "openai"}]) == []
+            assert process_digest.process_digests()["processed"] == 2
+            assert process_digest.process_digests()["total"] == 0
+            stories = {row.digest_id: row for row in process_email.generate_email_digest().articles}
+            assert stories["openai:historical"].title == "Publisher's original headline"
+            assert stories["openai:historical"].summary == "Original publisher excerpt."
+            assert stories["anthropic:no-body"].summary_basis == "headline_only"
+            assert stories["youtube:no-transcript"].summary == "Creator description."
+    finally:
+        engine.dispose()
