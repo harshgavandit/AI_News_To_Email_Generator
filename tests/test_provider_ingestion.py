@@ -357,14 +357,82 @@ def test_sweeps_receive_the_ieee_key_from_a_github_secret():
     from pathlib import Path
     workflow = Path(__file__).parents[1].joinpath(".github/workflows/refresh-feeds.yml").read_text()
     assert "IEEE_XPLORE_API_KEY: ${{ secrets.IEEE_XPLORE_API_KEY }}" in workflow
+    assert "SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}" in workflow
 
 
 def test_new_paper_sources_never_reach_model_written_summaries():
     """Headline-only papers carry no excerpt, so Curiosity never sends them for a model summary."""
     from app.curiosity import is_curiosity_candidate
-    for source_id in ("openalex-top-venues", "hf-daily-papers", "ieee-xplore-conferences"):
+    for source_id in ("openalex-top-venues", "hf-daily-papers", "ieee-xplore-conferences", "semantic-scholar-cited"):
         source = BY_ID[source_id]
         assert source.headline_only and source.kind == "research"
         assert not is_curiosity_candidate({
             "source_id": source_id, "title": "Scaling distributed databases with consensus and sharding",
             "description": "", "published_at": f"{DATE}T00:00:00+00:00"})
+
+
+def test_semantic_scholar_sends_its_key_as_a_header_and_keeps_new_cited_papers(monkeypatch):
+    from app import provider_ingestion
+    source = BY_ID["semantic-scholar-cited"]
+    monkeypatch.delenv("SEMANTIC_SCHOLAR_API_KEY", raising=False)
+    called = []
+    rows, status = read_provider(source, lambda url, **kwargs: called.append(url) or b"{}", now=NOW)
+    assert not called and not rows and status["available"], "no key: nothing is fetched and nothing fails"
+
+    monkeypatch.setenv("SEMANTIC_SCHOLAR_API_KEY", "fixture-s2-key")
+    monkeypatch.setattr(provider_ingestion, "_semantic_scholar_last", 0.0)
+    paper = {"title": "Serving large language models with disaggregated prefill and decode",
+             "publicationDate": "2026-11-20", "citationCount": 12, "venue": "OSDI",
+             "authors": [{"name": "A. Author"}], "url": "https://www.semanticscholar.org/paper/abc"}
+    payload = {"total": 4, "data": [
+        {**paper, "externalIds": {"DOI": "10.1145/TEST.3"}},
+        {**paper, "title": "A preprint on retrieval for agents and tools at scale",
+         "externalIds": {"ArXiv": "2611.01234"}},
+        {**paper, "title": "An older journal paper re-indexed with a new date",
+         "externalIds": {"DOI": "10.1109/ACCESS.2023.3262020"}},
+        {**paper, "title": "A brand new paper that nobody has cited yet at all", "citationCount": 0,
+         "externalIds": {"DOI": "10.1145/TEST.4"}},
+    ]}
+
+    def fetch(url, **kwargs):
+        assert kwargs == {"headers": {"x-api-key": "fixture-s2-key"}}
+        query = parse_qs(urlsplit(url).query)
+        assert "fixture-s2-key" not in url and query["sort"] == ["citationCount:desc"]
+        assert query["publicationDateOrYear"] == ["2026-08-31:"]
+        return json.dumps(payload).encode()
+
+    rows, status = read_provider(source, fetch, now=NOW)
+    assert status["available"] and [row["url"] for row in rows] == [
+        "https://doi.org/10.1145/test.3", "https://arxiv.org/abs/2611.01234"]
+    assert all(row["description"] == "" for row in rows) and "fixture-s2-key" not in json.dumps(status)
+
+
+def test_semantic_scholar_requests_stay_under_one_a_second():
+    from app import provider_ingestion
+    clock = [100.0]
+    waits = []
+
+    def sleep(seconds):
+        waits.append(round(seconds, 2))
+        clock[0] += seconds
+
+    fetch = lambda url, headers: b"{}"  # noqa: E731
+    provider_ingestion._semantic_scholar_last = 0.0
+    provider_ingestion.semantic_scholar_get(fetch, "u", "k", clock=lambda: clock[0], sleep=sleep)
+    clock[0] += 0.3
+    provider_ingestion.semantic_scholar_get(fetch, "u", "k", clock=lambda: clock[0], sleep=sleep)
+    assert waits == [0.8]
+
+
+def test_a_refused_semantic_scholar_key_is_not_treated_as_a_publisher_block(monkeypatch):
+    import httpx
+    from app import provider_ingestion
+    monkeypatch.setenv("SEMANTIC_SCHOLAR_API_KEY", "fixture-s2-key")
+    monkeypatch.setattr(provider_ingestion, "_semantic_scholar_last", 0.0)
+
+    def refuse(url, **kwargs):
+        request = httpx.Request("GET", url)
+        raise httpx.HTTPStatusError("refused", request=request, response=httpx.Response(403, request=request))
+
+    rows, status = read_provider(BY_ID["semantic-scholar-cited"], refuse, now=NOW)
+    assert not rows and status["error"] == "invalid_metadata"

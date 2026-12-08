@@ -248,7 +248,7 @@ def read_feed(task, *, validators=None, known_urls=()):
     if isinstance(task, Source) and task.integration in {
         "fosdem-api", "ietf-api", "openalex-api", "dblp-api", "hugging-face-api",
         "mcp-registry-api", "sec-api", "eur-lex-api", "stack-exchange-api", "github-releases-api",
-        "hf-papers-api", "ieee-xplore-api",
+        "hf-papers-api", "ieee-xplore-api", "semantic-scholar-api",
     }:
         from app.provider_ingestion import read_provider
         return read_provider(task, fetch_bytes, validators=validators)

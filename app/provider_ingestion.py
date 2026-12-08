@@ -7,6 +7,8 @@ import hashlib
 import json
 import os
 import re
+import threading
+import time
 from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree
 
@@ -366,6 +368,80 @@ def read_ieee_xplore(source, now, fetch):
         )
 
 
+SEMANTIC_SCHOLAR_QUERY = ('"machine learning" | "large language model" | "distributed systems" | "database" | '
+                          '"software engineering" | "computer security" | "computer architecture" | "networking"')
+SEMANTIC_SCHOLAR_INTERVAL = 1.1  # The key allows 1 request a second across all endpoints; stay under it.
+_semantic_scholar_gate = threading.Lock()
+_semantic_scholar_last = 0.0
+STALE_DOI_YEAR = re.compile(r"[./](19\d{2}|20\d{2})[./]")
+
+
+def semantic_scholar_get(fetch, url, key, *, clock=time.monotonic, sleep=time.sleep):
+    """One request, spaced at least 1.1 seconds after the previous one from this process."""
+    global _semantic_scholar_last
+    with _semantic_scholar_gate:
+        wait = SEMANTIC_SCHOLAR_INTERVAL - (clock() - _semantic_scholar_last)
+        if wait > 0:
+            sleep(wait)
+        try:
+            return fetch(url, headers={"x-api-key": key})
+        finally:
+            _semantic_scholar_last = clock()
+
+
+def read_semantic_scholar(source, now, fetch):
+    """Recent computing papers that are already being cited, newest citations first. Metadata only.
+
+    Needs SEMANTIC_SCHOLAR_API_KEY (sent as a header, never in the URL); without it nothing is fetched.
+    """
+    key = os.getenv("SEMANTIC_SCHOLAR_API_KEY", "").strip()
+    if not key:
+        return
+    url = query_url(
+        source.url,
+        query=SEMANTIC_SCHOLAR_QUERY,
+        fieldsOfStudy="Computer Science",
+        publicationDateOrYear=f"{(now - timedelta(days=90)).date().isoformat()}:",
+        sort="citationCount:desc",
+        fields="title,externalIds,venue,publicationDate,authors,url,citationCount",
+    )
+    try:
+        payload = json.loads(semantic_scholar_get(fetch, url, key))
+    except httpx.HTTPStatusError as error:
+        # A refused key is a configuration problem, not a publisher block (no access-denied pause).
+        if error.response.status_code in (401, 403):
+            raise ValueError("Semantic Scholar key was not accepted") from None
+        raise
+    for item in records(payload, "data")[:60]:
+        ids = item.get("externalIds") if isinstance(item.get("externalIds"), dict) else {}
+        doi, arxiv = str(ids.get("DOI") or ""), str(ids.get("ArXiv") or "")
+        # Re-indexed older papers can carry a new date: skip DOIs and arXiv ids from before last year.
+        if (year := STALE_DOI_YEAR.search(doi)) and int(year.group(1)) < now.year - 1:
+            continue
+        if ARXIV_ID.fullmatch(arxiv) and 2000 + int(arxiv[:2]) < now.year - 1:
+            continue
+        if not item.get("citationCount"):
+            continue
+        fallback = f"https://arxiv.org/abs/{arxiv}" if ARXIV_ID.fullmatch(arxiv) else str(item.get("url") or "")
+        authors = [
+            sanitize_text(person.get("name"), 80)
+            for person in (item.get("authors") or [])[:5]
+            if isinstance(person, dict)
+        ]
+        venue = item.get("venue") or ""
+        yield dict(
+            title=item.get("title"),
+            date=item.get("publicationDate"),
+            precision="day",
+            url=paper_url(doi, fallback),
+            publisher=venue or "Semantic Scholar",
+            english=True,
+            author=", ".join(filter(None, authors)),
+            category="paper",
+            tags=["Semantic Scholar", venue],
+        )
+
+
 def read_dblp(source, now, fetch):
     query = """PREFIX dblp: <https://dblp.org/rdf/schema#>
     PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -656,6 +732,7 @@ ADAPTERS = {
     "dblp-api": read_dblp,
     "hf-papers-api": read_hf_daily_papers,
     "ieee-xplore-api": read_ieee_xplore,
+    "semantic-scholar-api": read_semantic_scholar,
     "hugging-face-api": read_hub,
     "mcp-registry-api": read_mcp,
     "sec-api": read_sec,

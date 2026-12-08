@@ -638,6 +638,12 @@ DEFAULT_SOURCES += (
         "https://ieeexploreapi.ieee.org/api/v1/search/articles", ("doi.org", "ieeexplore.ieee.org"),
         topic="research", integration="ieee-xplore-api", collection="Research Radar", coverage="journal",
         headline_only=True, refresh_minutes=720),
+    # Recent computing papers already being cited (1 request per check, at most one a second across the
+    # whole process). Without SEMANTIC_SCHOLAR_API_KEY nothing is fetched.
+    Source("semantic-scholar-cited", "semantic-scholar", "Semantic Scholar: Cited New Papers", "research",
+        "https://api.semanticscholar.org/graph/v1/paper/search/bulk", ("doi.org", "arxiv.org", "semanticscholar.org"),
+        topic="research", integration="semantic-scholar-api", collection="Research Radar", coverage="journal",
+        headline_only=True, refresh_minutes=360),
     Source("dblp-computing", "dblp", "DBLP Systems Research", "research",
         "https://sparql.dblp.org/sparql", ("doi.org", "dblp.org", "arxiv.org"),
         topic="research", integration="dblp-api", collection="Research Radar", coverage="journal", headline_only=True),
