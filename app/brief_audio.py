@@ -1,8 +1,8 @@
-"""The narrated brief: GitHub writes a spoken script, voices it and publishes MP3 clips on GitHub Pages.
+"""The narrated brief: GitHub voices each story's headline and publisher text and publishes MP3 clips on GitHub Pages.
 
 The site only plays the files, so narration costs Vercel nothing. Each story becomes one clip named
 by a hash of what was said and how, so a story that stays in the brief is voiced once and reused by
-every later run; only new stories cost a model call. The two editions match what the Brief page
+every later run; only new stories cost a voice call. No model rewrites the stories. The two editions match what the Brief page
 plays: the last 24 hours on weekdays and the week at weekends, plus the weekly recap. Single stories in
 the brief reuse their clips when a reader presses Listen on one story.
 
@@ -130,9 +130,13 @@ def faithful(line, facts):
 
 
 def write_line(facts, generate=None):
-    """A host-style line for one story, checked against its facts."""
+    """The spoken line for one story: the headline, the publisher's first sentence and the publisher.
+
+    No model rewrites the story; the voice reads the publisher's own words (``template_line``). A
+    ``generate`` callable can still be passed in, and its line is kept only if it stays faithful.
+    """
     if generate is None:
-        from app.agent.openai_client import generate_response as generate
+        return template_line(facts)
     prompt = json.dumps(
         {key: facts[key] for key in ("title", "happened", "publisher")},
         ensure_ascii=False,

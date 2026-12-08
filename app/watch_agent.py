@@ -386,10 +386,8 @@ def graph(
             }
 
         if model is None:
-            if not research.ai_enabled():
-                return {"unavailable": True}
-            if not research.reserve(store, "watch_judge", 250, 2000):
-                return fallback()
+            # Scheduled checks match by the watch's own phrases (rule-based); no model judges stories.
+            return fallback()
         payload = {
             "watch": watch.model_dump(),
             "stories": [

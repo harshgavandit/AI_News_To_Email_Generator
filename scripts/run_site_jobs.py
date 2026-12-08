@@ -190,15 +190,12 @@ def build_snapshots():
 
 
 def recap():
-    from app import editor_agent, server, weekly_recap
+    from app import server, weekly_recap
 
     store = server.source_store()
     week = weekly_recap.last_complete_week()
-    try:
-        editor = editor_agent.draft_recap(store, week)
-    except SQLAlchemyError as error:
-        logger.warning("editor_recap_unavailable type=%s", type(error).__name__)
-        editor = {"editor_recap_status": "unavailable"}
+    # The recap is assembled from stored coverage by rules; no model drafts it.
+    editor = {"editor_recap_status": "off"}
     status = weekly_recap.prepare(store)
     shown = {
         key: value

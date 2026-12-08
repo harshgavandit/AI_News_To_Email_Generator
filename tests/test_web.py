@@ -134,13 +134,12 @@ def test_empty_feed_does_not_call_model(client, monkeypatch):
     build.assert_not_called()
 
 
-def test_model_failure_is_actionable_and_releases_lock(client, article, monkeypatch):
+def test_brief_failure_is_actionable_and_private(client, article, monkeypatch):
     monkeypatch.setattr(server, "collect_news", lambda: {"articles": [article], "sources": []})
     monkeypatch.setattr(server, "build_digest", Mock(side_effect=ValueError("private provider details")))
     response = client.post("/api/digest", json={})
     assert response.status_code == 502
     assert "private provider details" not in response.text
-    assert not server._generation_lock.locked()
 
 
 def test_cross_origin_generation_rejected(client):

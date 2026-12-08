@@ -270,3 +270,12 @@ def test_morning_email_stories_carry_the_brief_notes_and_readable_dates():
     assert story["keyTakeaway"] == "A flaw is being exploited."
     assert story["whyItMatters"] == "Relevant to teams running Acronis. Install the fix."
     assert readable_date("2026-12-04T10:00:00+00:00") == "Dec 4, 2026" and readable_date("") == ""
+
+
+def test_narration_reads_publisher_text_without_a_script_model():
+    from app import brief_audio
+    facts = {"id": "a", "title": "Postgres 18 ships asynchronous I/O",
+             "happened": "The release adds an asynchronous I/O subsystem.", "publisher": "PostgreSQL"}
+    line = brief_audio.write_line(facts)
+    assert line == brief_audio.template_line(facts)
+    assert "Postgres 18 ships asynchronous I/O." in line and "That's from PostgreSQL." in line

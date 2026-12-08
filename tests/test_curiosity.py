@@ -489,7 +489,9 @@ def test_archive_discoveries_drop_announcements_rank_depth_and_cap_each_company(
 
     cards = {card["id"]: card for card in curiosity.build_curiosity_cards(store, limit=120) if not card["seed"]}
     assert "game-engineering" in cards["factorio-belts"]["themes"]
-    assert cards["factorio-belts"]["why_read"] == "Shows the measured trade-offs behind the change."
+    # Cards keep the publisher's own text; no model writes a summary or note.
+    assert cards["factorio-belts"]["why_read"] == ""
+    assert cards["factorio-belts"]["summary_basis"] != "ai_feed_summary"
     assert cards["factorio-belts"]["format"] == "case-study"
 
 

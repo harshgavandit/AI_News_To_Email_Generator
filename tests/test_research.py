@@ -1,6 +1,7 @@
 """Research evaluations use an isolated archive and deterministic provider responses."""
 from datetime import UTC, datetime, timedelta
 import json
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -286,7 +287,8 @@ def test_job_reports_an_invalid_ai_key_as_action_required(archive, monkeypatch):
     monkeypatch.setattr(research, "embed", rejected)
     monkeypatch.setattr(research, "generate_response", rejected)
     response = client.get("/api/jobs/intelligence", headers={"Authorization": "Bearer research-test-job-secret"}).json()
-    assert response["index_status"] == "provider_unavailable" and response["brief_status"] == "unavailable"
+    # The hourly job no longer writes a model briefing; only the search index can report a key problem.
+    assert response["index_status"] == "provider_unavailable" and response["brief_status"] == "disabled"
     assert response["ai_issue"] == "authentication" and response["ai_action_required"] is True
     assert "provider said no" not in json.dumps(response)
     assert research.take_provider_issue() is None
@@ -493,3 +495,21 @@ def test_free_questions_reuse_answers_briefly_without_persisting_them(archive, m
     with store.engine.connect() as conn:
         from app.launch_store import summaries
         assert conn.scalar(select(summaries.c.id).limit(1)) is None
+
+
+def test_hourly_job_makes_no_model_calls_beyond_the_search_index(archive, monkeypatch):
+    """Informa AI points readers to original sources: scheduled work writes no summaries, notes or briefings."""
+    from app import ai_insights, editor_agent
+    from app.agent import openai_client
+    store, client = archive
+    activate(monkeypatch)
+    monkeypatch.setenv("CRON_SECRET", "research-test-job-secret")
+    forbidden = Mock(side_effect=AssertionError("no scheduled model call"))
+    monkeypatch.setattr(openai_client, "generate_response", forbidden)
+    monkeypatch.setattr(openai_client, "generate_bounded_response", forbidden)
+    monkeypatch.setattr(research, "generate_response", forbidden)
+    monkeypatch.setattr(ai_insights, "prepare_recent_changes", forbidden)
+    monkeypatch.setattr(editor_agent, "run", forbidden)
+    response = client.get("/api/jobs/intelligence", headers={"Authorization": "Bearer research-test-job-secret"}).json()
+    assert response["brief_status"] == "disabled" and response["editor_status"] == "off"
+    forbidden.assert_not_called()

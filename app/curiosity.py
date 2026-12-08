@@ -2743,25 +2743,14 @@ def build_curiosity_cards(store, *, limit=24, read_only=False):
     """Blend verified evergreen seeds with high-signal records in the archive."""
     limit = max(1, min(int(limit), MAX_CURIOSITY_CARDS))
     reserve = min(MAX_FRESH_CARDS, max(1, limit // FRESH_SLOT_SHARE)) if limit > 1 else 0
-    # Fresh cards are summarised by a model, so their number is capped however large the shelf is.
+    # Fresh discoveries keep a bounded share of the shelf so reviewed seeds stay prominent.
     fresh = _fresh_discoveries(store, min(MAX_FRESH_CARDS, max(reserve, limit - len(CURATED_CURIOSITY))))
     seed_count = min(len(CURATED_CURIOSITY), limit - min(len(fresh), reserve))
     fresh = fresh[:limit - seed_count]
     selected = _interleave([deepcopy(article) for article in featured_seeds()[:seed_count]], fresh)
 
+    # Cards show the publisher's own excerpt; no model writes a summary.
     summaries = {}
-    summary_targets = [article for article in selected if not article.get("curiosity_seed")]
-    if summary_targets and not read_only:
-        try:
-            from app.web_digest import build_digest
-            digest = build_digest(summary_targets, "Reader", "Engineering systems and lessons learned", store=store,
-                                  pinned_ids=[article["id"] for article in summary_targets], persona="engineer",
-                                  style="technical", all_pool=summary_targets)
-            summaries = {article["digest_id"]: article for article in digest.get("articles", [])}
-        except Exception as error:
-            # Preserve the source excerpt if model routing or response validation fails.
-            import logging
-            logging.getLogger(__name__).warning("curiosity_summary_unavailable error_type=%s", type(error).__name__)
     cards = [_card(article, summaries) for article in selected]
     if read_only:
         return cards
@@ -2810,6 +2799,15 @@ def build_curiosity_media(store):
     return shelf
 
 
+def publisher_text(card):
+    """Saved cards from before summaries were retired show the publisher's excerpt, not a model's words."""
+    if card.get("summary_basis") != "ai_feed_summary":
+        return card
+    excerpt = sanitize_text(card.get("description"), 900)
+    return {**card, "summary": excerpt, "summary_basis": "publisher_excerpt" if excerpt else "headline_only",
+            "why_read": ""}
+
+
 def _evergreen_library(store, cards, selected, room):
     """Save the strongest fresh cards, then add saved cards whose articles have left the archive."""
     if not store:
@@ -2829,7 +2827,7 @@ def _evergreen_library(store, cards, selected, room):
     for card in saved:
         if len(extra) >= min(room, MAX_LIBRARY_CARDS) or _is_duplicate(card, shown):
             continue
-        card = {**card, "seed": True, "archived": True}
+        card = {**publisher_text(card), "seed": True, "archived": True}
         shown.append(card)
         extra.append(card)
     return extra

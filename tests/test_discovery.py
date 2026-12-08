@@ -88,21 +88,20 @@ def test_chunked_request_size_limit_without_running_provider(monkeypatch):
     assert response.headers["Cache-Control"] == "no-store"
 
 
-def test_degraded_synthesis_labels_excerpts_and_headlines(monkeypatch):
+def test_brief_uses_publisher_text_in_selection_order_without_model_calls(monkeypatch):
     from app.agent import curator_agent, digest_agent
 
-    complete = Mock(side_effect=ValueError("private provider error"))
-    monkeypatch.setattr(digest_agent, "generate_response", complete)
-    monkeypatch.setattr(curator_agent, "generate_response", Mock(side_effect=AssertionError("Avoid additional provider call")))
+    no_call = Mock(side_effect=AssertionError("Informa AI points to the original; no model call"))
+    monkeypatch.setattr(digest_agent, "generate_response", no_call)
+    monkeypatch.setattr(curator_agent, "generate_response", no_call)
     result = build_digest([story("headline", "Headline only", 1), story("release", "New runtime", 2,
                            "Release notes describe a runtime.")], "Reader", "runtime", pinned_ids=["release"])
     assert [a["digest_id"] for a in result["articles"]] == ["release", "headline"]
     assert [a["summary_basis"] for a in result["articles"]] == ["publisher_excerpt", "headline_only"]
     assert result["articles"][0]["summary"] == "Release notes describe a runtime."
-    assert result["synthesis"] == {"degraded": True, "ranking": "selection_order", "ai_summaries": 0}
+    assert result["synthesis"] == {"degraded": False, "ranking": "selection_order", "ai_summaries": 0}
     assert "Publisher excerpt" in result["html"] and "Headline only" in result["markdown"]
-    assert "private provider error" not in str(result)
-    complete.assert_called_once()
+    no_call.assert_not_called()
 
 
 def test_provider_retries_one_fast_connection_error(monkeypatch):
@@ -200,9 +199,7 @@ def test_personal_stream_stores_the_source_linked_export(monkeypatch, tmp_path):
     monkeypatch.setenv("OPENAI_API_KEY", "fixture-only")
     monkeypatch.setattr(server, "get_store", lambda: store)
     monkeypatch.setattr(server, "_digest_cache", Cache("personal-stream-test"))
-    monkeypatch.setattr(digest_agent, "generate_response", Mock(return_value=json.dumps({
-        "title": row["title"], "summary": row["description"], "whyItMatters": "", "keyTakeaway": "",
-    })))
+    monkeypatch.setattr(digest_agent, "generate_response", Mock(side_effect=AssertionError("no model call")))
     response = TestClient(server.app).post("/api/digest?stream=true", json={
         "top_n": 1, "focus": "vector runtime", "sources": ["openai-news"], "pinned_ids": [row["id"]],
     })
@@ -211,5 +208,6 @@ def test_personal_stream_stores_the_source_linked_export(monkeypatch, tmp_path):
     result = events[-1]["result"]
     digest = store.get_preview(result["preview_id"])
     assert digest == result["digest"]
-    assert digest["articles"][0]["summary_basis"] == "ai_feed_summary"
+    assert digest["articles"][0]["summary_basis"] == "publisher_excerpt"
+    assert digest["articles"][0]["summary"] == row["description"]
     assert row["url"] in digest["html"] and row["url"] in digest["markdown"]
