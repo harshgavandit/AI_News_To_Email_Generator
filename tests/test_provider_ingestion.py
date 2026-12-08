@@ -266,3 +266,105 @@ def test_stack_backoff_and_github_prereleases():
         "github-history-kubernetes", [release, {**release, "prerelease": True}]
     )
     assert status["available"] and len(repos) == 1
+
+
+def test_openalex_top_venues_is_an_additional_query_and_the_original_is_unchanged(monkeypatch):
+    monkeypatch.delenv("OPENALEX_API_KEY", raising=False)
+    seen = {}
+
+    def fetch(url, **kwargs):
+        seen[url] = parse_qs(urlsplit(url).query)["filter"][0]
+        return json.dumps({"results": [{
+            "display_name": "Scaling a storage engine to a million writes a second",
+            "publication_date": DATE, "doi": "https://doi.org/10.1145/TEST2",
+            "language": "en", "type": "article",
+            "primary_location": {"source": {"display_name": "Proceedings of the ACM on Management of Data"}},
+        }]}).encode()
+
+    original, original_status = read_provider(BY_ID["openalex-computing"], fetch, now=NOW)
+    venues, venue_status = read_provider(BY_ID["openalex-top-venues"], fetch, now=NOW)
+    original_filter, venue_filter = seen.values()
+    assert "primary_topic.field.id:17" in original_filter and "primary_location" not in original_filter
+    assert "from_publication_date:2026-11-08" in original_filter
+    assert "primary_location.source.id:S4363606243|" in venue_filter and "from_publication_date:2026-09-30" in venue_filter
+    assert original_status["available"] and venue_status["available"]
+    # The same paper from both queries is one archive record.
+    assert original[0]["id"] == venues[0]["id"] and venues[0]["description"] == ""
+
+
+def test_hugging_face_daily_papers_link_to_arxiv_without_summaries():
+    payload = [
+        {"paper": {"id": "2612.10857", "title": "Proximal Actor-Critic Methods for Reinforcement Learning", "publishedAt": "2026-11-27T00:00:00.000Z",
+                   "summary": "Never stored.", "authors": [{"name": "Zikang Shan"}, {"name": "Han Zhong"}],
+                   "organization": {"fullname": "Peking University"}, "upvotes": 4},
+         "title": "Proximal Actor-Critic", "summary": "Never stored."},
+        {"paper": {"id": "../evil", "title": "Bad id", "publishedAt": DATE}},
+        {"paper": "not an object"},
+    ]
+    rows, status = read_provider(BY_ID["hf-daily-papers"], lambda url: json.dumps(payload).encode(), now=NOW)
+    assert status["available"] and len(rows) == 1
+    paper = rows[0]
+    assert paper["url"] == "https://arxiv.org/abs/2612.10857" and paper["publisher"] == "arXiv"
+    assert paper["description"] == "" and "Never stored" not in json.dumps(paper)
+    assert paper["kind"] == "research" and "hugging face daily papers" in paper["tags"]
+
+
+def test_ieee_xplore_needs_its_key_and_keeps_metadata_only(monkeypatch):
+    source = BY_ID["ieee-xplore-conferences"]
+    monkeypatch.delenv("IEEE_XPLORE_API_KEY", raising=False)
+    called = []
+    rows, status = read_provider(source, lambda url: called.append(url) or b"{}", now=NOW)
+    assert not called and not rows and status["available"], "no key: nothing is fetched and nothing fails"
+
+    monkeypatch.setenv("IEEE_XPLORE_API_KEY", "fixture-key")
+    payload = {"total_records": 3, "articles": [
+        {"title": "Fault-tolerant scheduling for edge clusters", "doi": "10.1109/TEST.2026.1",
+         "insert_date": "20261120", "publication_title": "2026 IEEE Cloud Computing Conference",
+         "authors": {"authors": [{"full_name": "A. Author"}]}, "abstract": "Never stored.", "article_number": "111"},
+        {"title": "Testing large language model agents", "publication_date": "5-8 Nov. 2026",
+         "article_number": "222", "publication_title": "ICSE Workshops"},
+        {"title": "No date at all", "article_number": "333"},
+    ]}
+
+    def fetch(url):
+        query = parse_qs(urlsplit(url).query)
+        assert query["apikey"] == ["fixture-key"] and query["content_type"] == ["Conferences"]
+        assert query["max_records"] == ["50"]
+        return json.dumps(payload).encode()
+
+    rows, status = read_provider(source, fetch, now=NOW)
+    assert status["available"] and [row["url"] for row in rows] == [
+        "https://doi.org/10.1109/test.2026.1", "https://ieeexplore.ieee.org/document/222"]
+    assert rows[0]["published_at"].startswith("2026-11-20") and rows[1]["published_at"].startswith("2026-11-01")
+    assert all(row["description"] == "" for row in rows) and "Never stored" not in json.dumps(rows)
+    assert "fixture-key" not in json.dumps(status)
+
+
+def test_a_refused_ieee_key_is_not_treated_as_a_publisher_block(monkeypatch):
+    import httpx
+    monkeypatch.setenv("IEEE_XPLORE_API_KEY", "fixture-key")
+
+    def refuse(url):
+        request = httpx.Request("GET", url)
+        raise httpx.HTTPStatusError("refused", request=request, response=httpx.Response(403, request=request))
+
+    rows, status = read_provider(BY_ID["ieee-xplore-conferences"], refuse, now=NOW)
+    assert not rows and status["error"] == "invalid_metadata"
+    assert "fixture-key" not in json.dumps(status)
+
+
+def test_sweeps_receive_the_ieee_key_from_a_github_secret():
+    from pathlib import Path
+    workflow = Path(__file__).parents[1].joinpath(".github/workflows/refresh-feeds.yml").read_text()
+    assert "IEEE_XPLORE_API_KEY: ${{ secrets.IEEE_XPLORE_API_KEY }}" in workflow
+
+
+def test_new_paper_sources_never_reach_model_written_summaries():
+    """Headline-only papers carry no excerpt, so Curiosity never sends them for a model summary."""
+    from app.curiosity import is_curiosity_candidate
+    for source_id in ("openalex-top-venues", "hf-daily-papers", "ieee-xplore-conferences"):
+        source = BY_ID[source_id]
+        assert source.headline_only and source.kind == "research"
+        assert not is_curiosity_candidate({
+            "source_id": source_id, "title": "Scaling distributed databases with consensus and sharding",
+            "description": "", "published_at": f"{DATE}T00:00:00+00:00"})
