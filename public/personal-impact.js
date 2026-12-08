@@ -1,5 +1,4 @@
 import { readingGroups } from "./privacy-data.js";
-import { appendClaimEvidence } from "./claim-evidence.js";
 import { node, requestJSON, sourceLink } from "./evidence-ui.js";
 
 const key = readingGroups.impact.key;
@@ -73,10 +72,6 @@ export function initImpactSettings(root) {
 export function impactPanel(articleId) {
   const section = node("section", null, "impact-panel");
   const button = node("button", "Check personal impact", "button secondary");
-  const ai = node("input");
-  ai.type = "checkbox";
-  const label = node("label");
-  label.append(ai, " Explain matching cloud reports with AI");
   const settings = node("a", "Manage my targets");
   settings.href = "/research.html#impact-settings";
   const status = node("p", "", "small");
@@ -94,7 +89,7 @@ export function impactPanel(articleId) {
     button.disabled = true;
     try {
       const data = await requestJSON("/api/intelligence/personal-impact", { method: "POST",
-        signal: AbortSignal.timeout(25000), body: { ...targets, article_id: articleId, explain: ai.checked } });
+        signal: AbortSignal.timeout(25000), body: { ...targets, article_id: articleId } });
       for (const item of [...data.cloud, ...data.packages]) {
         const row = node("article");
         row.append(node("h4", targetLabel(item.target)),
@@ -105,18 +100,10 @@ export function impactPanel(articleId) {
         }
         output.append(row);
       }
-      for (const claim of data.explanation?.claims || []) {
-        const finding = node("p", claim.text);
-        const entry = node("div");
-        entry.append(finding);
-        appendClaimEvidence(entry, claim, data.explanation_evidence, (url, title) => sourceLink({ url, title }));
-        output.append(entry);
-      }
-      if (data.explanation?.limitations) output.append(node("p", data.explanation.limitations, "small"));
       status.textContent = "Impact check complete.";
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
   });
-  section.append(node("h3", "Does this affect me?"), settings, label, button, status, output);
+  section.append(node("h3", "Does this affect me?"), settings, button, status, output);
   return section;
 }

@@ -23,7 +23,7 @@ def test_recap_job_workflow_uses_its_own_schedule_and_runs_on_github():
     feed_crons = re.findall(r"cron: '([^']+)'", (ROOT / ".github/workflows/refresh-feeds.yml").read_text(encoding="utf-8"))
     assert not set(re.findall(r"cron: '([^']+)'", text)) & set(feed_crons)
     assert "scripts.run_site_jobs recap" in text and "/api/jobs/" not in text
-    assert set(re.findall(r"secrets\.(\w+)", text)) == {"NEWS_DATABASE_URL", "OPENAI_API_KEY", "OPENAI_MODEL"}
+    assert set(re.findall(r"secrets\.(\w+)", text)) == {"NEWS_DATABASE_URL"}
 
 
 def test_smoke_token_is_not_forwarded_by_redirects(monkeypatch):

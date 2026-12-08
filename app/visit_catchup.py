@@ -145,8 +145,8 @@ def select_rows(publications, observations, since, as_of):
     return result
 
 
-def source_highlights(evidence, answer):
-    """Show a short, attributed selection of archived excerpts when generation fails."""
+def source_highlights(evidence):
+    """Select up to three attributed sentences directly from the stored excerpts."""
     claims = []
     for row in evidence:
         for sentence in re.split(r"(?<=[.!?])\s+", " ".join(row["excerpt"].split())):
@@ -158,22 +158,14 @@ def source_highlights(evidence, answer):
                 break
         if len(claims) == 3:
             break
-    if not claims:
-        return answer
-    return {"status": "source_highlights", "claims": claims,
-            "limitations": "The AI summary is unavailable. These highlights are quoted directly from the publishers."}
+    return {"status": "source_highlights" if claims else "insufficient", "claims": claims,
+            "limitations": ""}
 
 
 def build_visit_catchup(store, since, as_of, window, *, analyze=False):
     publications, observations = archive_rows(store, since, as_of)
     evidence = select_rows(publications, observations, since, as_of)
-    answer = None
-    if analyze:
-        answer = research.synthesize(store, "visit_catchup",
-            "Give a short catch-up on the most significant developments in the supplied reports. "
-            "Treat each publication date as context. Do not infer when a development happened or was indexed.",
-            evidence, cacheable=True)
-        if answer["status"] != "answered":
-            answer = source_highlights(evidence, answer)
+    # Retain the request flag and answer shape for older clients.
+    answer = source_highlights(evidence) if analyze else None
     return {"since": since.isoformat(), "as_of": as_of.isoformat(), "window": window,
             "evidence": evidence, "answer": answer, "notice": NOTICE}

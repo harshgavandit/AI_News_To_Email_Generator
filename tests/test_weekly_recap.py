@@ -165,8 +165,12 @@ def test_thin_weeks_fall_back_to_signal_headlines_and_are_not_frozen(client):
 
 
 def test_recap_job_requires_the_job_secret(client, monkeypatch):
+    from app import editor_agent
+
     http, store = client
     assert http.get("/api/jobs/recap").status_code == 401
     monkeypatch.setenv("FEED_REFRESH_SECRET", "job-secret-for-tests-123456")
+    monkeypatch.setattr(editor_agent, "draft_recap", lambda *_: pytest.fail("Recap jobs must use publisher metadata."))
     result = http.get("/api/jobs/recap", headers={"Authorization": "Bearer job-secret-for-tests-123456"}).json()
     assert result["recap_status"] == "unavailable" and result["week"] == weekly_recap.last_complete_week()
+    assert result["editor_recap_status"] == "off"

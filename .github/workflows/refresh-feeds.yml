@@ -73,8 +73,6 @@ jobs:
           INFORMA_GITHUB_RELEASE_TOKEN: ${{ github.token }}
           # After the sweep this job rebuilds the shared front-page snapshots, including the
           # model-written Curiosity summaries (cached per article, so only new ones cost a call).
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL }}
           FEEDS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.feeds_only }}
           RECHECK: ${{ github.event_name == 'workflow_dispatch' && inputs.recheck || '' }}
           # Production behaviour: no local diagnostics in stored text.
@@ -150,8 +148,7 @@ jobs:
         env:
           JOB: ${{ inputs.intelligence_only && 'intelligence' || 'hourly' }}
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL }}
+          OPENAI_API_KEY: ${{ (vars.NEWS_AI_VECTORS || secrets.NEWS_AI_VECTORS) == '1' && secrets.OPENAI_API_KEY || '' }}
           NEWS_AI_VECTORS: ${{ vars.NEWS_AI_VECTORS || secrets.NEWS_AI_VECTORS }}
           NEWS_PUSH_VAPID_PRIVATE_KEY: ${{ secrets.NEWS_PUSH_VAPID_PRIVATE_KEY }}
           # Production behaviour: no local diagnostics in stored text.
@@ -168,66 +165,6 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: uv run --no-dev python -m scripts.run_site_jobs "$JOB"
-  brief-audio:
-    # The narrated brief: voices new brief stories and builds the GitHub Pages site the Brief page plays.
-    # Stories already voiced are reused, so most runs make no model calls and publish nothing.
-    # Turn on with the repository variable NEWS_BRIEF_AUDIO=1 after enabling Pages (source: GitHub Actions).
-    needs: site-jobs
-    if: always() && needs.site-jobs.result == 'success' && vars.NEWS_BRIEF_AUDIO == '1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    concurrency:
-      group: brief-audio
-      cancel-in-progress: false
-    permissions:
-      contents: read
-    outputs:
-      changed: ${{ steps.build.outputs.changed }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: '3.12'
-      - name: Install locked dependencies
-        run: |
-          python -m pip install uv
-          uv sync --frozen --no-dev
-      - name: Voice new brief stories
-        id: build
-        env:
-          NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL }}
-          NEWS_AUDIO_VOICE: ${{ vars.NEWS_AUDIO_VOICE }}
-          NEWS_AUDIO_DAILY_CLIPS: ${{ vars.NEWS_AUDIO_DAILY_CLIPS }}
-          NEWS_AUDIO_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-          VERCEL: '1'
-        run: uv run --no-dev python -m scripts.build_brief_audio --site _site
-      - name: Package the audio site
-        if: steps.build.outputs.changed == 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: _site
-  brief-audio-publish:
-    needs: brief-audio
-    if: needs.brief-audio.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    concurrency:
-      group: brief-audio-publish
-      cancel-in-progress: false
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - name: Publish the narrated brief
-        id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   priority:
     if: github.event.schedule == '32 8,20 * * *' || (github.event_name == 'workflow_dispatch' && inputs.run == 'priority')
     runs-on: ubuntu-latest
@@ -249,8 +186,6 @@ jobs:
         # Unchecked sources are still covered by the next full sweep.
         env:
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL }}
           VERCEL: '1'
           PUBLIC_ORIGIN: https://getinformdaily.com
         run: uv run --no-dev python -m scripts.run_publisher_sweep --run priority --budget-minutes 15

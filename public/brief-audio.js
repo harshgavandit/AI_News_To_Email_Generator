@@ -1,6 +1,4 @@
-// The narrated brief. GitHub voices each story and publishes MP3 clips on GitHub Pages, so playing
-// it costs the site nothing. When a story on screen has no clip yet, the browser's own voice reads the
-// brief instead, so listeners never hear two voices in one brief.
+// Previously published MP3 clips remain available on GitHub Pages. New stories use the browser voice.
 export const AUDIO_BASE = "https://harshgavandit.github.io/AI_News_To_Email_Generator/brief-audio/";
 
 export function editionFor(plan) {

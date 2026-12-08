@@ -52,7 +52,7 @@ test('a development deep link renders its evidence, freshness, and personal impa
         coverage_freshness: { scope: 'Feeds linked to this development', counts: { enabled: 1, stale: 1 },
           feeds: [{ label: source.publisher, freshness: 'stale', checked_at: source.published_at }] } };
     if (path === '/api/intelligence/personal-impact')
-      assert.deepEqual(JSON.parse(options.body), { cloud: [target], packages: [], article_id: source.id, explain: false });
+      assert.deepEqual(JSON.parse(options.body), { cloud: [target], packages: [], article_id: source.id });
     return new Response(JSON.stringify(payload));
   };
   try {

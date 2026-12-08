@@ -1,6 +1,6 @@
 # Informa AI
 
-**Global technology news, without the noise.** Informa AI collects stories from 834 reviewed English-language sources. You read the headlines and short summaries, then follow the link to the publisher for the full story.
+**Global technology news, without the noise.** Informa AI collects stories from 834 reviewed English-language sources. Browse headlines and publisher excerpts, then follow the original links to read more.
 
 **[Open Informa AI →](https://getinformdaily.com/)**
 

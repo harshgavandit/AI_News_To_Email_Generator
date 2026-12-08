@@ -1,7 +1,5 @@
 """Single gateway for OpenAI calls: task-based model routing, fallback, budgets and usage accounting."""
-import base64
 import os
-import time
 from functools import lru_cache
 
 from dotenv import load_dotenv
@@ -26,10 +24,9 @@ REQUEST_TIMEOUT_SECONDS = 45
 TASK_TIERS = {
     "editor_judge": "fast",
     "watch_agent_draft": "fast", "watch_judge": "fast",
-    "watch_draft": "fast", "explain": "fast", "technical_brief": "fast", "curate": "fast", "email_intro": "fast",
-    "query_understanding": "fast", "audio_script": "fast", "ask_answer": "standard", "brief_note": "fast",
-    "search": "standard", "analyze": "standard", "brief": "standard", "visit_catchup": "standard",
-    "technology": "standard", "project": "standard", "digest": "standard", "general": "standard",
+    "watch_draft": "fast", "explain": "fast", "technical_brief": "fast",
+    "ask_answer": "standard", "analyze": "standard",
+    "technology": "standard", "project": "standard", "general": "standard",
     "compare": "deep", "global_compare": "deep",
     "deep_plan": "fast", "deep_assess": "fast", "deep_write": "deep",
 }
@@ -66,7 +63,7 @@ def route_model(task: str = "general") -> str:
 REASONING_DEFAULTS = {"fast": "medium", "standard": "medium", "deep": "medium"}
 # Tasks that a reader waits on and that are mostly careful rewriting, not open-ended reasoning.
 # NEWS_AI_REASONING_<TIER> still overrides these.
-TASK_REASONING = {"ask_answer": "low", "audio_script": "low", "brief_note": "low"}
+TASK_REASONING = {"ask_answer": "low"}
 REASONING_LEVELS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
 REASONING_HEADROOM = 2000  # Reasoning tokens count against max_completion_tokens.
 
@@ -121,8 +118,8 @@ def _fallback_worthy(error) -> bool:
         body = getattr(error, "body", None)
         code = (body.get("code") or (body.get("error") or {}).get("code")) if isinstance(body, dict) else None
         return code != "insufficient_quota"
-    return isinstance(error, openai.APIConnectionError) or (
-        isinstance(error, openai.APIStatusError) and error.status_code >= 500)
+    # A timeout or 5xx can occur after generation has started and may already be billed.
+    return False
 
 
 def _complete(model, messages, max_tokens, response_model, task="general", *, timeout=None):
@@ -176,50 +173,20 @@ def generate_response(prompt: str, system_prompt: str = "Return JSON.", response
     ]
     primary = model or route_model(task)
     candidates = [primary, *filter(None, [fallback_model(primary)])]
-    last_error = None
     for index, current in enumerate(candidates):
-        for attempt in range(2):
-            try:
-                content, usage = _complete(current, messages, max_tokens, response_model, task)
-                _record(task, current, usage)
-                return content
-            except Exception as error:
-                openai = _openai()
-                if not isinstance(error, (openai.APIConnectionError, openai.APIStatusError)):
-                    raise
-                last_error = error
-                _record(task, current, ok=False)
-                transient = isinstance(error, openai.APIConnectionError) or error.status_code >= 500
-                if attempt or not transient:
-                    break
-                time.sleep(0.35)
-        if index + 1 < len(candidates) and _fallback_worthy(last_error):
-            continue
-        raise last_error
-    raise last_error
-
-
-def generate_speech(text, *, system, voice, model, timeout=120):
-    """Spoken audio for ``text`` as MP3 bytes plus the model's transcript of what it said.
-
-    Uses an audio model through Chat Completions: the Speech endpoint's models shut down on 6 January 2027.
-    """
-    from app import ai_usage
-    if not ai_usage.within_budget():
-        raise BudgetExceeded("The daily AI budget was reached.")
-    client = get_client().with_options(timeout=timeout, max_retries=1)
-    try:
-        completion = client.chat.completions.create(
-            model=model, modalities=["text", "audio"], audio={"voice": voice, "format": "mp3"},
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": text}], store=False)
-    except Exception as error:
-        _record("audio_narration", model, getattr(getattr(error, "completion", None), "usage", None), ok=False)
-        raise
-    _record("audio_narration", model, completion.usage)
-    audio = completion.choices[0].message.audio
-    if audio is None or not audio.data:
-        raise ValueError("The model returned no audio.")
-    return base64.b64decode(audio.data), audio.transcript or ""
+        if index and not ai_usage.within_budget():
+            raise BudgetExceeded("The daily AI budget was reached.")
+        try:
+            content, usage = _complete(current, messages, max_tokens, response_model, task)
+        except Exception as error:
+            usage = getattr(getattr(error, "completion", None), "usage", None)
+            _record(task, current, usage, ok=False)
+            if index + 1 == len(candidates) or not _fallback_worthy(error):
+                raise
+        else:
+            _record(task, current, usage)
+            return content
+    raise RuntimeError("No model is configured.")
 
 
 def embed_texts(texts, *, model="text-embedding-3-small", dimensions=None, timeout=8):

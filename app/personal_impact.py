@@ -5,7 +5,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import ai_insights, research, stack_intelligence
+from app import research, stack_intelligence
 from app.discovery import search_text
 from app.intelligence import references
 
@@ -27,7 +27,7 @@ class ImpactRequest(BaseModel):
     article_id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,40}$")
     packages: list[stack_intelligence.PackageCheck] = Field(default_factory=list, max_length=5)
     cloud: list[CloudTarget] = Field(default_factory=list, max_length=5)
-    explain: bool = False
+    explain: bool = False  # Accepted for previously cached clients.
 
 
 def phrase(value, text):
@@ -82,7 +82,4 @@ def check(store, body, articles):
             packages = [{"target": package.model_dump(), **item} for package, item in zip(body.packages, results, strict=True)]
     cloud = [{"target": target.model_dump(), **cloud_result(target, articles)} for target in body.cloud]
     matched_status = [row for item in cloud for row in item["evidence"]]
-    answer = (ai_insights.explain(store, matched_status, prompt=ai_insights.PROMPT +
-              "\nExplain only the provider-reported status and named scope. Do not infer a reader's own outage or recommend actions.")
-              if body.explain and matched_status else None)
-    return {"cloud": cloud, "packages": packages, "explanation": answer, "explanation_evidence": matched_status}
+    return {"cloud": cloud, "packages": packages, "explanation": None, "explanation_evidence": matched_status}

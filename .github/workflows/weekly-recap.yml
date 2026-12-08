@@ -31,8 +31,6 @@ jobs:
         # Runs here against the production database; Vercel does none of this work.
         env:
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL }}
           VERCEL: '1'
           PUBLIC_ORIGIN: https://getinformdaily.com
         run: uv run --no-dev python -m scripts.run_site_jobs recap
