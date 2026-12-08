@@ -25,6 +25,7 @@ const integrationLabels = {
 };
 const errorLabels = {
   access_denied: "Publisher denied feed access",
+  api_key_refused: "API key not accepted yet",
   api_unavailable: "Publisher API unavailable",
   rate_limited: "Publisher temporarily rate-limited checks",
   fetch_failed: "Feed could not be reached",

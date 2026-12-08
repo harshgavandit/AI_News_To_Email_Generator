@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 import hashlib
 import json
+import logging
 import os
 import re
 import threading
@@ -19,6 +20,8 @@ from app.article_metadata import metadata_for, public_link
 from app.news import canonical_url, fetch_with_deadline, http_failure
 from app.sanitation import sanitize_story_excerpt, sanitize_text
 from app.scholarly import DOI
+
+logger = logging.getLogger(__name__)
 
 RESEARCH_TYPES = {"article", "preprint", "conference-paper"}
 SEC_FORMS = {"8-K", "10-K", "10-Q", "6-K", "20-F", "S-1", "F-1", "424B4"}
@@ -269,6 +272,40 @@ def read_openalex(source, now, fetch):
         )
 
 
+class ProviderKeyRefused(ValueError):
+    """The provider refused our API key (not a publisher block, so no access-denied pause)."""
+
+
+SAFE_HEADER = re.compile(r"[^A-Za-z0-9 _.:-]")
+DIAGNOSTIC_HEADERS = ("retry-after", "x-mashery-error-code", "x-amzn-errortype", "x-error-detail-header")
+
+
+def keyed_request(provider, fetch, url, **kwargs):
+    """Fetch with a key; on an HTTP error, log the status and the provider's error-code headers.
+
+    Only these short codes are logged (never the URL, body or headers that could carry the key), so a
+    refused, inactive or throttled key can be told apart in the GitHub run log.
+    """
+    try:
+        return fetch(url, **kwargs)
+    except httpx.HTTPStatusError as error:
+        response = error.response
+        details = " ".join(
+            f"{name}={SAFE_HEADER.sub('', response.headers[name])[:80]}"
+            for name in DIAGNOSTIC_HEADERS if name in response.headers
+        )
+        logger.warning("%s_http_error status=%s %s", provider, response.status_code, details)
+        if response.status_code in (401, 403):
+            raise ProviderKeyRefused(f"{provider} key was not accepted") from None
+        raise
+
+
+def unexpected(provider, payload):
+    shape = sorted(payload)[:8] if isinstance(payload, dict) else type(payload).__name__
+    logger.warning("%s_unexpected_response shape=%s", provider, SAFE_HEADER.sub("", str(shape))[:200])
+    return ValueError(f"Unexpected {provider} response")
+
+
 def read_hf_daily_papers(source, now, fetch):
     """Papers the Hugging Face community picked today. Links go to arXiv; summaries are never kept."""
     for item in records(json_payload(fetch, source.url)):
@@ -334,16 +371,12 @@ def read_ieee_xplore(source, now, fetch):
         sort_order="desc",
         max_records=50,
     )
-    try:
-        payload = json.loads(fetch(url))
-    except httpx.HTTPStatusError as error:
-        # A refused or not-yet-active key is a configuration problem, not a publisher block:
-        # report it without the access-denied pause, and never echo the request URL (it holds the key).
-        if error.response.status_code in (401, 403):
-            raise ValueError("IEEE Xplore key was not accepted") from None
-        raise
+    # The request URL holds the key, so it is never logged; a refusal is reported as api_key_refused.
+    payload = json.loads(keyed_request("ieee_xplore", fetch, url))
     if isinstance(payload, dict) and "articles" not in payload and payload.get("total_records") == 0:
         return
+    if not isinstance(payload, dict) or not isinstance(payload.get("articles"), list):
+        raise unexpected("ieee_xplore", payload)
     for item in records(payload, "articles"):
         date, precision = ieee_date(item)
         number = str(item.get("article_number") or "")
@@ -384,7 +417,7 @@ def semantic_scholar_get(fetch, url, key, *, clock=time.monotonic, sleep=time.sl
         if wait > 0:
             sleep(wait)
         try:
-            return fetch(url, headers={"x-api-key": key})
+            return keyed_request("semantic_scholar", fetch, url, headers={"x-api-key": key})
         finally:
             _semantic_scholar_last = clock()
 
@@ -405,13 +438,9 @@ def read_semantic_scholar(source, now, fetch):
         sort="citationCount:desc",
         fields="title,externalIds,venue,publicationDate,authors,url,citationCount",
     )
-    try:
-        payload = json.loads(semantic_scholar_get(fetch, url, key))
-    except httpx.HTTPStatusError as error:
-        # A refused key is a configuration problem, not a publisher block (no access-denied pause).
-        if error.response.status_code in (401, 403):
-            raise ValueError("Semantic Scholar key was not accepted") from None
-        raise
+    payload = json.loads(semantic_scholar_get(fetch, url, key))
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        raise unexpected("semantic_scholar", payload)
     for item in records(payload, "data")[:60]:
         ids = item.get("externalIds") if isinstance(item.get("externalIds"), dict) else {}
         doi, arxiv = str(ids.get("DOI") or ""), str(ids.get("ArXiv") or "")
@@ -774,6 +803,8 @@ def read_provider(source, fetch, *, validators=None, now=None):
         )
     except httpx.HTTPStatusError as error:
         return [], {**status, **http_failure(error)}
+    except ProviderKeyRefused:
+        return [], dict(status, error="api_key_refused")
     except PermissionError:
         return [], dict(status, error="access_denied")
     except (httpx.HTTPError, TimeoutError):

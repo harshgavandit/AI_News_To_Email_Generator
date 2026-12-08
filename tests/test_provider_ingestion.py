@@ -349,7 +349,7 @@ def test_a_refused_ieee_key_is_not_treated_as_a_publisher_block(monkeypatch):
         raise httpx.HTTPStatusError("refused", request=request, response=httpx.Response(403, request=request))
 
     rows, status = read_provider(BY_ID["ieee-xplore-conferences"], refuse, now=NOW)
-    assert not rows and status["error"] == "invalid_metadata"
+    assert not rows and status["error"] == "api_key_refused"
     assert "fixture-key" not in json.dumps(status)
 
 
@@ -438,4 +438,31 @@ def test_a_refused_semantic_scholar_key_is_not_treated_as_a_publisher_block(monk
         raise httpx.HTTPStatusError("refused", request=request, response=httpx.Response(403, request=request))
 
     rows, status = read_provider(BY_ID["semantic-scholar-cited"], refuse, now=NOW)
-    assert not rows and status["error"] == "invalid_metadata"
+    assert not rows and status["error"] == "api_key_refused"
+
+
+
+def test_key_errors_log_the_provider_code_but_never_the_key(monkeypatch, caplog):
+    import httpx
+    import logging
+    monkeypatch.setenv("IEEE_XPLORE_API_KEY", "fixture-ieee-secret")
+
+    def inactive(url):
+        request = httpx.Request("GET", url)
+        response = httpx.Response(403, request=request, headers={"X-Mashery-Error-Code": "ERR_403_DEVELOPER_INACTIVE"})
+        raise httpx.HTTPStatusError("refused " + url, request=request, response=response)
+
+    with caplog.at_level(logging.WARNING, logger="app.provider_ingestion"):
+        rows, status = read_provider(BY_ID["ieee-xplore-conferences"], inactive, now=NOW)
+    assert status["error"] == "api_key_refused"
+    assert "status=403 x-mashery-error-code=ERR_403_DEVELOPER_INACTIVE" in caplog.text
+    assert "fixture-ieee-secret" not in caplog.text and "fixture-ieee-secret" not in json.dumps(status)
+
+
+def test_an_unexpected_ieee_reply_logs_only_its_shape(monkeypatch, caplog):
+    import logging
+    monkeypatch.setenv("IEEE_XPLORE_API_KEY", "fixture-ieee-secret")
+    with caplog.at_level(logging.WARNING, logger="app.provider_ingestion"):
+        rows, status = read_provider(BY_ID["ieee-xplore-conferences"],
+                                     lambda url: json.dumps({"error": "x", "message": "y"}).encode(), now=NOW)
+    assert status["error"] == "invalid_metadata" and "shape=error message" in caplog.text
