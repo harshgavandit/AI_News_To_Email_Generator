@@ -489,7 +489,9 @@ def test_archive_discoveries_drop_announcements_rank_depth_and_cap_each_company(
 
     cards = {card["id"]: card for card in curiosity.build_curiosity_cards(store, limit=120) if not card["seed"]}
     assert "game-engineering" in cards["factorio-belts"]["themes"]
-    assert cards["factorio-belts"]["why_read"] == "Shows the measured trade-offs behind the change."
+    # Cards keep the publisher's own text; no model writes a summary or note.
+    assert cards["factorio-belts"]["why_read"] == ""
+    assert cards["factorio-belts"]["summary_basis"] != "ai_feed_summary"
     assert cards["factorio-belts"]["format"] == "case-study"
 
 
@@ -660,14 +662,15 @@ def test_a_whole_reading_list_can_be_pinned_into_a_brief(monkeypatch, tmp_path):
     assert [item["url"] for item in digest["articles"]] == [curiosity.SEEDS_BY_ID[ident]["url"] for ident in card_ids]
 
 
-def test_landmark_papers_have_source_notes_and_an_ordered_reading_path():
+def test_research_papers_have_source_notes_and_an_ordered_reading_path():
     from fastapi.testclient import TestClient
     from app import server
 
     client = TestClient(server.app)
     index = client.get("/api/curiosity/collections").json()["collections"]
     assert {item["id"] for item in index if item.get("kind") == "papers"} == {
-        "landmark-papers", "transformers-reading-path",
+        "landmark-papers", "transformers-reading-path", "ai-foundations-papers", "language-model-papers",
+        "distributed-systems-papers", "database-papers", "systems-networking-papers", "software-engineering-papers",
     }
     classics = client.get("/api/curiosity/collections/landmark-papers").json()["list"]["cards"]
     assert len(classics) == 10
@@ -1207,3 +1210,32 @@ def test_round_thirteen_adds_recent_provider_postmortems():
     assert set(added) <= set(lists["outages-late-2025-2026"]) <= set(curiosity.SEEDS_BY_ID)
     urls = [seed["url"] for seed in curiosity.CURATED_CURIOSITY]
     assert len(urls) == len(set(urls))
+
+
+def test_research_paper_fields_list_their_papers_and_link_to_official_records():
+    from urllib.parse import urlsplit
+    from fastapi.testclient import TestClient
+    from app import curiosity, server
+
+    client = TestClient(server.app)
+    index = client.get("/api/curiosity/collections").json()["collections"]
+    papers = [item for item in index if item.get("kind") == "papers"]
+    assert {item["field"] for item in papers} == {
+        "Start here", "AI foundations", "Language models", "Distributed systems", "Databases & storage",
+        "Systems & networking", "Software engineering",
+    }
+    for item in papers:
+        assert 1 <= len(item["papers"]) == item["card_count"] <= 10, item["id"]
+        assert all(paper["title"] and paper["year"] for paper in item["papers"]), item["id"]
+    titles = {paper["title"] for item in papers for paper in item["papers"]}
+    assert {"Attention Is All You Need", "Language Models are Few-Shot Learners", "Paxos Made Simple",
+            "A Relational Model of Data for Large Shared Data Banks", "Reflections on Trusting Trust"} <= titles
+    official = {"arxiv.org", "dl.acm.org", "doi.org", "papers.nips.cc", "proceedings.neurips.cc", "jmlr.org",
+                "www.usenix.org", "research.google", "www.microsoft.com", "www.vldb.org", "dsf.berkeley.edu",
+                "curtclifton.net"}
+    for seed in curiosity.RESEARCH_PAPER_SEEDS:
+        card = curiosity._card(seed, {})
+        assert card["format"] == "paper" and card["why_read"] and seed["author"], seed["id"]
+        assert urlsplit(seed["url"]).netloc in official, seed["id"]
+    page = client.get("/cards/lamport-time-clocks-paper")
+    assert page.status_code == 200 and "dl.acm.org/doi/10.1145/359545.359563" in page.text

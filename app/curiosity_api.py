@@ -221,7 +221,11 @@ def _lists():
     """Every reading list and lesson with its cards. Built from reviewed seeds only, so static per deploy."""
     full = {"collections": curiosity_collections(), "lessons": curiosity_lessons()}
     by_id = {item["id"]: item for group in full.values() for item in group}
+    # Paper paths list their papers in the index so the Research Papers section can show titles at once.
     index = {group: [{key: value for key, value in item.items() if key != "cards"} | {"card_count": len(item["cards"])}
+                     | ({"papers": [{"id": card["id"], "title": card["title"], "year": card["year"],
+                                     "format": card.get("format", "")}
+                                    for card in item["cards"]]} if item.get("kind") == "papers" else {})
                      for item in items] for group, items in full.items()}
     return index, by_id
 

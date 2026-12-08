@@ -61,7 +61,7 @@ from app.query_understanding import understand as understand_query
 from app.story_coverage import compare_coverage
 from app.trending import extract_trending
 from app.launch_store import get_store
-from app import brief_notes, snapshots
+from app import snapshots
 from app.public_mail import router as mail_router
 from app.selection import select_candidates
 from app.sources import BY_ID, GROUPS, KINDS, LANGUAGES
@@ -104,7 +104,6 @@ MAX_REQUEST_BYTES = 100_000
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _limits = OrderedDict()
 _limit_lock = threading.Lock()
-_generation_lock = threading.Lock()
 _digest_cache = Cache("digest-v11")
 _news_cache = Cache("news-v19")  # Shared story pages do not contain the full source directory.
 _news_status_cache = Cache("news-status")
@@ -882,12 +881,10 @@ def trending(response: Response):
     return data
 
 
-def compute_briefing(store, hours, limit, *, candidates=None, notes=None):
+def compute_briefing(store, hours, limit, *, candidates=None):
     rows = intelligence_candidates(store, hours) if candidates is None else candidates
-    data = build_briefing(rows, hours=hours, limit=limit)
-    # GitHub writes checked AI notes for brief stories (app.brief_notes); stories without one keep the rule-based note.
-    brief_notes.apply(data["articles"], brief_notes.load(store) if notes is None else notes)
-    return data
+    # "Why it matters" is the rule-based note (front_page.why_it_matters) quoting the publisher; no model writes it.
+    return build_briefing(rows, hours=hours, limit=limit)
 
 
 def cached_briefing(store, hours, limit=5):
@@ -1035,25 +1032,16 @@ def run_intelligence_check(store):
         except SQLAlchemyError as error:
             logger.warning("watch_agent_store_unavailable type=%s", type(error).__name__)
             agent_progress = {"watch_agent_status": "unavailable"}
-        brief = research_service.refresh_research_brief(store)
-        try:
-            ai_insights.prepare_recent_changes(store)
-        except SQLAlchemyError as error:
-            logger.warning("change_preparation_failed error_type=%s", type(error).__name__)
-        result = {"status": "checked", **watch_progress, **progress, **event_progress, **agent_progress, "brief_status": brief,
-                  **send_push_alerts(store)}
-        try:
-            result.update(editor_agent.run(store))
-        except SQLAlchemyError as error:
-            logger.warning("editor_archive_unavailable type=%s", type(error).__name__)
-            result["editor_status"] = "unavailable"
+        # No scheduled model calls: the daily page shows the publisher-evidence edition, update explanations
+        # are written only when a reader asks, and the editor agent no longer reviews the archive each hour.
+        result = {"status": "checked", **watch_progress, **progress, **event_progress, **agent_progress,
+                  "brief_status": "disabled", "editor_status": "off", **send_push_alerts(store)}
         if issue := research_service.take_provider_issue():
             # A coarse category only; provider messages can echo request details.
             result["ai_issue"] = issue
             result["ai_action_required"] = issue in research_service.CONFIGURATION_ISSUES
             log = logger.error if result["ai_action_required"] else logger.warning
-            log("intelligence_ai_issue issue=%s index_status=%s brief_status=%s", issue,
-                progress.get("index_status"), brief)
+            log("intelligence_ai_issue issue=%s index_status=%s", issue, progress.get("index_status"))
         return result
     finally:
         store.finish_refresh(lease, cooldown=240, scope=lease_scope)
@@ -1607,18 +1595,10 @@ def prepare_digest(body, store, name, focus, world, progress):
             progress(3)
         return build_world([public_article(article) for article in selected], body.hours, all_pool=pool,
                            scope=scope, includes_pins=bool(pins))
-    if not _generation_lock.acquire(blocking=False):
-        raise HTTPException(429, "A personalized brief is already being prepared. Try again shortly.",
-                            headers={"Retry-After": "5"})
-    try:
-        if store and not store.admit([("generate-total", datetime.now(timezone.utc).date().isoformat(), 60)]):
-            raise HTTPException(429, "Personalized synthesis has reached its daily limit. Try the global brief.",
-                                headers={"Retry-After": str(86400 - int(time.time()) % 86400)})
-        return build_digest(selected, name, focus, store=store, pinned_ids=body.pinned_ids,
-                            style=body.style, persona=body.persona, all_pool=pool,
-                            progress=progress)
-    finally:
-        _generation_lock.release()
+    # Publisher excerpts in rule-based order: no model call, so no daily limit or generation lock.
+    return build_digest(selected, name, focus, store=store, pinned_ids=body.pinned_ids,
+                        style=body.style, persona=body.persona, all_pool=pool,
+                        progress=progress)
 
 
 @app.post("/api/email")

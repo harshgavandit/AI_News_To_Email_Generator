@@ -67,6 +67,8 @@ jobs:
         env:
           NEWS_DATABASE_URL: ${{ secrets.NEWS_DATABASE_URL }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          IEEE_XPLORE_API_KEY: ${{ secrets.IEEE_XPLORE_API_KEY }}
+          SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           INFORMA_GITHUB_RELEASE_TOKEN: ${{ github.token }}
           # After the sweep this job rebuilds the shared front-page snapshots, including the

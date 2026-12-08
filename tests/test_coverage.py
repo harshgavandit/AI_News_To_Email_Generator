@@ -96,15 +96,13 @@ def test_world_digest_diversifies_stories_and_eligible_quick_hits():
 
 
 def test_personalized_preprint_summary_and_exports_show_provenance(monkeypatch):
-    from app.web_digest import DigestAgent
+    from app.agent import digest_agent
 
-    failed_model = Mock(return_value=None)
-    monkeypatch.setattr(DigestAgent, "generate_digest", failed_model)
+    monkeypatch.setattr(digest_agent, "generate_response", Mock(side_effect=AssertionError("no model call")))
     row = story("research", "arxiv-ai", "Adaptive networking protocol results")
     digest = build_digest([row], "Reader", "Computer networks")
     article = digest["articles"][0]
     assert article["research_status"] == "preprint"
     assert article["region_id"] == "Global"
     assert article["summary_basis"] == "publisher_excerpt"
-    assert "Avoid implying peer review" in failed_model.call_args.args[1]
     assert "Research preprint" in digest["markdown"] and "Research preprint" in digest["html"]

@@ -78,7 +78,7 @@ def test_strong_fresh_cards_are_saved_and_return_after_the_archive_forgets_them(
     later = {card["id"]: card for card in curiosity.build_curiosity_cards(store, limit=curiosity.MAX_CURIOSITY_CARDS)}
     saved = later["deep-story"]
     assert saved["seed"] and saved["archived"] and saved["url"] == deep["url"]
-    assert saved["why_read"] == "Shows how tail latency was measured and reduced."
+    assert saved["why_read"] == "" and saved["summary_basis"] != "ai_feed_summary"
     assert len([card for card in later.values() if card["id"] == "deep-story"]) == 1
 
     # A saved card can still be added to a brief and scheduled email.

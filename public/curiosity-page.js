@@ -34,7 +34,7 @@ export function writeCuriosityState(state) {
   return text ? `?${text}` : "";
 }
 
-export function renderReadingLists(grid, collections, onOpen, { action = "Read the list" } = {}) {
+export function renderReadingLists(grid, collections, onOpen, { action = "Read the list", unit = ["story", "stories"] } = {}) {
   const doc = grid.ownerDocument;
   const make = (tag, className, text) => {
     const node = doc.createElement(tag);
@@ -48,8 +48,12 @@ export function renderReadingLists(grid, collections, onOpen, { action = "Read t
     item.append(make("h3", "", list.title), make("p", "curiosity-list-summary", list.summary));
     const count = Number.isInteger(list.card_count) ? list.card_count : Array.isArray(list.cards) ? list.cards.length : 0;
     const companies = Array.isArray(list.companies) ? list.companies.slice(0, 4).join(", ") : "";
+    // A paper path can include an explainer; count it separately so "papers" stays accurate.
+    const explainers = Array.isArray(list.papers) ? list.papers.filter((paper) => paper?.format && paper.format !== "paper").length : 0;
+    const main = count - explainers;
     item.append(make("p", "curiosity-list-meta",
-      [`${count} ${count === 1 ? "story" : "stories"}`, Number(list.read_minutes) > 0 ? `${list.read_minutes} min` : "", companies]
+      [`${main} ${main === 1 ? unit[0] : unit[1]}`, explainers ? `${explainers} ${explainers === 1 ? "explainer" : "explainers"}` : "",
+        Number(list.read_minutes) > 0 ? `${list.read_minutes} min` : "", companies]
         .filter(Boolean).join(" · ")));
     const actions = make("div", "curiosity-list-actions");
     const open = make("button", "button secondary", action);
@@ -58,11 +62,62 @@ export function renderReadingLists(grid, collections, onOpen, { action = "Read t
     open.addEventListener("click", () => onOpen(list.id));
     const brief = make("a", "text-button curiosity-list-brief", "Add all to a brief");
     brief.href = `/#composer?brief-list=${encodeURIComponent(list.id)}`;
-    brief.setAttribute("aria-label", `Add all ${count} stories in ${list.title} to a brief`);
+    brief.setAttribute("aria-label", `Add all ${count} ${count === 1 ? unit[0] : unit[1]} in ${list.title} to a brief`);
     actions.append(open, brief);
     item.append(actions);
     return item;
   }));
+}
+
+// Research Papers: the same card grid as the reading lists, filtered by a row of field chips.
+export function paperFields(lists) {
+  const fields = new Map();
+  for (const list of lists) {
+    const field = typeof list.field === "string" && list.field ? list.field : "Research papers";
+    if (!fields.has(field)) fields.set(field, { field, lists: [], papers: new Set() });
+    const entry = fields.get(field);
+    entry.lists.push(list);
+    for (const paper of Array.isArray(list.papers) ? list.papers : []) {
+      if (paper?.id && (!paper.format || paper.format === "paper")) entry.papers.add(paper.id);
+    }
+  }
+  const rank = (entry) => Math.min(...entry.lists.map((list) => (Number.isInteger(list.field_rank) ? list.field_rank : 99)));
+  return [...fields.values()].map((entry) => ({ ...entry, count: entry.papers.size }))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+export function renderResearchPapers(nav, container, lists, onOpen, selected = "all") {
+  const doc = container.ownerDocument;
+  const fields = paperFields(lists);
+  const total = new Set(fields.flatMap((entry) => [...entry.papers])).size;
+  const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const ordered = fields.flatMap((entry) => entry.lists.map((list) => [slug(entry.field), list]));
+  container.classList.add("curiosity-list-grid");
+  renderReadingLists(container, ordered.map(([, list]) => list), onOpen, { action: "Open reading path", unit: ["paper", "papers"] });
+  const cards = [...container.children];
+  cards.forEach((card, index) => { card.dataset.field = ordered[index][0]; });
+  const show = (id) => {
+    for (const button of nav.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.field === id));
+    for (const card of cards) card.hidden = id !== "all" && card.dataset.field !== id;
+  };
+  const chips = [["all", "All papers", total], ...fields.map((entry) => [slug(entry.field), entry.field, entry.count])];
+  nav.replaceChildren(...chips.map(([id, label, count]) => {
+    const button = doc.createElement("button");
+    button.type = "button";
+    button.className = "curiosity-theme-tab";
+    button.dataset.field = id;
+    const name = doc.createElement("span");
+    name.textContent = label;
+    const number = doc.createElement("span");
+    number.className = "curiosity-theme-count";
+    number.textContent = String(count);
+    button.append(name, number);
+    button.addEventListener("click", () => show(id));
+    return button;
+  }));
+  nav.hidden = fields.length < 2;
+  show(chips.some(([id]) => id === selected) ? selected : "all");
+  return { show, total };
 }
 
 export function themeCounts(cards) {
@@ -154,8 +209,9 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
   const sky = byId("curiosity-constellation");
   const lists = byId("curiosity-lists");
   const listGrid = byId("curiosity-list-grid");
-  const landmarkPapers = byId("curiosity-landmark-papers");
-  const landmarkGrid = byId("curiosity-landmark-grid");
+  const researchPapers = byId("curiosity-research-papers");
+  const paperNav = byId("curiosity-paper-fields");
+  const paperSections = byId("curiosity-paper-sections");
   const banner = byId("curiosity-list-banner");
   const lessons = byId("curiosity-lessons");
   const lessonGrid = byId("curiosity-lesson-grid");
@@ -452,10 +508,11 @@ export function startCuriosityPage({ fetcher = fetch, history = window.history, 
       const paperLists = readingLists.filter((list) => list.kind === "papers");
       renderReadingLists(listGrid, standardLists, openList);
       lists.hidden = !standardLists.length;
-      renderReadingLists(landmarkGrid, paperLists, openList, { action: "Open reading path" });
-      landmarkPapers.hidden = !paperLists.length;
-      if (paperLists.length && !state.list && location.hash === "#curiosity-landmark-papers")
-        landmarkPapers.scrollIntoView?.({ block: "start" });
+      renderResearchPapers(paperNav, paperSections, paperLists, openList);
+      researchPapers.hidden = !paperLists.length;
+      // Old "Landmark Papers" links keep working.
+      if (paperLists.length && !state.list && ["#curiosity-research-papers", "#curiosity-landmark-papers"].includes(location.hash))
+        researchPapers.scrollIntoView?.({ block: "start" });
       if (lessons && lessonGrid) {
         renderReadingLists(lessonGrid, lessonLists, openList, { action: "See the stories" });
         lessons.hidden = !lessonLists.length;

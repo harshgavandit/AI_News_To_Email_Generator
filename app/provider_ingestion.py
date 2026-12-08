@@ -7,6 +7,8 @@ import hashlib
 import json
 import os
 import re
+import threading
+import time
 from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree
 
@@ -26,6 +28,7 @@ TECH_TOOLS = re.compile(
     re.I,
 )
 RELEASE_TAG = re.compile(r"[\w.()+@/-]{1,100}", re.ASCII)
+ARXIV_ID = re.compile(r"\d{4}\.\d{4,5}")
 
 
 def query_url(url, **params):
@@ -204,12 +207,37 @@ def paper_url(doi, fallback):
     return fallback
 
 
+# OpenAlex ids of leading computing venues, read by a second, additive query. The original
+# computer-science query is unchanged; both feed the same archive and share paper identities.
+OPENALEX_TOP_VENUES = {
+    "S4363606243": "NeurIPS", "S4306419644": "ICML", "S4306419637": "ICLR",
+    "S4210176548": "CVPR", "S4393915740": "ACL", "S4363608767": "KDD",
+    "S4363607743": "CHI", "S7407088480": "The Web Conference",
+    "S4306420647": "USENIX OSDI", "S7407089168": "ACM SOSP", "S4306420602": "USENIX NSDI",
+    "S4306421113": "USENIX ATC", "S4306418422": "USENIX FAST", "S4306418317": "EuroSys",
+    "S7407086014": "ACM SIGCOMM", "S4210226185": "PVLDB", "S4387289859": "PACMMOD (SIGMOD)",
+    "S4393915683": "ACM SIGMOD", "S4306421123": "USENIX Security", "S4393917527": "ACM CCS",
+    "S4210233669": "IEEE S&P", "S103482838": "Communications of the ACM",
+    "S6725529": "IEEE Software", "S8351582": "IEEE Transactions on Software Engineering",
+}
+
+
+def openalex_filter(source, now):
+    if source.id == "openalex-top-venues":
+        # Venues publish in batches (proceedings, issues), so look back further than the daily query.
+        start = (now.date() - timedelta(days=60)).isoformat()
+        scope = "primary_location.source.id:" + "|".join(OPENALEX_TOP_VENUES)
+    else:
+        start = (now.date() - timedelta(days=21)).isoformat()
+        scope = "primary_topic.field.id:17"
+    return (f"language:en,{scope},from_publication_date:{start},"
+            f"to_publication_date:{now.date()},type:article|preprint|conference-paper")
+
+
 def read_openalex(source, now, fetch):
-    start = (now.date() - timedelta(days=21)).isoformat()
     url = query_url(
         source.url,
-        filter=f"language:en,primary_topic.field.id:17,from_publication_date:{start},"
-        f"to_publication_date:{now.date()},type:article|preprint|conference-paper",
+        filter=openalex_filter(source, now),
         sort="publication_date:desc",
         **{"per-page": 50},
         select="id,doi,display_name,publication_date,language,type,primary_topic,primary_location,authorships",
@@ -238,6 +266,179 @@ def read_openalex(source, now, fetch):
             author=", ".join(filter(None, authors)),
             category=item["type"],
             tags=[topic, venue],
+        )
+
+
+def read_hf_daily_papers(source, now, fetch):
+    """Papers the Hugging Face community picked today. Links go to arXiv; summaries are never kept."""
+    for item in records(json_payload(fetch, source.url)):
+        paper = item.get("paper")
+        if not isinstance(paper, dict):
+            continue
+        ident = paper.get("id")
+        if not isinstance(ident, str) or not ARXIV_ID.fullmatch(ident):
+            continue
+        authors = [
+            sanitize_text(person.get("name"), 80)
+            for person in (paper.get("authors") or [])[:5]
+            if isinstance(person, dict)
+        ]
+        organization = paper.get("organization") if isinstance(paper.get("organization"), dict) else {}
+        yield dict(
+            title=paper.get("title") or item.get("title"),
+            date=paper.get("publishedAt") or item.get("publishedAt"),
+            precision="day",
+            url=f"https://arxiv.org/abs/{ident}",
+            publisher="arXiv",
+            english=True,
+            author=", ".join(filter(None, authors)),
+            category="preprint",
+            tags=["Hugging Face Daily Papers", sanitize_text(organization.get("fullname"), 80)],
+        )
+
+
+IEEE_QUERY = ('("machine learning" OR "large language model" OR "distributed systems" OR "software engineering" '
+              'OR "cloud computing" OR "computer architecture" OR "cybersecurity" OR "databases")')
+IEEE_MONTHS = {name: number for number, name in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+
+
+def ieee_date(item):
+    """IEEE gives an insert date (YYYYMMDD) and a free-form publication date such as "5-8 Dec. 2026"."""
+    inserted = str(item.get("insert_date") or "")
+    if re.fullmatch(r"\d{8}", inserted):
+        return f"{inserted[:4]}-{inserted[4:6]}-{inserted[6:]}", "day"
+    text = str(item.get("publication_date") or "")
+    if found := re.search(r"([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{4})", text):
+        if month := IEEE_MONTHS.get(found.group(1).lower()):
+            return f"{found.group(2)}-{month:02d}-01", "month"
+    year = str(item.get("publication_year") or "")
+    if re.fullmatch(r"\d{4}", year):
+        return f"{year}-01-01", "year"
+    return "", ""
+
+
+def read_ieee_xplore(source, now, fetch):
+    """IEEE conference papers (metadata only). Needs IEEE_XPLORE_API_KEY; without it nothing is fetched."""
+    key = os.getenv("IEEE_XPLORE_API_KEY", "").strip()
+    if not key:
+        return
+    url = query_url(
+        source.url,
+        apikey=key,
+        format="json",
+        querytext=IEEE_QUERY,
+        content_type="Conferences",
+        start_year=(now - timedelta(days=60)).year,
+        sort_field="article_number",
+        sort_order="desc",
+        max_records=50,
+    )
+    try:
+        payload = json.loads(fetch(url))
+    except httpx.HTTPStatusError as error:
+        # A refused or not-yet-active key is a configuration problem, not a publisher block:
+        # report it without the access-denied pause, and never echo the request URL (it holds the key).
+        if error.response.status_code in (401, 403):
+            raise ValueError("IEEE Xplore key was not accepted") from None
+        raise
+    if isinstance(payload, dict) and "articles" not in payload and payload.get("total_records") == 0:
+        return
+    for item in records(payload, "articles"):
+        date, precision = ieee_date(item)
+        number = str(item.get("article_number") or "")
+        fallback = f"https://ieeexplore.ieee.org/document/{number}/" if number.isdigit() else ""
+        people = (item.get("authors") or {}).get("authors") if isinstance(item.get("authors"), dict) else []
+        authors = [
+            sanitize_text(person.get("full_name"), 80)
+            for person in (people or [])[:5]
+            if isinstance(person, dict)
+        ]
+        venue = item.get("publication_title")
+        yield dict(
+            title=item.get("title"),
+            date=date,
+            precision=precision,
+            url=paper_url(item.get("doi"), fallback),
+            publisher=venue,
+            english=True,
+            author=", ".join(filter(None, authors)),
+            category="conference-paper",
+            tags=["IEEE Xplore", venue],
+        )
+
+
+SEMANTIC_SCHOLAR_QUERY = ('"machine learning" | "large language model" | "distributed systems" | "database" | '
+                          '"software engineering" | "computer security" | "computer architecture" | "networking"')
+SEMANTIC_SCHOLAR_INTERVAL = 1.1  # The key allows 1 request a second across all endpoints; stay under it.
+_semantic_scholar_gate = threading.Lock()
+_semantic_scholar_last = 0.0
+STALE_DOI_YEAR = re.compile(r"[./](19\d{2}|20\d{2})[./]")
+
+
+def semantic_scholar_get(fetch, url, key, *, clock=time.monotonic, sleep=time.sleep):
+    """One request, spaced at least 1.1 seconds after the previous one from this process."""
+    global _semantic_scholar_last
+    with _semantic_scholar_gate:
+        wait = SEMANTIC_SCHOLAR_INTERVAL - (clock() - _semantic_scholar_last)
+        if wait > 0:
+            sleep(wait)
+        try:
+            return fetch(url, headers={"x-api-key": key})
+        finally:
+            _semantic_scholar_last = clock()
+
+
+def read_semantic_scholar(source, now, fetch):
+    """Recent computing papers that are already being cited, newest citations first. Metadata only.
+
+    Needs SEMANTIC_SCHOLAR_API_KEY (sent as a header, never in the URL); without it nothing is fetched.
+    """
+    key = os.getenv("SEMANTIC_SCHOLAR_API_KEY", "").strip()
+    if not key:
+        return
+    url = query_url(
+        source.url,
+        query=SEMANTIC_SCHOLAR_QUERY,
+        fieldsOfStudy="Computer Science",
+        publicationDateOrYear=f"{(now - timedelta(days=90)).date().isoformat()}:",
+        sort="citationCount:desc",
+        fields="title,externalIds,venue,publicationDate,authors,url,citationCount",
+    )
+    try:
+        payload = json.loads(semantic_scholar_get(fetch, url, key))
+    except httpx.HTTPStatusError as error:
+        # A refused key is a configuration problem, not a publisher block (no access-denied pause).
+        if error.response.status_code in (401, 403):
+            raise ValueError("Semantic Scholar key was not accepted") from None
+        raise
+    for item in records(payload, "data")[:60]:
+        ids = item.get("externalIds") if isinstance(item.get("externalIds"), dict) else {}
+        doi, arxiv = str(ids.get("DOI") or ""), str(ids.get("ArXiv") or "")
+        # Re-indexed older papers can carry a new date: skip DOIs and arXiv ids from before last year.
+        if (year := STALE_DOI_YEAR.search(doi)) and int(year.group(1)) < now.year - 1:
+            continue
+        if ARXIV_ID.fullmatch(arxiv) and 2000 + int(arxiv[:2]) < now.year - 1:
+            continue
+        if not item.get("citationCount"):
+            continue
+        fallback = f"https://arxiv.org/abs/{arxiv}" if ARXIV_ID.fullmatch(arxiv) else str(item.get("url") or "")
+        authors = [
+            sanitize_text(person.get("name"), 80)
+            for person in (item.get("authors") or [])[:5]
+            if isinstance(person, dict)
+        ]
+        venue = item.get("venue") or ""
+        yield dict(
+            title=item.get("title"),
+            date=item.get("publicationDate"),
+            precision="day",
+            url=paper_url(doi, fallback),
+            publisher=venue or "Semantic Scholar",
+            english=True,
+            author=", ".join(filter(None, authors)),
+            category="paper",
+            tags=["Semantic Scholar", venue],
         )
 
 
@@ -529,6 +730,9 @@ ADAPTERS = {
     "ietf-api": read_ietf,
     "openalex-api": read_openalex,
     "dblp-api": read_dblp,
+    "hf-papers-api": read_hf_daily_papers,
+    "ieee-xplore-api": read_ieee_xplore,
+    "semantic-scholar-api": read_semantic_scholar,
     "hugging-face-api": read_hub,
     "mcp-registry-api": read_mcp,
     "sec-api": read_sec,

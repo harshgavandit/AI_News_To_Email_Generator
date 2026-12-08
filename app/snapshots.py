@@ -103,19 +103,8 @@ def builders(edition):
         return ingestion.news_catalog_fields(source_directory(store)["sources"])
 
     def briefing(store, hours, limit):
-        from app import brief_notes
-
         data = edition(hours, limit)
-        if not data["articles"]:
-            return None
-        brief_notes.apply(data["articles"], notes(store))
-        return data
-
-    @cache
-    def notes(store):
-        from app import brief_notes
-
-        return brief_notes.load(store)
+        return data if data["articles"] else None
 
     return {
         "headlines": keep(
@@ -160,19 +149,6 @@ def builders(edition):
     }
 
 
-def write_brief_notes(store, edition):
-    """Write AI "Why it matters" notes for the stories in every brief before the briefs are stored."""
-    from app import brief_notes, research, server
-
-    if not research.ai_enabled():
-        return "AI unavailable"
-    articles = []
-    for hours, limit in server.SNAPSHOT_BRIEFINGS:
-        articles += edition(hours, limit)["articles"]
-    counts = brief_notes.refresh(store, articles)
-    return f"{counts['written']} written, {counts['failed']} kept rule-based, {counts['kept']} stored"
-
-
 def build_all(store):
     """Build every snapshot; one failing builder never stops the others. Returns key -> status."""
     from app import server
@@ -183,15 +159,9 @@ def build_all(store):
 
     @cache
     def edition(hours, limit):
-        return server.compute_briefing(store, hours, limit, candidates=candidates(hours), notes={})
+        return server.compute_briefing(store, hours, limit, candidates=candidates(hours))
 
     statuses = {}
-    started = time.monotonic()
-    try:
-        statuses["brief notes"] = write_brief_notes(store, edition) + f" in {time.monotonic() - started:.1f}s"
-    except Exception as error:  # noqa: BLE001 - the briefs still build with rule-based notes
-        logger.warning("brief_notes_failed error_type=%s", type(error).__name__)
-        statuses["brief notes"] = "failed"
     for key, build in builders(edition).items():
         started = time.monotonic()
         try:

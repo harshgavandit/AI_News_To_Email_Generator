@@ -619,27 +619,10 @@
                       <option value="10">10 stories</option>
                     </select>
                   </div>
-                  <div>
-                    <label for="digest-style">Reading style</label
-                    ><select id="digest-style">
-                      <option value="executive">Executive</option>
-                      <option value="technical">Technical</option>
-                      <option value="skim">Quick skim</option>
-                    </select>
-                  </div>
                 </div>
                 <details class="brief-details">
-                  <summary>Reader perspective and name</summary>
+                  <summary>Your name</summary>
                   <div class="details-fields">
-                    <div>
-                      <label for="persona">Reader perspective</label>
-                      <select id="persona">
-                        <option value="executive">Executive</option>
-                        <option value="engineer">Engineering</option>
-                        <option value="security">Security</option>
-                        <option value="product">Product</option>
-                      </select>
-                    </div>
                     <div>
                       <label for="reader-name">First name <span class="optional">Optional</span></label>
                       <input id="reader-name" name="name" maxlength="60" autocomplete="given-name" />
@@ -996,7 +979,6 @@
           <a id="dossier-external-link" class="button primary" target="_blank" rel="noopener noreferrer">
             Read original <span aria-hidden="true">↗</span>
           </a>
-          <button id="dossier-summarize" class="button secondary" type="button">Create AI brief</button>
           <button id="dossier-ask" class="button secondary" type="button" aria-expanded="false" aria-controls="story-question-panel">Ask about this story</button>
           <button id="dossier-stop-btn" class="button secondary" type="button" hidden>Stop</button>
           <button id="dossier-save-btn" class="button secondary" type="button" aria-pressed="false">

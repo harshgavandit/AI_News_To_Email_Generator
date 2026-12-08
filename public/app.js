@@ -2497,8 +2497,6 @@ $("digest-form").addEventListener("submit", async (event) => {
     ...($("digest-language").value ? { language: $("digest-language").value } : {}),
     ...($("digest-coverage").value ? { coverage: $("digest-coverage").value } : {}),
     ...($("digest-subject").value ? { subject: $("digest-subject").value } : {}),
-    persona: $("persona").value,
-    style: $("digest-style").value,
     pinned_ids: [...state.pins.keys()],
     top_n: Number($("article-count").value),
     hours: Number($("digest-window").value),
@@ -3523,16 +3521,6 @@ $("dossier-coverage-brief").addEventListener("click", () => {
   $("dossier-drawer").close();
   openBuilder("build", $("nav-builder"));
   status("pin-status", `${state.pins.size} stories pinned to your brief.`);
-});
-$("dossier-summarize").addEventListener("click", async () => {
-  const article = dossier.article;
-  if (!article || state.composing) return;
-  $("dossier-drawer").close();
-  openBuilder("build", $("nav-builder"));
-  const brief = await composeBrief({ edition: "personal", pinned_ids: [String(article.id)], top_n: 1,
-    hours: 720, persona: "engineer", style: "technical",
-    focus: "Summarize the supplied publisher excerpt. Preserve source attribution and state what cannot be established from this limited material." }, false);
-  if (brief) focusPreview();
 });
 $("dossier-pin-btn").addEventListener("click", () => {
   if (!state.pins.has(String(dossier.article.id)) && state.pins.size >= 10) {

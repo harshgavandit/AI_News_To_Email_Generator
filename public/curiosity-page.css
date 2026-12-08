@@ -40,8 +40,10 @@
 .curiosity-lists-heading h2 { margin: 0; color: var(--ink); font: 500 clamp(22px, 2.6vw, 28px)/1.2 var(--serif); }
 .curiosity-lists-heading p { max-width: 70ch; margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .curiosity-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
-#curiosity-landmark-papers { scroll-margin-top: 96px; }
-#curiosity-landmark-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+/* Research Papers: a chip row of fields above the same card grid as the reading lists. */
+#curiosity-research-papers, .curiosity-anchor { scroll-margin-top: 96px; }
+.curiosity-papers { gap: 16px; }
+.curiosity-list-card[hidden] { display: none; }
 #curiosity-collection .curiosity-card-footer, .curiosity-card-page .curiosity-card-footer { flex-wrap: wrap; }
 .curiosity-directory { align-items: start; }
 .curiosity-directory-topic { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); scroll-margin-top: 96px; }

@@ -9,8 +9,6 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from app.agent.curator_agent import CuratorAgent
-from app.agent.digest_agent import DigestAgent
 from app.agent.email_agent import EmailDigestResponse, EmailIntroduction, RankedArticleDetail
 from app.agent.openai_client import get_openai_model, route_model
 from app.brand import BRIEF_SUBJECT, HEADLINE, NAME, PILLARS, PUBLIC_SITE, TAGLINE
@@ -172,76 +170,33 @@ def build_digest(articles: list[dict], name: str, focus: str, *, store=None,
 
     pinned_set = set(pinned_ids or [])
 
+    # Informa AI points readers to the original: each story keeps the publisher's own excerpt, and the
+    # order is the rule-based selection order (pins first). No model writes or ranks anything here.
     def summarize(article):
         source = public_article(article)
         excerpt = source["cleanSummary"] if source["has_excerpt"] else ""
-        fallback = dict(article, summary=excerpt or "Read the publisher for details.", keyTakeaway="", whyItMatters="",
-                        summary_basis="publisher_excerpt" if excerpt else "headline_only")
-        if not excerpt:
-            return fallback
-        status = source.get("research_status")
-        prompt_version = "summary-preprint-v1" if status == "preprint" else "summary-v5"
-        key = hashlib.sha256(json.dumps([prompt_version, route_model("digest"), article["id"], article["title"],
-                                         article["description"][:2500], style, persona], ensure_ascii=False).encode()).hexdigest()
-        if store and (cached := store.get_summary(key)):
-            return dict(article, **cached)
-
-        style_instruction = {
-            "executive": "Use two concise sentences on the reported change and its impact.",
-            "technical": "Preserve the technical details directly reported in the excerpt.",
-            "skim": "Use one concise sentence that explains the reported change.",
-        }.get(style, "Provide a concise 2-sentence editorial summary.")
-
-        research_instruction = (" Describe preprint findings as the authors' claims. Avoid implying peer review."
-                                if status == "preprint" else "")
-        result = DigestAgent().generate_digest(
-            article["title"],
-            f"Summarize the supplied title and feed excerpt. For security news, describe impact and defenses and omit exploit steps. "
-            f"{style_instruction} {framing}{research_instruction}\n"
-            + json.dumps({"title": article["title"], "excerpt": article["description"][:2500]}),
-            article["source"],
-        )
-        summary = sanitize_text(result.summary, 900) if result else ""
-        if not summary:
-            return dict(fallback, synthesis_failed=True)
-
-        saved = {
-            "summary": summary,
-            "whyItMatters": sanitize_text(result.whyItMatters, 300),
-            "keyTakeaway": sanitize_text(result.keyTakeaway, 300),
-            "summary_basis": "ai_feed_summary",
-        }
-        if store:
-            store.save_summary(key, saved)
-        return dict(article, **saved)
+        return dict(article, summary=excerpt or "Read the publisher for details.", keyTakeaway="", whyItMatters="",
+                    summary_basis="publisher_excerpt" if excerpt else "headline_only")
 
     if progress:
         progress(2)
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        summaries = list(pool.map(summarize, articles))
-    candidates = [dict(a, article_type=a["source"]) for a in summaries]
-    unpinned = [row for row in candidates if row["id"] not in pinned_set]
-    provider_down = all(item.get("synthesis_failed") or item["summary_basis"] == "headline_only" for item in summaries)
-    ranked = CuratorAgent(profile).rank_digests(unpinned) if len(unpinned) > 1 and not provider_down else []
-    ranking_failed = len(unpinned) > 1 and not provider_down and not ranked
-    ranks = {row.digest_id: row for row in ranked}
+    summaries = [summarize(article) for article in articles]
     by_id = {a["id"]: a for a in summaries}
-    order = list(pinned_ids or []) + ([row.digest_id for row in ranked] if ranked else [row["id"] for row in unpinned])
+    order = list(pinned_ids or []) + [row["id"] for row in summaries if row["id"] not in pinned_set]
 
     details = []
     for rank_idx, ident in enumerate(order, start=1):
         item = by_id[ident]
-        rank = ranks.get(ident)
         source = public_article(item)
         details.append(RankedArticleDetail(
             digest_id=ident,
             rank=rank_idx,
-            relevance_score=rank.relevance_score if rank else (10.0 if ident in pinned_set else None),
+            relevance_score=10.0 if ident in pinned_set else None,
             title=item["title"],
             summary=item["summary"],
             url=item["url"],
             article_type=item["source"],
-            reasoning=sanitize_text(rank.reasoning, 300) if rank else None,
+            reasoning=None,
             publisher=item.get("publisher", ""),
             author=source.get("author", ""),
             topic=source["topic"],
@@ -255,8 +210,7 @@ def build_digest(articles: list[dict], name: str, focus: str, *, store=None,
             whyItMatters=item.get("whyItMatters", ""),
             keyTakeaway=item.get("keyTakeaway", ""),
             summary_basis=item["summary_basis"],
-            publisher_excerpt=(source["cleanSummary"][:650] if item["summary_basis"] == "ai_feed_summary"
-                               and source["has_excerpt"] else ""),
+            publisher_excerpt="",
         ))
 
     # Prefer distinct publisher regions and skip near-duplicates of selected stories.
@@ -306,14 +260,7 @@ def build_digest(articles: list[dict], name: str, focus: str, *, store=None,
     result["quick_hits"] = quick_hits
     result["style"] = style
     result["persona"] = persona
-    result["synthesis"] = {
-        "degraded": ranking_failed or any(item.get("synthesis_failed") for item in summaries),
-        "ranking": "ai" if ranked else "selection_order",
-        "ai_summaries": sum(item["summary_basis"] == "ai_feed_summary" for item in summaries),
-    }
-    if result["synthesis"]["degraded"]:
-        logger.info("brief_synthesis_degraded stories=%d ai_summaries=%d ranking_failed=%s",
-                    len(details), result["synthesis"]["ai_summaries"], ranking_failed)
+    result["synthesis"] = {"degraded": False, "ranking": "selection_order", "ai_summaries": 0}
 
     result["markdown"] = digest_markdown(result)
     result["html"] = safe_email_html(result)
