@@ -371,6 +371,9 @@ def test_new_paper_sources_never_reach_model_written_summaries():
             "description": "", "published_at": f"{DATE}T00:00:00+00:00"})
 
 
+S2_TEST_KEY = "xxx"
+
+
 def test_semantic_scholar_sends_its_key_as_a_header_and_keeps_new_cited_papers(monkeypatch):
     from app import provider_ingestion
     source = BY_ID["semantic-scholar-cited"]
@@ -379,7 +382,7 @@ def test_semantic_scholar_sends_its_key_as_a_header_and_keeps_new_cited_papers(m
     rows, status = read_provider(source, lambda url, **kwargs: called.append(url) or b"{}", now=NOW)
     assert not called and not rows and status["available"], "no key: nothing is fetched and nothing fails"
 
-    monkeypatch.setenv("SEMANTIC_SCHOLAR_API_KEY", "fixture-s2-key")
+    monkeypatch.setenv("SEMANTIC_SCHOLAR_API_KEY", S2_TEST_KEY)
     monkeypatch.setattr(provider_ingestion, "_semantic_scholar_last", 0.0)
     paper = {"title": "Serving large language models with disaggregated prefill and decode",
              "publicationDate": "2026-11-20", "citationCount": 12, "venue": "OSDI",
@@ -395,16 +398,16 @@ def test_semantic_scholar_sends_its_key_as_a_header_and_keeps_new_cited_papers(m
     ]}
 
     def fetch(url, **kwargs):
-        assert kwargs == {"headers": {"x-api-key": "fixture-s2-key"}}
+        assert kwargs == {"headers": {"x-api-key": S2_TEST_KEY}}
         query = parse_qs(urlsplit(url).query)
-        assert "fixture-s2-key" not in url and query["sort"] == ["citationCount:desc"]
+        assert S2_TEST_KEY not in url and query["sort"] == ["citationCount:desc"]
         assert query["publicationDateOrYear"] == ["2026-08-31:"]
         return json.dumps(payload).encode()
 
     rows, status = read_provider(source, fetch, now=NOW)
     assert status["available"] and [row["url"] for row in rows] == [
         "https://doi.org/10.1145/test.3", "https://arxiv.org/abs/2611.01234"]
-    assert all(row["description"] == "" for row in rows) and "fixture-s2-key" not in json.dumps(status)
+    assert all(row["description"] == "" for row in rows) and S2_TEST_KEY not in json.dumps(status)
 
 
 def test_semantic_scholar_requests_stay_under_one_a_second():
@@ -427,7 +430,7 @@ def test_semantic_scholar_requests_stay_under_one_a_second():
 def test_a_refused_semantic_scholar_key_is_not_treated_as_a_publisher_block(monkeypatch):
     import httpx
     from app import provider_ingestion
-    monkeypatch.setenv("SEMANTIC_SCHOLAR_API_KEY", "fixture-s2-key")
+    monkeypatch.setenv("SEMANTIC_SCHOLAR_API_KEY", S2_TEST_KEY)
     monkeypatch.setattr(provider_ingestion, "_semantic_scholar_last", 0.0)
 
     def refuse(url, **kwargs):

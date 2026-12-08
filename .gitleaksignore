@@ -1,0 +1,4 @@
+# Synthetic Semantic Scholar header fixture in the original test commit.
+71671708db67935f3cf6c84661a6c37ddae4e59a:tests/test_provider_ingestion.py:generic-api-key:382
+71671708db67935f3cf6c84661a6c37ddae4e59a:tests/test_provider_ingestion.py:generic-api-key:398
+71671708db67935f3cf6c84661a6c37ddae4e59a:tests/test_provider_ingestion.py:generic-api-key:430
