@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from dotenv import load_dotenv
+from starlette.routing import Route
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -73,7 +74,7 @@ from app import research as research_service
 from app import editor_api, monitoring, watch_storage
 from app import research_projects
 from app import curiosity_api, curiosity_pages, feature_usage, feedback, feeds, push_alerts, push_api, story_groups, trackers, weekly_recap
-from app import ai_insights, ask, deep_ask, event_intelligence, mcp_connector
+from app import ai_insights, ask, deep_ask, event_intelligence
 from app.insight_api import router as insight_router
 
 app = FastAPI(title=NAME, description=f"{HEADLINE} {TAGLINE}", version="1.1.0", docs_url=None, redoc_url=None)
@@ -97,7 +98,18 @@ app.include_router(feedback.router)
 app.include_router(feature_usage.router)
 app.include_router(ask.router)
 app.include_router(deep_ask.router)
-app.router.routes.append(mcp_connector.route)
+
+
+class LazyMCPTransport:
+    """Loads the MCP connector on the first /mcp request; the mcp package adds about 0.3 s to every cold start."""
+
+    async def __call__(self, scope, receive, send):
+        from app import mcp_connector
+
+        await mcp_connector.route.endpoint(scope, receive, send)
+
+
+app.router.routes.append(Route("/mcp", LazyMCPTransport(), methods=["POST", "GET", "DELETE"], include_in_schema=False))
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
 logger = logging.getLogger(__name__)
 MAX_REQUEST_BYTES = 100_000
@@ -1342,7 +1354,8 @@ def news_status(response: Response):
             cached = {"checked_at": datetime.fromtimestamp(latest, timezone.utc).isoformat() if latest else None}
             _news_status_cache.put(key, cached, ttl=300, stale=900)
     response.headers["Cache-Control"] = "public, max-age=60"
-    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=300"
+    # Open tabs probe this every 15 minutes; feeds change when GitHub checks publishers (hourly).
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=900, stale-while-revalidate=900"
     return cached
 
 

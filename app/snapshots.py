@@ -27,9 +27,11 @@ logger = logging.getLogger(__name__)
 # GitHub rebuilds every hour. Age alone is no reason to recompute on Vercel (see above).
 MAX_AGE = 30 * 24 * 3600
 
-# Shared, cookie-free responses: the CDN serves them for 15 minutes and then keeps serving the last
-# copy for a day while one request refreshes it, so Python runs about once per quarter hour per URL.
-EDGE_CACHE = "public, s-maxage=900, stale-while-revalidate=86400"
+# Shared, cookie-free responses: the CDN serves them for 30 minutes and then keeps serving the last
+# copy for a day while one request refreshes it, so Python runs at most twice an hour per URL and
+# region. GitHub rebuilds the snapshots hourly, so a shorter time only adds Vercel CPU
+# (docs/VERCEL-CPU-BUDGET.md).
+EDGE_CACHE = "public, s-maxage=1800, stale-while-revalidate=86400"
 BUILD_MARKER = "last-public-build-v2"
 BUILD_LEASE = "public-snapshots"
 # The next hourly run still advances rolling publication windows and popularity.

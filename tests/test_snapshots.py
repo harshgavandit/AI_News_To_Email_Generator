@@ -335,7 +335,7 @@ def test_news_status_reuses_one_database_read(tmp_path, monkeypatch):
     assert all(response.json() == statuses[0].json() for response in statuses)
     assert statuses[0].json()["checked_at"] == datetime.fromtimestamp(expected, UTC).isoformat()
     assert check.call_count == 1
-    assert "s-maxage=300" in statuses[0].headers["Vercel-CDN-Cache-Control"]
+    assert "s-maxage=900" in statuses[0].headers["Vercel-CDN-Cache-Control"]
 
 
 def test_story_only_requests_use_compact_catalog_and_skip_the_full_directory(tmp_path, monkeypatch):

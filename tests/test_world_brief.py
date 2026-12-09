@@ -78,7 +78,7 @@ def test_front_page_uses_source_attribution_and_edge_cache_only_for_public_views
     store.ingest("bbc-tech", [story("bbc-tech", "future", "A future headline", minutes=-30)], True)
 
     response = client.get("/api/news?hours=12&limit=12")
-    assert "s-maxage=900" in response.headers["Vercel-CDN-Cache-Control"]
+    assert "s-maxage=1800" in response.headers["Vercel-CDN-Cache-Control"]
     articles = {item["id"]: item for item in response.json()["articles"]}
     assert "future" not in articles
     assert articles["hn"]["coverage"] == "discussion" and articles["hn"]["cleanSummary"] == ""

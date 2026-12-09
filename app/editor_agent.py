@@ -9,7 +9,6 @@ import re
 import time
 from typing import TypedDict
 
-from langsmith import tracing_context
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import case, func, select, tuple_
 
@@ -26,6 +25,13 @@ from app.article_metadata import public_link
 from app.coverage import public_article, topic_for
 from app.launch_store import articles, feed_checks, feed_diagnostics, sources
 from app.sources import BY_ID, LANGUAGES
+
+
+def _tracing_off():
+    # Imported on use: langsmith adds about 0.75 s of imports to every cold start of the site.
+    from langsmith import tracing_context
+
+    return tracing_context(enabled=False)
 
 logger = logging.getLogger(__name__)
 # The editor runs in GitHub's hourly job, not on Vercel, so it can wait for a model reviewing a full batch.
@@ -762,7 +768,7 @@ def review(
     graph.add_edge("explain", "check")
     graph.add_edge("check", "queue")
     graph.add_edge("queue", END)
-    with tracing_context(enabled=False):
+    with _tracing_off():
         return dict(graph.compile().invoke({}))
 
 

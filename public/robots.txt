@@ -1,5 +1,14 @@
 User-agent: *
 Allow: /
+# Per-query and per-reader endpoints run the server on every new URL; crawlers gain nothing from them
+# (docs/VERCEL-CPU-BUDGET.md).
+Disallow: /feeds/search.xml
+Disallow: /api/search/
+Disallow: /api/intelligence/
+Disallow: /api/mail/
+Disallow: /api/jobs/
+Disallow: /api/admin/
+Disallow: /mcp
 
 Sitemap: https://getinformdaily.com/sitemap.xml
 Sitemap: https://getinformdaily.com/sitemap-cards.xml
