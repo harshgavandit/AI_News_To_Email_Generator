@@ -22458,5 +22458,24 @@
     "reviewed_at": "2026-11-29",
     "require_english": true,
     "refresh_minutes": 60
+  },
+  {
+    "id": "joho-todai-en",
+    "group": "joho-todai",
+    "label": "Joho no Todai",
+    "url": "https://joho-todai.com/en/rss/",
+    "hosts": [
+      "joho-todai.com"
+    ],
+    "kind": "news",
+    "topic": "ai",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 0,
+    "collection": "Global technology",
+    "reviewed_at": "2026-12-09",
+    "require_english": true
   }
 ]
