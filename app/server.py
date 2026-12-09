@@ -1354,7 +1354,8 @@ def news_status(response: Response):
             cached = {"checked_at": datetime.fromtimestamp(latest, timezone.utc).isoformat() if latest else None}
             _news_status_cache.put(key, cached, ttl=300, stale=900)
     response.headers["Cache-Control"] = "public, max-age=60"
-    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=300"
+    # Open tabs probe this every 15 minutes; feeds change when GitHub checks publishers (hourly).
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=900, stale-while-revalidate=900"
     return cached
 
 

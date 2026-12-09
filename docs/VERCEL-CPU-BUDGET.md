@@ -43,7 +43,8 @@ query strings). Each deployment empties the CDN cache, so avoid unnecessary prod
 | Feed pages never carry the 1,400-source directory | `/api/news?...&catalog=0`; the directory (`/api/sources`, one cached URL) loads only when a reader opens the filters, the source list or the brief builder |
 | Requests send no cookies when the answer is public | `credentials: "omit"` on public reads |
 | One in-flight request per resource | `loadSignals()`, `readHomeOverview()`, `ensureSourceCatalog()` share their promise |
-| Polling no more often than the data changes | homepage update check every 15 minutes (cached status probe); Research Desk watches at most every 15 minutes |
+| Polling no more often than the data changes | homepage update check every 15 minutes (status probe cached 15 minutes); Research Desk watches at most every 15 minutes |
+| Crawlers stay off per-query and per-reader endpoints | `public/robots.txt` disallows `/feeds/search.xml`, `/api/search/`, `/api/intelligence/`, `/api/mail/`, `/api/jobs/`, `/api/admin/` and `/mcp` |
 | Cold starts import only what most requests need | `mcp` loads on the first `/mcp` request (`LazyMCPTransport`); `langsmith` loads inside the agent that uses it; `langgraph` inside the watch agent |
 | No scheduled model calls | `docs/AI-USAGE.md`; `tests/test_research.py::test_hourly_job_makes_no_model_calls_beyond_the_search_index` |
 

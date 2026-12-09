@@ -277,3 +277,11 @@ def test_mcp_route_still_answers_after_lazy_loading(client):
     response = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
                            headers={"Accept": "application/json, text/event-stream"})
     assert response.status_code != 404
+
+
+def test_robots_keeps_crawlers_off_per_query_endpoints():
+    from pathlib import Path
+    robots = Path(__file__).parents[1].joinpath("public/robots.txt").read_text()
+    for path in ("/feeds/search.xml", "/api/search/", "/api/intelligence/", "/mcp"):
+        assert f"Disallow: {path}" in robots
+    assert "Allow: /" in robots and "Sitemap: https://getinformdaily.com/sitemap.xml" in robots
