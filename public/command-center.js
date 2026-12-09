@@ -78,7 +78,9 @@ export function renderWire(wire, stories) {
   }
   track.style.setProperty("--wire-duration", `${stories.length * 7}s`);
   wire.toggleAttribute("data-loop", stories.length > 1);
-  wire.hidden = stories.length === 0;
+  const message = wire.querySelector(".deck-wire-status");
+  message.textContent = "No headlines to show right now.";
+  message.hidden = stories.length > 0;
 }
 
 export function mountCommandDeck(doc = document) {
@@ -90,7 +92,6 @@ export function mountCommandDeck(doc = document) {
   const globe = mounted?.globe || null;
   const view = doc.defaultView;
   const motion = view.informaMotion;
-  const live = doc.getElementById("deck-live");
   const wire = doc.getElementById("deck-wire");
   const toggle = doc.getElementById("motion-toggle");
   const viewport = wire.querySelector(".deck-wire-viewport");
@@ -100,7 +101,6 @@ export function mountCommandDeck(doc = document) {
     const on = motion?.allowed() ?? !view.matchMedia("(prefers-reduced-motion: reduce)").matches;
     toggle.textContent = on ? "Pause motion" : "Resume motion";
     toggle.hidden = !motion || (!globe && !wire.hasAttribute("data-loop"));
-    live.hidden = wire.hidden && toggle.hidden;
     deck.toggleAttribute("data-globe-spinning", Boolean(globe && on && globeVisible && !doc.hidden));
     wire.toggleAttribute("data-running", on && wireVisible && !doc.hidden);
   }
@@ -127,7 +127,6 @@ export function mountCommandDeck(doc = document) {
   const render = () => {
     if (!status) return;
     status.textContent = deckStatus(counts);
-    status.hidden = !status.textContent;
   };
 
   const select = doc.getElementById("region");
@@ -140,14 +139,19 @@ export function mountCommandDeck(doc = document) {
   async function load() {
     try {
       const response = await fetch("/api/news?hours=24&limit=50&sort=latest&catalog=0", { headers: { accept: "application/json" } });
-      if (!response.ok) return;
+      if (!response.ok) {
+        renderWire(wire, []);
+        return;
+      }
       const data = await response.json();
       counts.stories = Number(data.total);
       counts.publishers = Object.keys(data.source_counts || {}).filter((key) => key !== "all").length;
       renderWire(wire, pickWireStories(data.articles));
       syncMotion();
       readRegions();
-    } catch { /* The status line is optional; the Reading Room below has the same stories. */ }
+    } catch {
+      renderWire(wire, []);
+    }
   }
 
   const start = () => (window.requestIdleCallback ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 300));

@@ -16,14 +16,14 @@
 }
 .site-tools .install-app:hover { border-color: var(--green); }
 @media (761px <= width <= 1400px) {
-  .site-header .topbar:has(.install-app:not([hidden])) { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .topbar:has(.install-app:not([hidden])) .site-nav {
+  .site-header .topbar:has(.install-app) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .topbar:has(.install-app) .site-nav {
     min-inline-size: 0;
     justify-content: safe center;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .topbar:has(.install-app:not([hidden])) #cmd-palette-btn :is(span, kbd) { display: none; }
+  .topbar:has(.install-app) #cmd-palette-btn :is(span, kbd) { display: none; }
 }
 .workspace-shell { width: min(1640px, calc(100% - 48px)); display: grid; grid-template-columns: 196px minmax(0, 1fr) 258px; gap: 32px; align-items: start; }
 .workspace-sidebar { position: sticky; top: calc(var(--header-offset) + 24px); padding-block: 20px; padding-inline-end: 10px; max-height: calc(100dvh - var(--header-offset) - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
@@ -150,6 +150,17 @@
 .briefing-intro p { color: var(--muted); font-size: 13px; margin: 0; max-width: 48ch; }
 .briefing-intro .button { white-space: nowrap; font-size: 13px; }
 .intelligence-rail { padding-top: 31px; display: grid; gap: 28px; min-width: 0; }
+.rail-updates { display: grid; align-content: start; gap: 16px; min-inline-size: 0; }
+@media (width > 1240px) {
+  .rail-updates {
+    block-size: clamp(26rem, 62vh, 38rem);
+    overflow: auto;
+    scrollbar-gutter: stable;
+    padding-inline-end: 4px;
+  }
+}
+.rail-updates > :is(.priority-signals, .headlines) { margin-block: 0; }
+.rail-updates:focus-visible { outline-offset: 2px; }
 .intelligence-rail .trending-bar { display: block; border: 0; background: transparent; padding: 0; margin: 0; overflow: visible; }
 .trending-title { display: block; font: 650 13px/1.5 var(--font-ui); color: var(--muted); letter-spacing: 0; margin-bottom: 12px; }
 .intelligence-rail #trending-chips { display: grid; gap: 0; }

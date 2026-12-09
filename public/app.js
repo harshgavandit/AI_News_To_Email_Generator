@@ -314,31 +314,38 @@ function coverageAction(story, className, label) {
   return button;
 }
 
+function showEditionFallback(edition) {
+  edition.replaceChildren(
+    node("span", "edition-coverage-label", "Developing stories"),
+    node("p", "", "Explore the latest technology coverage in the Reading Room."),
+  );
+  edition.setAttribute("aria-busy", "false");
+}
+
 async function loadHeadlines() {
+  const edition = $("edition-coverage");
   try {
     const data = await request("/api/headlines");
+    if (!edition.isConnected) return;
     const mutes = readMutes(window.localStorage);
     const coverage = (data.coverage || []).filter(story => !mutedReason(story, mutes));
     const articles = withoutMuted(data.articles, mutes).shown;
     const signals = Array.isArray(data.signals) ? withoutMuted(data.signals, mutes).shown : data.signals;
     if (Array.isArray(signals)) renderSignals(signals);
     else void loadSignals();
-    if (!coverage.length && !articles.length) return;
-    const readingRoom = $("reading-room");
-    const previousTop = readingRoom.getBoundingClientRect().top;
     const container = $("headlines-content");
     const otherCoverage = coverage.slice(1);
     container.classList.toggle("with-coverage", otherCoverage.length > 0);
     container.replaceChildren();
     const lead = coverage[0];
-    const edition = $("edition-coverage");
-    edition.hidden = !lead;
-    edition.replaceChildren();
     if (lead) {
       const title = node("h2", "", lead.title);
       title.dir = "auto";
-      edition.append(node("span", "edition-coverage-label", "Developing story"), title,
+      edition.replaceChildren(node("span", "edition-coverage-label", "Developing story"), title,
         coverageAction(lead, "edition-coverage-button", `Compare ${lead.sources.length} sources`));
+      edition.setAttribute("aria-busy", "false");
+    } else {
+      showEditionFallback(edition);
     }
     for (const story of otherCoverage) {
       const feature = node("article", "coverage-lead");
@@ -372,15 +379,21 @@ async function loadHeadlines() {
       container.append(list);
     }
     $("headlines").hidden = !otherCoverage.length && !articles.length;
-    const anchorTop = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    if (workspaceFragment().anchor === "reading-room" && Math.abs(previousTop - anchorTop) < 40) {
-      const offset = readingRoom.getBoundingClientRect().top - previousTop;
-      if (offset > 0) window.scrollBy({ top: offset, behavior: "instant" });
-    }
+    updateRailStatus();
   } catch {
     // Browsing and search still work when the optional headlines request fails.
-    void loadSignals();
+    if (edition.isConnected) void loadSignals();
+  } finally {
+    if (edition.isConnected && edition.getAttribute("aria-busy") === "true") {
+      showEditionFallback(edition);
+    }
   }
+}
+
+function updateRailStatus() {
+  const message = $("rail-update-status");
+  message.hidden = !$("headlines").hidden || !$("priority-signals").hidden;
+  message.textContent = "No current coverage to show.";
 }
 
 function renderSignals(allSignals) {
@@ -399,10 +412,15 @@ function renderSignals(allSignals) {
 }
 
 async function loadSignals() {
+  const rail = $("priority-signals");
   try {
     const data = await request("/api/signals");
-    renderSignals(data.articles || []);
-  } catch { /* Optional; search and reading continue when signals are unavailable. */ }
+    if (rail.isConnected) renderSignals(data.articles || []);
+  } catch {
+    // Headlines can still render if signals are unavailable.
+  } finally {
+    if (rail.isConnected) updateRailStatus();
+  }
 }
 
 function renderCuriosity() {
@@ -771,19 +789,16 @@ for (const link of document.querySelectorAll("[data-edition-view]")) {
     openHomeEdition(link.dataset.editionView);
   });
 }
-if (!lastCatchup && !readingVisit.previousVisit) {
-  $("edition-interests").hidden = false;
-  for (const topic of ["ai", "software", "security", "startups", "chips", "research"]) {
-    const label = state.topics[topic];
-    const button = node("button", "button secondary edition-topic", label);
-    button.type = "button";
-    button.dataset.topic = topic;
-    button.addEventListener("click", () => {
-      preferences.toggleTopic(topic, label);
-      $("edition-interest-status").textContent = $("personalization").querySelector("[role=status]").textContent;
-    });
-    $("edition-interest-options").append(button);
-  }
+for (const topic of ["ai", "software", "security", "startups", "chips", "research"]) {
+  const label = state.topics[topic];
+  const button = node("button", "button secondary edition-topic", label);
+  button.type = "button";
+  button.dataset.topic = topic;
+  button.addEventListener("click", () => {
+    preferences.toggleTopic(topic, label);
+    $("edition-interest-status").textContent = $("personalization").querySelector("[role=status]").textContent;
+  });
+  $("edition-interest-options").append(button);
 }
 reflectEditionInterests();
 $("home-catchup-browse").addEventListener("click", () => openHomeEdition("feed"));
@@ -1339,9 +1354,7 @@ $("digest-sources").addEventListener("change", (event) => {
   renderDigestSources();
 });
 function renderEditionFreshness(freshness) {
-  const text = editionFreshnessText(freshness);
-  $("edition-freshness").textContent = text;
-  $("edition-freshness").hidden = !text;
+  $("edition-freshness").textContent = editionFreshnessText(freshness);
 }
 
 function renderHealth(freshness, catalog = state.sources) {

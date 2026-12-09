@@ -68,7 +68,8 @@ test('live news renders only safe and distinct publisher links and one keyboard 
     ]);
     assert.equal(stories.length, 2);
     renderWire(wire, stories);
-    assert.equal(wire.hidden, false);
+    const message = wire.querySelector('.deck-wire-status');
+    assert.equal(message.hidden, true);
     assert.equal(wire.hasAttribute('data-loop'), true);
     assert.equal(wire.querySelector('b'), null);
     assert.equal(wire.querySelector('.deck-wire-headline').textContent, '<b>Chip industry report</b>');
@@ -78,7 +79,8 @@ test('live news renders only safe and distinct publisher links and one keyboard 
     assert.equal(wire.hasAttribute('data-loop'), false);
     assert.equal(wire.querySelectorAll('a').length, 1);
     renderWire(wire, []);
-    assert.equal(wire.hidden, true);
+    assert.equal(message.hidden, false);
+    assert.equal(wire.querySelectorAll('a').length, 0);
   } finally { dom.window.close(); }
 });
 
