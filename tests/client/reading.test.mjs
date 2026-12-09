@@ -449,6 +449,8 @@ test('daily briefing navigation, read state and modal brief pins work together',
     assert.equal(localStorage.getItem('informa-hide-read'), 'true');
     document.getElementById('hide-read').click();
     assert.equal(document.querySelectorAll('#stories .story').length, 2);
+    // Mute changes also refresh the homepage coverage and its optional signals fallback.
+    await delay(50);
   } finally { globalThis.fetch = fetchBefore; globalThis.setInterval = intervalBefore; env.close(); }
 });
 

@@ -356,6 +356,9 @@ body { font-feature-settings: "kern", "liga", "calt"; -webkit-font-smoothing: an
 .alert-options select { width: auto; min-width: 4.5rem; flex: none; }
 .alert-panel [hidden] { display: none !important; }
 .install-app[hidden] { display: none !important; }
+@media (width > 760px) {
+  .site-tools .install-app[hidden] { display: inline-flex !important; visibility: hidden; }
+}
 
 /* RSS feed directory (feeds.html) */
 .feed-list { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .55rem; }

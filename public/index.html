@@ -134,20 +134,25 @@
         <section id="command-deck" class="desk-masthead command-deck" aria-labelledby="hero-title">
           <div class="deck-copy"><time id="edition-date" class="edition-date"></time>
             <h1 id="hero-title">The technology desk.</h1>
-            <div id="edition-coverage" class="edition-coverage" hidden></div>
+            <div id="edition-coverage" class="edition-coverage" aria-busy="true">
+              <span class="edition-coverage-label">Developing story</span>
+              <p>Checking the latest coverage…</p>
+            </div>
             <p>Global technology news, research, and releases, with the sources behind each story.</p>
             <div class="edition-entry" aria-label="Start reading">
               <a id="edition-start" class="button primary" href="/#reading-room?view=briefing" data-edition-view="briefing">Read today’s brief</a>
               <a class="button secondary" href="/#reading-room?view=feed" data-edition-view="feed">Browse all stories</a>
               <a id="edition-followed" class="text-button" href="/#reading-room?view=for-you" data-edition-view="for-you" hidden>Updates you follow</a>
             </div>
-            <fieldset id="edition-interests" class="edition-interests" hidden>
-              <legend>Follow a few topics</legend>
-              <div id="edition-interest-options" class="edition-entry"></div>
-              <p id="edition-interest-status" class="small" role="status">Optional. Your choices stay in this browser.</p>
-            </fieldset>
-            <p id="deck-status" class="deck-status" hidden></p>
-            <p id="edition-freshness" class="edition-freshness" hidden></p>
+            <details id="edition-interests" class="edition-interests">
+              <summary>Follow a few topics</summary>
+              <div id="edition-interest-options" class="edition-entry" role="group" aria-label="Topics to follow"></div>
+              <p id="edition-interest-status" class="small" role="status">Your choices stay in this browser.</p>
+            </details>
+            <div class="deck-update-meta">
+              <p id="deck-status" class="deck-status"></p>
+              <p id="edition-freshness" class="edition-freshness"></p>
+            </div>
             <ul id="signal-regions" class="signal-globe-regions" aria-label="Browse stories by publisher region"></ul>
           </div>
 
@@ -155,10 +160,11 @@
             <canvas class="signal-globe-canvas" aria-hidden="true"></canvas>
             <p class="signal-globe-tip" aria-hidden="true" hidden></p>
           </div>
-          <div class="deck-live" id="deck-live" hidden>
-            <section id="deck-wire" class="deck-wire" aria-labelledby="deck-wire-title" hidden>
+          <div class="deck-live">
+            <section id="deck-wire" class="deck-wire" aria-labelledby="deck-wire-title">
               <h2 id="deck-wire-title">Live news</h2>
               <div class="deck-wire-viewport">
+                <p class="deck-wire-status">Loading headlines…</p>
                 <div class="deck-wire-track"></div>
               </div>
             </section>
@@ -755,6 +761,7 @@
         </section>
       </div>
       <aside class="intelligence-rail" aria-label="Intelligence and daily delivery">
+      <div class="rail-updates" role="region" aria-label="Current coverage" tabindex="0">
       <section id="priority-signals" class="priority-signals" aria-labelledby="signals-title" hidden>
         <h2 id="signals-title">Priority signals</h2>
         <p class="muted">Material developments from the last 24 hours</p>
@@ -768,6 +775,8 @@
         </div>
         <div id="headlines-content" class="headlines-content"></div>
       </section>
+      <p id="rail-update-status" class="muted" role="status">Loading current coverage…</p>
+      </div>
       <section id="curiosity-spotlight" class="curiosity-section" aria-labelledby="curiosity-title" tabindex="-1">
         <div class="curiosity-section-heading">
           <div><span class="curiosity-label">Engineering deep dives</span><h2 id="curiosity-title">Curiosity Cards</h2></div>

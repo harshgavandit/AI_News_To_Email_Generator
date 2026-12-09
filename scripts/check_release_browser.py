@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
-from playwright.sync_api import Page, expect, sync_playwright
+from playwright.sync_api import Browser, Page, Route, expect, sync_playwright
 
 
 def seed_archive() -> None:
@@ -96,6 +96,89 @@ def exercise_live_news(page: Page) -> None:
         "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
     )
     assert page.evaluate("localStorage.getItem('informa-motion')") == "off"
+
+
+def exercise_homepage_stability(browser: Browser, url: str) -> None:
+    page = browser.new_page(
+        viewport={"width": 1440, "height": 1000},
+        reduced_motion="reduce",
+        service_workers="block",
+    )
+    pending: list[Route] = []
+    release = False
+
+    def gate(route: Route) -> None:
+        if not route.request.url.startswith(url + "/"):
+            route.abort()
+        elif not release and route.request.url.startswith(
+            (url + "/api/headlines", url + "/api/news?")
+        ):
+            pending.append(route)
+        else:
+            route.continue_()
+
+    page.route("**/*", gate)
+    page.add_init_script(
+        """(() => {
+            window.layoutShifts = [];
+            new PerformanceObserver(list => {
+                for (const entry of list.getEntries()) {
+                    if (!entry.hadRecentInput) window.layoutShifts.push({
+                        value: entry.value,
+                        time: entry.startTime,
+                        nodes: entry.sources.map(({ node, previousRect, currentRect }) => [
+                            node?.id || node?.className || node?.parentElement?.className,
+                            Math.round(previousRect.y), Math.round(currentRect.y)
+                        ])
+                    });
+                }
+            }).observe({ type: 'layout-shift', buffered: true });
+        })()"""
+    )
+    try:
+        page.goto(url, wait_until="load")
+        expect(page.locator("#edition-coverage")).to_have_attribute("aria-busy", "true")
+        expect(page.get_by_text("Loading headlines…")).to_be_visible()
+        page.evaluate("document.fonts.ready")
+        release = True
+        for route in pending:
+            if route.request.url.endswith("/api/headlines"):
+                response = route.fetch()
+                data = response.json()
+                data["coverage"][0]["title"] = (
+                    "A major cloud provider reports disruption across several regions, "
+                    "with engineers investigating elevated error rates affecting multiple services"
+                )
+                data["signals"] = [
+                    {
+                        "id": "browser-smoke-signal",
+                        "title": "A separate event appears in the coverage rail",
+                        "publisher": "Test publisher",
+                        "signal_reason": "Service outages",
+                        "published_at": "2026-01-01T00:00:00Z",
+                    }
+                ]
+                route.fulfill(response=response, json=data)
+            else:
+                route.continue_()
+        expect(page.locator("#edition-coverage")).to_contain_text("Compare 2 sources")
+        expect(page.locator("#deck-wire a").first).to_be_visible()
+        expect(page.locator("#priority-signals button").first).to_be_visible()
+        page.evaluate(
+            """() => {
+                window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }));
+                return new Promise(resolve => requestAnimationFrame(
+                    () => requestAnimationFrame(() => setTimeout(resolve, 50))
+                ));
+            }"""
+        )
+        shifts = page.evaluate("window.layoutShifts")
+        # The sum is a conservative upper bound for the largest CLS session window.
+        total = sum(shift["value"] for shift in shifts)
+        assert total <= 0.1, f"Desktop CLS {total:.4f}: {shifts}"
+        print(f"Homepage CLS upper bound with delayed coverage: {total:.4f}")
+    finally:
+        page.close()
 
 
 def exercise_mobile_reading(page: Page) -> None:
@@ -321,6 +404,7 @@ def main() -> None:
                         channel=os.environ.get("INFORMA_TEST_BROWSER")
                     )
                     try:
+                        exercise_homepage_stability(browser, url)
                         page = browser.new_page(reduced_motion="reduce")
                         page.route(
                             "**/*",
@@ -355,6 +439,7 @@ def main() -> None:
                         expect(
                             page.get_by_role("link", name="Read today’s brief")
                         ).to_be_visible()
+                        page.get_by_text("Follow a few topics", exact=True).click()
                         topic = page.locator("#edition-interests").get_by_role(
                             "button", name="AI & Machine Learning"
                         )
