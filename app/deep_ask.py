@@ -16,7 +16,6 @@ from typing import Literal, TypedDict
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from langsmith import tracing_context
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app import archive_tools, guardrails, research
@@ -28,6 +27,13 @@ from app.launch_store import Store, get_store
 from app.story_groups import distinct_stories
 
 router = APIRouter()
+
+def _tracing_off():
+    # Imported on use: langsmith adds about 0.75 s of imports to every cold start of the site.
+    from langsmith import tracing_context
+
+    return tracing_context(enabled=False)
+
 logger = logging.getLogger(__name__)
 _cache = Cache("deep-ask-v1", shared=False)
 CACHE_SECONDS = 6 * 3600
@@ -862,7 +868,7 @@ class DeepGraph:
         )
         graph.add_edge("write", "check")
         graph.add_edge("check", END)
-        with tracing_context(enabled=False):
+        with _tracing_off():
             # plan, up to MAX_ROUNDS of search/read/assess, write, check, plus one tick for END.
             result = graph.compile().invoke({}, {"recursion_limit": GRAPH_RUNS})[
                 "result"

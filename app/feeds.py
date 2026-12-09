@@ -26,7 +26,7 @@ from app.sources import LANGUAGES
 logger = logging.getLogger(__name__)
 router = APIRouter()
 _feed_cache = Cache("rss-feeds-v1")
-FEED_TTL = 900
+FEED_TTL = 3600  # Feeds change when GitHub refreshes the archive (hourly); readers poll often.
 ITEMS = 30
 ATOM = "http://www.w3.org/2005/Atom"
 DC = "http://purl.org/dc/elements/1.1/"
@@ -174,7 +174,7 @@ def respond(request: Request, key: str | None, build):
             _feed_cache.put(key, {"xml": body.decode()}, ttl=FEED_TTL, stale=0)
     etag = 'W/"' + hashlib.sha256(body).hexdigest()[:20] + '"'
     headers = {"ETag": etag, "Cache-Control": "public, max-age=600",
-               "Vercel-CDN-Cache-Control": f"public, s-maxage={FEED_TTL}, stale-while-revalidate=3600",
+               "Vercel-CDN-Cache-Control": f"public, s-maxage={FEED_TTL}, stale-while-revalidate=86400",
                "X-Content-Type-Options": "nosniff"}
     if etag in [tag.strip() for tag in request.headers.get("if-none-match", "").split(",")]:
         return Response(status_code=304, headers=headers)

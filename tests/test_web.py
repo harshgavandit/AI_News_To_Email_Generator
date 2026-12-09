@@ -260,3 +260,20 @@ def test_legacy_email_uses_metadata_for_old_and_new_digests(research_database, m
             assert stories["youtube:no-transcript"].summary == "Creator description."
     finally:
         engine.dispose()
+
+
+def test_cold_start_does_not_import_rarely_used_libraries():
+    """Every Vercel cold start pays for imports; MCP and LangSmith load only when their routes run."""
+    import subprocess
+    import sys
+    code = ("import sys, app.server; "
+            "print(sorted(m for m in ('mcp', 'langsmith', 'langgraph') if m in sys.modules))")
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                            env={**__import__("os").environ, "VERCEL": "1"})
+    assert result.stdout.strip().splitlines()[-1] == "[]"
+
+
+def test_mcp_route_still_answers_after_lazy_loading(client):
+    response = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                           headers={"Accept": "application/json, text/event-stream"})
+    assert response.status_code != 404

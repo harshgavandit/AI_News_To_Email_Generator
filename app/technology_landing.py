@@ -136,7 +136,7 @@ def _page(path, title, description, content, *, technology_label=None):
         ),
         headers={
             "Cache-Control": "public, max-age=60",
-            "Vercel-CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=900",
+            "Vercel-CDN-Cache-Control": "public, s-maxage=1800, stale-while-revalidate=86400",
         },
     )
 

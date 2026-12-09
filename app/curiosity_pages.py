@@ -21,7 +21,10 @@ router = APIRouter()
 
 STYLESHEETS = ("styles.css", "launch.css", "workspace.css", "foundations.css", "polish.css", "curiosity-page.css",
                "system.css", "command.css", "signature.css")
-CACHE_HTML = {"Cache-Control": "public, max-age=600, stale-while-revalidate=3600"}
+CACHE_HTML = {"Cache-Control": "public, max-age=600, stale-while-revalidate=3600",
+              # Card pages change only when the shelf is rebuilt; crawlers fetch many of them, so the CDN keeps
+              # each for a day (docs/VERCEL-CPU-BUDGET.md).
+              "Vercel-CDN-Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800"}
 
 
 def card_url(ident):
@@ -237,4 +240,5 @@ def cards_sitemap(request: Request):
     """Reviewed cards only: their summaries were written by an editor from the source."""
     urls = "".join(f"<url><loc>{escape(card_url(seed['id']))}</loc></url>" for seed in CURATED_CURIOSITY)
     body = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
-    return Response(body, media_type="application/xml", headers={"Cache-Control": "public, max-age=86400"})
+    return Response(body, media_type="application/xml", headers={"Cache-Control": "public, max-age=86400",
+                                                                  "Vercel-CDN-Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800"})

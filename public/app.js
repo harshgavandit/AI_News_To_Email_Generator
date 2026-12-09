@@ -414,10 +414,13 @@ function renderSignals(allSignals) {
   $("priority-signals").hidden = !articles.length;
 }
 
+let signalsRequest;
 async function loadSignals() {
   const rail = $("priority-signals");
   try {
-    const data = await request("/api/signals");
+    // One request per page, however many callers ask for the rail.
+    signalsRequest ??= request("/api/signals", { credentials: "omit" }).finally(() => { signalsRequest = null; });
+    const data = await signalsRequest;
     if (rail.isConnected) renderSignals(data.articles || []);
   } catch {
     // Headlines can still render if signals are unavailable.
@@ -679,6 +682,8 @@ function restoreURL() {
   state.source = params.get("source") || "all";
   state.publisher = params.get("publisher") || "";
   $("publisher").value = state.publisher;
+  // A shared link with a source filter needs the directory for its labels; others never download it.
+  if (state.publisher || state.source !== "all") void ensureSourceCatalog().catch(() => {});
   const windowValue = params.get("window");
   const selectedWindow = windowValue === "all" ? "0" :
     Object.keys(windows).find((hours) => windows[hours] === windowValue || hours === windowValue);
@@ -1459,7 +1464,7 @@ async function checkForUpdates() {
     // A periodic comparison still catches archive edits and stories aging out of the window.
     if ((!probe?.checked_at || probe.checked_at === state.feedCheckedAt) &&
         Date.now() - state.lastFeedRead < 60 * 60_000) return;
-    const data = await request(`/api/news?${params}${state.sources.length ? "&catalog=0" : ""}`, { signal: controller.signal });
+    const data = await request(`/api/news?${params}&catalog=0`, { signal: controller.signal });
     if (controller.signal.aborted || state.view === "saved" || state.feedKey !== newsParams().toString()) return;
     state.feedCheckedAt = data.fetched_at || probe?.checked_at || null;
     state.lastFeedRead = Date.now();
@@ -1930,7 +1935,7 @@ async function loadNews(append = false, force = false) {
   try {
     if (append && state.cursor) params.set("cursor", state.cursor);
     if (force) params.set("force", "true");
-    const data = await request(`/api/news?${params}${state.sources.length ? "&catalog=0" : ""}`, {
+    const data = await request(`/api/news?${params}&catalog=0`, {
       signal: controller.signal,
     });
     if (state.controller !== controller || state.view === "saved") return;
@@ -2014,6 +2019,8 @@ $("publisher").addEventListener("change", () => {
 $("filter-toggle").addEventListener("click", () => {
   $("extra-filters").hidden = !$("extra-filters").hidden;
   $("filter-toggle").setAttribute("aria-expanded", String(!$("extra-filters").hidden));
+  // The 1,400-source directory loads only when a reader opens the filters (see docs/VERCEL-CPU-BUDGET.md).
+  if (!$("extra-filters").hidden) void ensureSourceCatalog().catch(() => {});
 });
 let searchTimer;
 for (const view of views) {

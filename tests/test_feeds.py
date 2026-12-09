@@ -66,7 +66,7 @@ def test_feeds_answer_conditional_requests_and_are_edge_cached(client):
     add(store, "feed-b", "kubernetes-blog", "Cluster autoscaling notes", "Notes on autoscaling.")
     first = http.get("/feeds/latest.xml")
     assert first.headers["cache-control"] == "public, max-age=600"
-    assert "s-maxage=900" in first.headers["vercel-cdn-cache-control"]
+    assert "s-maxage=3600" in first.headers["vercel-cdn-cache-control"]
     again = http.get("/feeds/latest.xml", headers={"If-None-Match": first.headers["etag"]})
     assert again.status_code == 304 and again.content == b""
 

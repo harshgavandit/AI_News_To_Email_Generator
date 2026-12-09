@@ -8,7 +8,6 @@ import re
 import time
 from typing import Annotated, Literal, TypedDict
 
-from langsmith import tracing_context
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app import guardrails, research
@@ -17,6 +16,13 @@ from app.coverage import TOPICS, public_article
 from app.discovery import search_text
 from app.event_intelligence import event_score
 from app.launch_store import articles
+
+
+def _tracing_off():
+    # Imported on use: langsmith adds about 0.75 s of imports to every cold start of the site.
+    from langsmith import tracing_context
+
+    return tracing_context(enabled=False)
 
 MAX_WATCHES = 6
 MAX_CANDIDATES = 10
@@ -472,7 +478,7 @@ def graph(
     workflow.add_edge("check", "deliver")
     workflow.add_edge("deliver", END)
     # The graph carries private watch scopes and feedback even when tracing is enabled elsewhere.
-    with tracing_context(enabled=False):
+    with _tracing_off():
         return workflow.compile().invoke({})  # type: ignore[return-value]
 
 

@@ -925,10 +925,19 @@ const agentEditor = initWatchAgent(byId("watch-agent"), async (watch) => {
   }
   return replaceWatches(next);
 });
-document.addEventListener("visibilitychange", checkWatches);
-setInterval(checkWatches, 60000);
+// The archive changes when GitHub refreshes it (hourly), so watches are checked at most every 15 minutes,
+// and on return to the tab only after the same gap (docs/VERCEL-CPU-BUDGET.md).
+const WATCH_CHECK_GAP = 15 * 60_000;
+let lastWatchCheck = 0;
+function scheduledWatchCheck() {
+  if (document.hidden || Date.now() - lastWatchCheck < WATCH_CHECK_GAP) return;
+  lastWatchCheck = Date.now();
+  void checkWatches();
+}
+document.addEventListener("visibilitychange", scheduledWatchCheck);
+setInterval(scheduledWatchCheck, WATCH_CHECK_GAP);
 renderWatches();
-refreshInbox().then(checkWatches);
+refreshInbox().then(() => { lastWatchCheck = Date.now(); return checkWatches(); });
 initRuleBuilder(async (watch) => {
   if (watches.length >= 6) throw new Error("Remove an alert before adding another.");
   if (watches.some((existing) => existing.query === watch.query && existing.rule)) throw new Error("This technology rule is already saved.");
