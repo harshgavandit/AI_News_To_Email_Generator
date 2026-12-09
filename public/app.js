@@ -27,6 +27,7 @@ import { createSearchSuggestions } from "./search-suggest.js";
 import { addMute, mutedReason, muteCount, readMutes, removeMute, withoutMuted } from "./reader-mutes.js";
 import { briefContext, briefPlan, progressText, speechScript, whyLines } from "./daily-brief.js";
 import { briefPlaylist, loadBriefAudio, pickVoice, playClips, storyClips } from "./brief-audio.js";
+import { readHomeOverview } from "./home-overview.js";
 
 const $ = (id) => document.getElementById(id);
 const views = ["feed", "for-you", "saved", "briefing", "catchup"];
@@ -325,7 +326,9 @@ function showEditionFallback(edition) {
 async function loadHeadlines() {
   const edition = $("edition-coverage");
   try {
-    const data = await request("/api/headlines");
+    const overview = await readHomeOverview();
+    if (!edition.isConnected) return;
+    const data = overview?.headlines ?? await request("/api/headlines", { credentials: "omit" });
     if (!edition.isConnected) return;
     const mutes = readMutes(window.localStorage);
     const coverage = (data.coverage || []).filter(story => !mutedReason(story, mutes));
@@ -475,6 +478,7 @@ function renderCuriosity() {
     : state.mail.scheduled_enabled
       ? "Selected cards will be included in your scheduled brief alongside the original links."
       : "Selections are saved privately. Enable scheduled delivery when you send a brief to receive them.";
+  $("curiosity-check-scheduled").hidden = Boolean(state.mail?.verified) || !state.curiosityCards.length;
 }
 
 // The homepage shelf shows a few cards at a time, so one server page of the current filter is enough.
@@ -483,7 +487,7 @@ let curiosityRequest = 0;
 
 async function fetchCuriosity() {
   const ticket = ++curiosityRequest;
-  const payload = await request(`/api/curiosity/cards?${curiosityCardsQuery(state.curiosityFilter, { limit: CURIOSITY_SHELF_PAGE })}`);
+  const payload = await request(`/api/curiosity/cards?${curiosityCardsQuery(state.curiosityFilter, { limit: CURIOSITY_SHELF_PAGE })}`, { credentials: "omit" });
   if (ticket !== curiosityRequest) return;  // A newer filter change won.
   state.curiosityCards = Array.isArray(payload.cards) ? payload.cards : [];
   state.curiosityFacets = payload.facets || null;
@@ -494,12 +498,32 @@ async function loadCuriosity() {
   const container = $("curiosity-cards");
   bindCardTracking(container, "home");
   container.setAttribute("aria-busy", "true");
-  const [collection, mailbox] = await Promise.allSettled([fetchCuriosity(), request("/api/mail/config")]);
-  if (collection.status === "rejected") status("curiosity-status", "Curiosity Cards could not load. Try refreshing the page.", true);
-  if (mailbox.status === "fulfilled") state.mail = mailbox.value;
-  container.setAttribute("aria-busy", "false");
-  renderCuriosity();
+  try {
+    await fetchCuriosity();
+  } catch {
+    status("curiosity-status", "Curiosity Cards could not load. Try refreshing the page.", true);
+  } finally {
+    container.setAttribute("aria-busy", "false");
+    renderCuriosity();
+  }
 }
+
+$("curiosity-check-scheduled").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    state.mail = await request("/api/mail/config");
+    renderCuriosity();
+    status("curiosity-status", state.mail.verified
+      ? "Your scheduled picks are marked on the cards."
+      : "Choose a card to verify your inbox and include it in your brief.");
+    if (button.hidden) $("curiosity-spotlight").focus({ preventScroll: true });
+  } catch {
+    status("curiosity-status", "Could not check your scheduled picks. Try again.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 async function setCuriosityScheduled(article, selected) {
   const before = [...(state.mail?.curiosity_ids || [])];
@@ -1299,14 +1323,17 @@ for (const id of ["clear-pins", "pinned-clear"])
     else $("nav-builder").focus({ preventScroll: true });
   });
 renderPins();
+function renderTrackedSources(count) {
+  $("source-health-label").textContent = count
+    ? `${count.toLocaleString()} ${count === 1 ? "feed" : "feeds"} tracked`
+    : "Browse sources";
+}
+
 function updateSourceCatalog(sources) {
   if (!sources?.length) return;
   state.sources = sources;
   const enabled = sources.filter((s) => s.enabled).sort((a, b) => a.label.localeCompare(b.label));
-  const count = enabled.length;
-  $("source-health-label").textContent = count
-    ? `${count.toLocaleString()} ${count === 1 ? "feed" : "feeds"} tracked`
-    : "Browse sources";
+  renderTrackedSources(enabled.length);
   for (const id of ["publisher", "digest-sources"]) {
     const select = $(id);
     const value = id === "publisher" ? state.publisher : select.value;
@@ -1330,6 +1357,21 @@ function updateSourceCatalog(sources) {
   }
   renderDigestSources();
 }
+
+let sourceCatalogRequest;
+function ensureSourceCatalog() {
+  if (state.sources.length) return Promise.resolve();
+  if (!sourceCatalogRequest) {
+    sourceCatalogRequest = request("/api/sources", { credentials: "omit" }).then((catalog) => {
+      if (!state.sources.length) {
+        renderCoverageControls(catalog);
+        updateSourceCatalog(catalog.sources);
+      }
+    }).finally(() => { sourceCatalogRequest = null; });
+  }
+  return sourceCatalogRequest;
+}
+
 function renderDigestSources() {
   const selection = $("digest-source-selection");
   selection.hidden = state.digestSources.size === 0;
@@ -1358,6 +1400,7 @@ function renderEditionFreshness(freshness) {
 }
 
 function renderHealth(freshness, catalog = state.sources) {
+  state.feedFreshness = freshness;
   renderEditionFreshness(freshness);
   state.healthSources = catalog.filter((source) => source.enabled &&
     (state.view === "briefing" || (state.source === "all" || state.source === source.source || state.source === source.id) &&
@@ -1415,7 +1458,7 @@ async function checkForUpdates() {
     if (controller.signal.aborted || state.view !== "feed" || state.feedKey !== params.toString()) return;
     // A periodic comparison still catches archive edits and stories aging out of the window.
     if ((!probe?.checked_at || probe.checked_at === state.feedCheckedAt) &&
-        Date.now() - state.lastFeedRead < 30 * 60_000) return;
+        Date.now() - state.lastFeedRead < 60 * 60_000) return;
     const data = await request(`/api/news?${params}${state.sources.length ? "&catalog=0" : ""}`, { signal: controller.signal });
     if (controller.signal.aborted || state.view === "saved" || state.feedKey !== newsParams().toString()) return;
     state.feedCheckedAt = data.fetched_at || probe?.checked_at || null;
@@ -1472,15 +1515,8 @@ async function loadBriefing() {
   syncURL();
   state.briefPlan = briefPlan();
   try {
-    const [data, catalog] = await Promise.all([
-      request(state.briefPlan.path, { signal: controller.signal }),
-      state.sources.length ? null : request("/api/sources", { signal: controller.signal }),
-    ]);
+    const data = await request(state.briefPlan.path, { signal: controller.signal, credentials: "omit" });
     if (state.controller !== controller || state.view !== "briefing") return;
-    if (catalog) {
-      renderCoverageControls(catalog);
-      updateSourceCatalog(catalog.sources);
-    }
     state.briefing = data.articles;
     renderBriefResearch(data.research || []);
     $("briefing-listen").hidden = !data.articles.length;
@@ -1496,7 +1532,10 @@ async function loadBriefing() {
       lastCatchup = Date.now();
       markCatchupCheckpoint(window.localStorage, lastCatchup);
     }
-    if (data.freshness) renderHealth(data.freshness);
+    if (data.freshness) {
+      if (!state.sources.length) renderTrackedSources(data.freshness.counts?.enabled);
+      renderHealth(data.freshness);
+    }
     $("briefing-pin").hidden = !data.articles.length;
     renderStories();
     if (revealDailyDelivery) {
@@ -1737,10 +1776,8 @@ async function loadRecommendations() {
   syncURL();
   try {
     if (!state.sources.length) {
-      const catalog = await request("/api/sources", { signal: controller.signal });
+      await ensureSourceCatalog();
       if (state.controller !== controller) return;
-      renderCoverageControls(catalog);
-      updateSourceCatalog(catalog.sources);
     }
     if (!authorCatalogLoaded) request("/api/authors", { signal: controller.signal }).then((authors) => {
       if (state.controller !== controller) return;
@@ -2105,12 +2142,10 @@ $("show-updates").addEventListener("click", async () => {
   await loadNews();
   ($("stories").querySelector("h3 a") || $("search")).focus();
 });
-async function loadTrending() {
+async function loadTrending({ refresh = false } = {}) {
   try {
-    const res = await fetch("/api/trending");
-    if (!res.ok) return;
-    const data = await res.json();
-    const items = data?.trending || [];
+    const overview = refresh ? null : await readHomeOverview();
+    const items = overview?.trending ?? (await request("/api/trending", { credentials: "omit" })).trending ?? [];
     state.trending = items;
     if (!items.length) {
       $("trending-bar").hidden = true;
@@ -2151,15 +2186,25 @@ async function loadTrending() {
   }
 }
 
-setInterval(checkForUpdates, 5 * 60_000);
+setInterval(checkForUpdates, 15 * 60_000);
 $("refresh").addEventListener("click", () => {
   loadNews(false, true);
-  loadTrending();
+  loadTrending({ refresh: true });
 });
 function showHealth(show) {
   $("source-popover").hidden = !show;
   $("source-health-button").setAttribute("aria-expanded", String(show));
-  if (show) renderHealthList();
+  if (!show) return;
+  if (state.sources.length) {
+    renderHealthList();
+    return;
+  }
+  $("source-health-list").textContent = "Loading sources…";
+  void ensureSourceCatalog().then(() => {
+    if (!$("source-popover").hidden) renderHealth(state.feedFreshness);
+  }).catch(() => {
+    if (!$("source-popover").hidden) $("source-health-list").textContent = "Open the source directory to see all publishers.";
+  });
 }
 $("source-health-button").addEventListener("click", () => showHealth($("source-popover").hidden));
 $("source-popover-close").addEventListener("click", () => {
@@ -2202,14 +2247,17 @@ function setTab(tab, focus = false) {
   $("build-panel").hidden = mobile() && tab !== "build";
   $("preview-section").hidden = mobile() && tab !== "preview";
   if (mobile() && changed) $("composer").scrollTop = 0;
+  if (tab === "build" && $("composer").classList.contains("open")) {
+    void ensureSourceCatalog().catch(() => {});
+  }
 }
 function openBuilder(tab = "build", trigger = document.activeElement) {
-  setTab(tab);
   if (!$("composer").classList.contains("open")) {
     drawerOpener = trigger;
     $("composer").scrollTop = 0;
   }
   $("composer").classList.add("open");
+  setTab(tab);
   $("sheet-backdrop").hidden = false;
   for (const id of ["mobile-builder", "nav-builder"])
     $(id).setAttribute("aria-expanded", "true");
@@ -3088,7 +3136,17 @@ window.addEventListener("load", openWorkspaceAnchor, { once: true });
 loadNews().then(() => openLinkedArticle());
 loadHeadlines();
 loadTrending();
-loadCuriosity();
+const curiosityShelf = $("curiosity-spotlight");
+if ("IntersectionObserver" in window) {
+  const observer = new window.IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    void loadCuriosity();
+  });
+  observer.observe(curiosityShelf);
+} else {
+  void loadCuriosity();
+}
 deliveryStatus.restore();
 window.addEventListener("hashchange", openWorkspaceAnchor);
 window.addEventListener("popstate", () => {

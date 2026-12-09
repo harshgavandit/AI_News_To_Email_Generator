@@ -30,7 +30,7 @@ MAX_AGE = 30 * 24 * 3600
 # Shared, cookie-free responses: the CDN serves them for 15 minutes and then keeps serving the last
 # copy for a day while one request refreshes it, so Python runs about once per quarter hour per URL.
 EDGE_CACHE = "public, s-maxage=900, stale-while-revalidate=86400"
-BUILD_MARKER = "last-public-build-v1"
+BUILD_MARKER = "last-public-build-v2"
 BUILD_LEASE = "public-snapshots"
 # The next hourly run still advances rolling publication windows and popularity.
 REUSE_SECONDS = 50 * 60
@@ -102,19 +102,39 @@ def builders(edition):
     def compact_catalog(store):
         return ingestion.news_catalog_fields(source_directory(store)["sources"])
 
+    @cache
+    def headlines(store):
+        return server.compute_headlines(store)
+
+    @cache
+    def trending(store):
+        return server.compute_trending(store)
+
+    @cache
+    def home_news(store, limit):
+        return server.build_home_news(store, limit, catalog=compact_catalog(store))
+
+    def home_overview(store):
+        latest = home_news(store, 50)
+        if not latest["articles"] and not headlines(store)["articles"]:
+            return None
+        return server.home_overview_payload(headlines(store), trending(store), latest)
+
     def briefing(store, hours, limit):
         data = edition(hours, limit)
-        return data if data["articles"] else None
+        if not data["articles"]:
+            return None
+        return {**data, "freshness": ingestion.feed_freshness(compact_catalog(store))}
 
     return {
         "headlines": keep(
-            server.compute_headlines, lambda data: bool(data["articles"])
+            headlines, lambda data: bool(data["articles"])
         ),
         "sources": keep(source_directory, lambda data: bool(data["sources"])),
         "authors": keep(server.compute_authors, lambda data: bool(data["authors"])),
         "signals": keep(server.compute_signals, lambda data: data is not None),
         "trending": keep(
-            server.compute_trending, lambda data: bool(data.get("trending"))
+            trending, lambda data: bool(data.get("trending"))
         ),
         **{
             f"briefing:{hours}:{limit}": lambda store, hours=hours, limit=limit: briefing(store, hours, limit)
@@ -129,13 +149,12 @@ def builders(edition):
         ingestion.NEWS_CATALOG_SNAPSHOT: compact_catalog,
         **{
             server.news_snapshot_key(server.home_news_filters(limit)): keep(
-                lambda store, limit=limit: server.build_home_news(
-                    store, limit, catalog=compact_catalog(store)
-                ),
+                lambda store, limit=limit: home_news(store, limit),
                 lambda data: bool(data["articles"]),
             )
             for limit in server.NEWS_SNAPSHOT_LIMITS
         },
+        server.HOME_OVERVIEW_SNAPSHOT: home_overview,
         **trackers.snapshot_builders(),
         **{
             f"events:{hours}": keep(

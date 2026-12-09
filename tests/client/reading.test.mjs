@@ -288,7 +288,7 @@ test('Reading Room polls the compact status and loads stories only when the feed
   const fetchBefore = globalThis.fetch, intervalBefore = globalThis.setInterval;
   let poll;
   globalThis.setInterval = (callback, ms) => {
-    if (ms === 300_000) poll = callback;
+    if (ms === 900_000) poll = callback;
     return 0;
   };
   const initial = '2026-12-05T14:30:00+00:00';
@@ -737,7 +737,7 @@ test('monitoring views appear in the workspace and restore their search', async 
     monitor.click();
     await until(() => document.getElementById('stories').getAttribute('aria-busy') === 'false');
     assert.equal(document.getElementById('search').value, 'kubernetes');
-    assert(requests.at(-1).includes('q=kubernetes'));
+    assert(requests.findLast(path => path.startsWith('/api/news?')).includes('q=kubernetes'));
     assert.equal(JSON.parse(localStorage.getItem('informa-saved-views-v1'))[0].name, 'Cloud watch');
     document.getElementById('search').value = 'postgres';
     document.querySelector('[aria-label="Update saved view Cloud watch with current filters"]').click();
