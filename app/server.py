@@ -108,6 +108,7 @@ _digest_cache = Cache("digest-v11")
 _news_cache = Cache("news-v19")  # Shared story pages do not contain the full source directory.
 _news_status_cache = Cache("news-status")
 _headline_cache = Cache("headlines-v8")
+_home_overview_cache = Cache("home-overview-v1")
 _signals_cache = Cache("signals-v1")
 _trending_cache = Cache("trending-v7")
 _briefing_cache = Cache("briefing-v2")
@@ -475,6 +476,7 @@ def sources(response: Response):
     key = hashlib.sha256(str(store.engine.url if store else "rss").encode()).hexdigest()
     data = shared_payload(_sources_cache, key, "sources", lambda: compute_sources(store),
                           has_content=lambda value: bool(value.get("sources")), ttl=120)
+    response.headers["Cache-Control"] = "public, max-age=120"
     response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
     return data
 
@@ -867,6 +869,51 @@ def compute_trending(store):
     return extract_trending(intelligence_candidates(store, 48))
 
 
+HOME_OVERVIEW_SNAPSHOT = "home-overview-v1"
+
+
+def home_overview_payload(headlines_data, trending_data, news_data):
+    # The ticker uses only titles, links, attribution, and age. Avoid sending full story cards twice.
+    wire_fields = ("title", "url", "publisher", "sourceName", "published_at", "coverage")
+    return {
+        "headlines": headlines_data,
+        "trending": (trending_data or {}).get("trending", []),
+        "wire": {
+            "articles": [
+                {key: article[key] for key in wire_fields if key in article}
+                for article in news_data.get("articles", [])
+            ],
+            "total": news_data.get("total", 0),
+            "publishers": sum(source != "all" for source in (news_data.get("source_counts") or {})),
+        },
+    }
+
+
+def compute_home_overview(store):
+    latest_key = news_snapshot_key(home_news_filters(50))
+    return home_overview_payload(
+        snapshots.read(store, "headlines") or compute_headlines(store),
+        snapshots.read(store, "trending") or compute_trending(store),
+        snapshots.read(store, latest_key) or (build_home_news(store, 50) if store else {}),
+    )
+
+
+@app.get("/api/home/overview")
+def home_overview(response: Response):
+    store = get_store()
+    key = hashlib.sha256(str(store.engine.url if store else "rss").encode()).hexdigest()
+    data = shared_payload(
+        _home_overview_cache, key, HOME_OVERVIEW_SNAPSHOT,
+        lambda: compute_home_overview(store),
+        has_content=lambda value: bool(value["wire"]["articles"] or value["headlines"]["articles"]),
+        ttl=300,
+    )
+    if data["wire"]["articles"] or data["headlines"]["articles"]:
+        response.headers["Cache-Control"] = "public, max-age=60"
+        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=1800, stale-while-revalidate=86400"
+    return data
+
+
 @app.get("/api/trending")
 def trending(response: Response):
     store = get_store()
@@ -901,6 +948,8 @@ def daily_briefing(response: Response, hours: Annotated[int, Query(ge=12, le=168
     response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
     if data["articles"]:
         response.headers["Vercel-CDN-Cache-Control"] = SHARED_CDN
+    if "freshness" in data:
+        return data
     return {**data, "freshness": feed_freshness(public_source_catalog(store, include_archive=False))}
 
 

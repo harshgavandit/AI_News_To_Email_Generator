@@ -105,19 +105,21 @@ def exercise_homepage_stability(browser: Browser, url: str) -> None:
         service_workers="block",
     )
     pending: list[Route] = []
+    paths: list[str] = []
     release = False
 
     def gate(route: Route) -> None:
         if not route.request.url.startswith(url + "/"):
             route.abort()
         elif not release and route.request.url.startswith(
-            (url + "/api/headlines", url + "/api/news?")
+            (url + "/api/home/overview", url + "/api/news?")
         ):
             pending.append(route)
         else:
             route.continue_()
 
     page.route("**/*", gate)
+    page.on("request", lambda request: paths.append(request.url))
     page.add_init_script(
         """(() => {
             window.layoutShifts = [];
@@ -142,14 +144,14 @@ def exercise_homepage_stability(browser: Browser, url: str) -> None:
         page.evaluate("document.fonts.ready")
         release = True
         for route in pending:
-            if route.request.url.endswith("/api/headlines"):
+            if route.request.url.endswith("/api/home/overview"):
                 response = route.fetch()
                 data = response.json()
-                data["coverage"][0]["title"] = (
+                data["headlines"]["coverage"][0]["title"] = (
                     "A major cloud provider reports disruption across several regions, "
                     "with engineers investigating elevated error rates affecting multiple services"
                 )
-                data["signals"] = [
+                data["headlines"]["signals"] = [
                     {
                         "id": "browser-smoke-signal",
                         "title": "A separate event appears in the coverage rail",
@@ -164,6 +166,19 @@ def exercise_homepage_stability(browser: Browser, url: str) -> None:
         expect(page.locator("#edition-coverage")).to_contain_text("Compare 2 sources")
         expect(page.locator("#deck-wire a").first).to_be_visible()
         expect(page.locator("#priority-signals button").first).to_be_visible()
+        assert paths.count(f"{url}/api/home/overview") == 1
+        assert all(
+            not path.startswith(f"{url}/api/{separate}")
+            for path in paths
+            for separate in (
+                "trending",
+                "headlines",
+                "push/config",
+                "mail/config",
+                "sources",
+                "news?hours=24&limit=50",
+            )
+        )
         page.evaluate(
             """() => {
                 window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }));

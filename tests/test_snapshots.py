@@ -116,6 +116,25 @@ def test_snapshot_storage_failure_logs_only_error_type(caplog):
     assert messages == ["snapshot_unavailable error_type=SQLAlchemyError"]
 
 
+def test_home_overview_reads_one_public_snapshot(tmp_path, monkeypatch):
+    store = archive(tmp_path, monkeypatch)
+    statuses = snapshots.build_all(store)
+    assert statuses[server.HOME_OVERVIEW_SNAPSHOT].startswith("built")
+    saved = snapshots.read(store, server.HOME_OVERVIEW_SNAPSHOT)
+    monkeypatch.setattr(server, "_home_overview_cache", server.Cache("test-home-overview", shared=False))
+    read = Mock(wraps=snapshots.read)
+    monkeypatch.setattr(snapshots, "read", read)
+    monkeypatch.setattr(server, "compute_home_overview", Mock(side_effect=AssertionError("computed")))
+    response = TestClient(server.app).get("/api/home/overview", headers={"Cookie": "reader=example"})
+    assert response.status_code == 200
+    assert response.json() == saved
+    assert not response.headers.get("Set-Cookie")
+    assert response.headers["Vercel-CDN-Cache-Control"].startswith("public, s-maxage=1800")
+    assert response.json()["wire"]["articles"]
+    assert all("description" not in article for article in response.json()["wire"]["articles"])
+    read.assert_called_once_with(store, server.HOME_OVERVIEW_SNAPSHOT)
+
+
 def test_old_or_missing_snapshots_fall_back_to_computing(tmp_path, monkeypatch):
     store = archive(tmp_path, monkeypatch)
     assert snapshots.read(store, "headlines") is None, "no snapshot yet"

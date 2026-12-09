@@ -37,7 +37,19 @@ export function bindInstall(win = window) {
 export function startPwa(win = window) {
   bindInstall(win);
   mountFeedback();
-  for (const panel of document.querySelectorAll("[data-alert-panel]")) mountAlertPanel(panel);
+  for (const panel of document.querySelectorAll("[data-alert-panel]")) {
+    const disclosure = panel.closest("details");
+    if (!disclosure || disclosure.open) {
+      mountAlertPanel(panel);
+      continue;
+    }
+    function openAlerts() {
+      if (!disclosure.open) return;
+      disclosure.removeEventListener("toggle", openAlerts);
+      mountAlertPanel(panel);
+    }
+    disclosure.addEventListener("toggle", openAlerts);
+  }
   if (!("serviceWorker" in win.navigator) || !win.isSecureContext) return Promise.resolve("unsupported");
   return win.navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
     .then(() => win.navigator.serviceWorker.ready)

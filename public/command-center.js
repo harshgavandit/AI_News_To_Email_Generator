@@ -1,5 +1,6 @@
 // The globe, live news ticker and coverage status share the homepage news request.
 import { mountSignalGlobe, regionCounts } from "./globe-home.js";
+import { readHomeOverview } from "./home-overview.js";
 
 export function safeLink(value) {
   try {
@@ -138,14 +139,15 @@ export function mountCommandDeck(doc = document) {
 
   async function load() {
     try {
-      const response = await fetch("/api/news?hours=24&limit=50&sort=latest&catalog=0", { headers: { accept: "application/json" } });
-      if (!response.ok) {
-        renderWire(wire, []);
-        return;
+      const overview = await readHomeOverview();
+      let data = overview?.wire;
+      if (!data) {
+        const response = await fetch("/api/news?hours=24&limit=50&sort=latest&catalog=0", { credentials: "omit" });
+        if (!response.ok) throw new Error("Ticker unavailable");
+        data = await response.json();
       }
-      const data = await response.json();
       counts.stories = Number(data.total);
-      counts.publishers = Object.keys(data.source_counts || {}).filter((key) => key !== "all").length;
+      counts.publishers = data.publishers ?? Object.keys(data.source_counts || {}).filter((key) => key !== "all").length;
       renderWire(wire, pickWireStories(data.articles));
       syncMotion();
       readRegions();

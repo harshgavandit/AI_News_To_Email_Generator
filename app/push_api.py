@@ -102,6 +102,7 @@ def limit(request: Request, action: str, count: int):
 def push_config(response: Response):
     key = push_alerts.vapid_key()
     response.headers["Cache-Control"] = "public, max-age=300"
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=900, stale-while-revalidate=900"
     return {"enabled": key is not None, "public_key": push_alerts.public_key(key) if key else None,
             "max_per_day": [1, 3, 5], "quiet_hours": "22:00–07:00"}
 
