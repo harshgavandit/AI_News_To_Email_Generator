@@ -745,3 +745,14 @@ body::after {
 .site-footer:has(.footer-brand-col) { flex-direction: column; align-items: stretch; gap: 22px; }
 .site-footer .footer-nav { order: 1; justify-content: center; }
 .site-footer .footer-brand-col { order: 2; align-self: center; align-items: center; text-align: center; max-width: none; padding-top: 20px; border-top: 1px solid var(--line); inline-size: 100%; }
+.support-option #coffee-paid { justify-self: start; margin-top: 4px; }
+.coffee-thanks { max-inline-size: min(440px, calc(100% - 32px)); padding: 28px; border: 1px solid var(--accent-line); background: var(--paper); color: var(--ink); text-align: center; }
+.coffee-thanks[open] { animation: coffee-thanks-in 320ms var(--ease-out, ease-out); }
+.coffee-thanks h2 { margin: 6px 0 10px; font-size: 22px; }
+.coffee-thanks p { margin: 0 0 10px; color: var(--muted); line-height: 1.6; }
+.coffee-thanks .coffee-thanks-sign { color: var(--ink); font-weight: 600; }
+.coffee-thanks .coffee-thanks-note { font-size: 13px; }
+.coffee-thanks-cup { display: inline-grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: 999px; background: var(--sage); color: var(--green); }
+.coffee-thanks-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+@keyframes coffee-thanks-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .coffee-thanks[open] { animation: none; } }
