@@ -30,6 +30,9 @@
     }
   ],
   "functions": {
+    "api/botid-watch-draft.js": {
+      "maxDuration": 10
+    },
     "app/server.py": {
       "maxDuration": 300,
       "excludeFiles": "{tests/**,evals/**,.venv/**,.tmp/**,docker/**}"
