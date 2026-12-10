@@ -5,7 +5,8 @@ export function readHomeOverview() {
   let request = overviewByDocument.get(page);
   if (!request) {
     request = fetch("/api/home/overview", {
-      credentials: "omit",
+      // Same credentials mode as the <link rel="preload"> in index.html, so the browser reuses that response.
+      credentials: "same-origin",
       signal: AbortSignal.timeout(8_000),
     }).then(async (response) => {
       if (!response.ok) return null;

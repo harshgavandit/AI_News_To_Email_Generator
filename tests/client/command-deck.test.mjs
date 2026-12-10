@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { pageModules } from './page-assets.mjs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { orbitalPosition, orbitals, ringAround, shortestAngle, toVector } from '../../public/globe.js';
@@ -51,7 +52,8 @@ test('the homepage carries the deck markup and loads the deck after the globe', 
   for (const id of ['deck-telemetry', 'deck-transmission', 'deck-beam']) {
     assert.doesNotMatch(html, new RegExp(`id="${id}"`), `#${id} was removed from the front page`);
   }
-  assert.ok(html.indexOf('/globe-home.js') < html.indexOf('/command-center.js'));
+  const modules = pageModules(html);
+  assert.ok(modules.indexOf('/globe-home.js') >= 0 && modules.indexOf('/globe-home.js') < modules.indexOf('/command-center.js'));
 });
 
 test('live news renders only safe and distinct publisher links and one keyboard focus target per story', () => {

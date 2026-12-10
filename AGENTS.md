@@ -65,7 +65,12 @@ No Vercel crons.
    Vercel build by hand (automatic deployments are off). Never push to `main`. See
    [`docs/RELEASE-FLOW.md`](docs/RELEASE-FLOW.md).
 7. **Reader-facing text** is plain, specific product language, never internal or test jargon.
-8. **Frontend constraints.** CSP forbids inline scripts and styles and external assets
+8. **Homepage bundle.** `index.html` loads `/bundles/home.js` and `/bundles/home.css`, built from the source
+   files listed in `scripts/web-bundles.json`. After editing any of those files (for example `public/app.js`
+   or `public/styles.css`), run `npm run build:bundles` and commit the regenerated `public/bundles/*` and
+   `public/index.html`; `npm run build` (and CI) fails while the bundle is stale. Never edit `public/bundles/`
+   by hand.
+9. **Frontend constraints.** CSP forbids inline scripts and styles and external assets
    (`connect-src` allows `https://harshgavandit.github.io`). Keep each file's line endings (several files use
    CRLF).
 
@@ -77,6 +82,7 @@ NEWS_DATABASE_URL=sqlite:///./informa.db uv run uvicorn app.server:app --reload
 uv run pytest -q                      # add TEST_NEWS_POSTGRES_URL=... to include PostgreSQL tests
 uv run ruff check app tests scripts main.py
 npm run lint && npm test && npm run build
+npm run build:bundles                 # after editing homepage JS or CSS
 ```
 
 Do not run publisher sweeps or `scripts.check_sources` without a reason: they contact real publishers.

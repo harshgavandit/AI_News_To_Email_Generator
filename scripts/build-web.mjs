@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -20,6 +21,46 @@ const { outputFiles: [botIdBundle] } = await build({
 if (process.argv.includes('--update-botid')) writeFileSync(botIdAsset, botIdBundle.text);
 if (!existsSync(botIdAsset) || readFileSync(botIdAsset, 'utf8').replace(/\r\n/g, '\n') !== botIdBundle.text) {
   throw new Error('The BotID client bundle is missing or out of date. Run npm run build:botid.');
+}
+
+// Page bundles: one minified script and one stylesheet per page instead of dozens of round trips.
+// scripts/web-bundles.json lists the source files in load order. `npm run build:bundles` rewrites the
+// committed bundles and their ?v= content hashes in the page; `npm run build` fails if they are stale.
+const bundles = JSON.parse(readFileSync('scripts/web-bundles.json', 'utf8'));
+const staticAssets = ['/fonts/*', '/icons/*', '*.png', '*.svg', '*.woff2', '*.jpg', '*.webp'];
+for (const [name, bundle] of Object.entries(bundles)) {
+  const outputs = {
+    js: (await build({
+      stdin: { contents: bundle.js.map(file => `import "./${file}";`).join('\n'), resolveDir: 'public', loader: 'js' },
+      bundle: true, format: 'esm', minify: true, write: false, legalComments: 'none',
+    })).outputFiles[0].text,
+    css: (await build({
+      stdin: { contents: bundle.css.map(file => `@import "./${file}";`).join('\n'), resolveDir: 'public', loader: 'css' },
+      bundle: true, minify: true, write: false, external: staticAssets, legalComments: 'none',
+    })).outputFiles[0].text,
+  };
+  const pagePath = resolve('public', bundle.page);
+  let page = readFileSync(pagePath, 'utf8');
+  for (const [kind, text] of Object.entries(outputs)) {
+    const asset = `bundles/${name}.${kind}`;
+    const hash = createHash('sha256').update(text).digest('hex').slice(0, 12);
+    const reference = new RegExp(`/${asset.replace('.', '\\.')}\\?v=[a-z0-9]+`, 'g');
+    if (!reference.test(page)) throw new Error(`${bundle.page} must load /${asset}?v=<hash>`);
+    if (process.argv.includes('--update-bundles')) {
+      mkdirSync(resolve('public', 'bundles'), { recursive: true });
+      writeFileSync(resolve('public', asset), text);
+      page = page.replace(reference, `/${asset}?v=${hash}`);
+    } else {
+      const current = existsSync(resolve('public', asset)) && readFileSync(resolve('public', asset), 'utf8').replace(/\r\n/g, '\n');
+      if (current !== text || !page.includes(`/${asset}?v=${hash}`)) {
+        throw new Error(`public/${asset} is out of date. Run npm run build:bundles.`);
+      }
+    }
+    for (const file of bundle[kind]) {
+      if (page.includes(`"/${file}"`)) throw new Error(`${bundle.page} loads /${file} both directly and in /${asset}`);
+    }
+  }
+  if (process.argv.includes('--update-bundles')) writeFileSync(pagePath, page);
 }
 
 for (const filename of readdirSync('public')) {

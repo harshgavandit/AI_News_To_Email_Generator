@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { pageModules } from './page-assets.mjs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { HUBS, arcPoints, isLand, rotate, toVector } from '../../public/globe.js';
@@ -74,7 +75,7 @@ test('pages wire the globe to their own region filter', () => {
   const sources = readFileSync(new URL('../../public/sources.html', import.meta.url), 'utf8');
   assert.match(index, /id="signal-globe"/);
   assert.match(index, /id="signal-regions"/);
-  assert.match(index, /<script type="module" src="\/globe-home\.js"><\/script>/);
+  assert.ok(pageModules(index).includes('/globe-home.js'));
   assert.match(sources, /data-select="source-region" data-regions="source-signal-regions"/);
   assert.match(sources, /id="source-signal-regions"/);
   for (const html of [index, sources]) assert.match(html, /<canvas class="signal-globe-canvas" aria-hidden="true">/);
