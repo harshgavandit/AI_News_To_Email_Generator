@@ -7,6 +7,7 @@ Disallow: /api/search/
 Disallow: /api/intelligence/
 Disallow: /api/botid-watch-draft
 Disallow: /api/mail/
+Disallow: /api/support/
 Disallow: /api/jobs/
 Disallow: /api/admin/
 Disallow: /mcp

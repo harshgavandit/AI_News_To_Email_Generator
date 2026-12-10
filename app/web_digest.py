@@ -409,6 +409,7 @@ def safe_email_html(digest: dict, unsubscribe_url: str | None = None, *, schedul
                 <a class="email-link" href="{origin}/sources.html" style="color:#375e48;text-decoration:underline;">Source directory</a> ·
                 <a class="email-link" href="{origin}" style="color:#375e48;text-decoration:underline;">Web edition</a>
               </p>
+              {f'<p style="margin:10px 0 0;">Find the brief useful? <a class="email-link" href="{origin}/coffee.html" style="color:#294a3b;font-weight:600;">Buy me a coffee</a></p>' if scheduled else ""}
             </td>
           </tr>
         </table>

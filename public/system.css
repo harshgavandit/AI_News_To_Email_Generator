@@ -709,3 +709,26 @@ body::after {
   backdrop-filter: blur(14px) saturate(1.2); box-shadow: var(--sys-e2), inset 0 1px 0 var(--edge-highlight);
 }
 .directory-intro .signal-globe { top: 46%; right: clamp(40px, 7vw, 120px); }
+
+/* Support link: a quiet header pill, footer link and About panel that open the external support page. */
+.site-tools .support-link { display: inline-flex; align-items: center; gap: 6px; flex: none; min-block-size: 44px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--paper); font-size: 13px; font-weight: 650; text-decoration: none; }
+.site-tools .support-link svg { color: var(--green); }
+.site-tools .theme-select { flex-shrink: 0; }
+.site-tools .support-link:hover { border-color: var(--accent-line); color: var(--green); }
+.footer-nav .footer-support { color: var(--green); font-weight: 650; }
+.support-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-block: 28px; padding: 24px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--paper); }
+.support-panel h2 { margin: 0 0 6px; font-size: 20px; }
+.support-panel p { margin: 0; max-width: 62ch; color: var(--muted); line-height: 1.6; }
+.support-panel .button { flex: none; }
+@media (max-width: 1520px) { .site-tools .support-link { padding-inline: 0; inline-size: 44px; justify-content: center; } .site-tools .support-label { display: none; } }
+@media (max-width: 760px) { .site-tools .support-link { display: none; } .support-panel { flex-direction: column; align-items: flex-start; } }
+.support-main { max-width: 880px; }
+.support-intro h1 { margin: 8px 0 12px; }
+.support-intro p { max-width: 62ch; color: var(--muted); font-size: 17px; line-height: 1.65; }
+.support-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-block: 28px 18px; }
+.support-option { display: grid; gap: 10px; align-content: start; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.support-option h2 { margin: 0; font-size: 20px; }
+.support-option p { margin: 0 0 6px; color: var(--muted); line-height: 1.6; }
+.support-option .button { justify-self: start; }
+.support-note { max-width: 66ch; color: var(--muted); }
+.site-tools:has(.install-app:not([hidden])) .support-link { display: none; }

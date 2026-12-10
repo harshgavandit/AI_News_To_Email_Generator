@@ -56,7 +56,8 @@ def with_unsubscribe(brief, url, *, scheduled=False):
         html = brief["html"]
         html = html.replace("</body>", f"{link}</body>") if "</body>" in html else html + link
     listen = f"Listen to today's brief: {public_site()}/?view=briefing&listen=1\n\n" if scheduled else ""
-    return dict(brief, html=html, markdown=f'{brief["markdown"]}\n\n{listen}Unsubscribe: {url}')
+    support = f"Find the brief useful? Buy me a coffee: {public_site()}/coffee.html\n\n" if scheduled else ""
+    return dict(brief, html=html, markdown=f'{brief["markdown"]}\n\n{listen}{support}Unsubscribe: {url}')
 
 
 def _curiosity_rows(cards):

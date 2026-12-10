@@ -97,3 +97,18 @@ def test_workspace_messages_carry_why_it_matters():
                             "summary": "What happened.", "whyItMatters": "It changes pricing."}]}
     for provider in ("slack", "teams"):
         assert "Why it matters: It changes pricing." in str(message_payload(digest, provider))
+
+
+def test_scheduled_email_offers_the_coffee_page_only_on_the_morning_brief(monkeypatch):
+    monkeypatch.setenv("PUBLIC_ORIGIN", "https://brief.example.org")
+    brief = {"introduction": {"greeting": "Your global technology brief"}, "articles": []}
+    brief.update(markdown=digest_markdown(brief), html=safe_email_html(brief))
+    url = "https://brief.example.org/api/mail/unsubscribe/abc"
+    scheduled = with_unsubscribe(brief, url, scheduled=True)
+    immediate = with_unsubscribe(brief, url)
+    def coffee_links(html):
+        return [a["href"] for a in BeautifulSoup(html, "html.parser").find_all("a") if a.get_text() == "Buy me a coffee"]
+    assert coffee_links(scheduled["html"]) == ["https://brief.example.org/coffee.html"]
+    assert coffee_links(immediate["html"]) == []
+    assert scheduled["markdown"].count("Buy me a coffee: https://brief.example.org/coffee.html") == 1
+    assert "Buy me a coffee" not in immediate["markdown"]
