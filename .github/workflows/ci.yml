@@ -110,11 +110,12 @@ jobs:
       - name: Test and enforce branch-inclusive coverage
         if: matrix.python-version == '3.12'
         run: |
-          uv run --no-sync coverage run --branch --source app -m pytest -q
+          # Parallel across the runner's cores; each test file stays on one worker.
+          uv run --no-sync pytest -q -n auto --dist loadfile --cov=app --cov-branch --cov-report=
           uv run --no-sync coverage report --precision=2 --fail-under=79 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test second supported Python version
         if: matrix.python-version == '3.14'
-        run: uv run --no-sync pytest -q
+        run: uv run --no-sync pytest -q -n auto --dist loadfile
       - name: Replay reader intelligence quality cases
         if: matrix.python-version == '3.12'
         run: uv run --no-sync python -m scripts.check_reader_quality
