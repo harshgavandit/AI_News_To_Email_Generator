@@ -131,7 +131,8 @@ jobs:
     name: Frontend build and browser smoke
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    # Pinned: Playwright's --with-deps font packages are missing on the Ubuntu 26.04 image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
