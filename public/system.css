@@ -732,3 +732,6 @@ body::after {
 .support-option .button { justify-self: start; }
 .support-note { max-width: 66ch; color: var(--muted); }
 .site-tools:has(.install-app:not([hidden])) .support-link { display: none; }
+.support-qr { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; justify-items: start; }
+.support-qr img { inline-size: min(100%, 220px); block-size: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.support-qr figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; }

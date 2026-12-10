@@ -28,6 +28,9 @@ test('the coffee page offers Razorpay for India and PayPal elsewhere in new tabs
     assert.match(link.rel, /noopener/);
   }
   assert.ok(doc.querySelector('#support-title') === null);
+  const qr = doc.querySelector('.support-qr img');
+  assert.equal(qr.getAttribute('src'), '/upi-coffee-qr.webp');
+  assert.match(qr.getAttribute('alt'), /UPI QR code/);
 });
 
 test('the About page explains support and links to the coffee page', () => {
