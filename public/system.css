@@ -735,3 +735,13 @@ body::after {
 .support-qr { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; justify-items: start; }
 .support-qr img { inline-size: min(100%, 220px); block-size: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
 .support-qr figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.sidebar-coffee { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; padding: 12px; min-block-size: 44px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.sidebar-coffee svg { flex: none; color: var(--green); }
+.sidebar-coffee span { display: grid; gap: 2px; }
+.sidebar-coffee strong { font-size: 14px; font-weight: 650; }
+.sidebar-coffee small { color: var(--muted); font-size: 13px; }
+.sidebar-coffee:hover { border-color: var(--green); color: var(--green); }
+/* Footer: links first, then the Informa AI signature centred beneath them. */
+.site-footer:has(.footer-brand-col) { flex-direction: column; align-items: stretch; gap: 22px; }
+.site-footer .footer-nav { order: 1; justify-content: center; }
+.site-footer .footer-brand-col { order: 2; align-self: center; align-items: center; text-align: center; max-width: none; padding-top: 20px; border-top: 1px solid var(--line); inline-size: 100%; }

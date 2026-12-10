@@ -57,3 +57,9 @@ test('footers and information pages link the terms and refund policy', () => {
   }
   assert.ok(page('coffee.html').querySelector('.support-note a[href="/refunds.html"]'));
 });
+
+test('the homepage sidebar offers the coffee page', () => {
+  const link = page('index.html').querySelector('.workspace-sidebar a.sidebar-coffee[href="/coffee.html"]');
+  assert.ok(link);
+  assert.match(link.textContent, /Buy me a coffee/);
+});
