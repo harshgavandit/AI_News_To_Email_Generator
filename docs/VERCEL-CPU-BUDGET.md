@@ -49,7 +49,7 @@ query strings). Each deployment empties the CDN cache, so avoid unnecessary prod
 | Cold starts import only what most requests need | `mcp` loads on the first `/mcp` request (`LazyMCPTransport`); `langsmith` loads inside the agent that uses it; `langgraph` inside the watch agent |
 | Browser verification runs only on draft submission | BotID Basic loads when a reader submits an AI watch draft. Its Node function runs only for verification and never reads the archive or calls a model. |
 | No scheduled model calls | `docs/AI-USAGE.md`; `tests/test_research.py::test_hourly_job_makes_no_model_calls_beyond_the_search_index` |
-| Payment webhooks run only when someone pays | `/api/support/razorpay-webhook` verifies the signature, sends two emails and stores nothing; `/coffee.html` is static |
+| Payment webhooks run only when someone pays | `/api/support/razorpay-webhook` and `/api/support/paypal-ipn` verify the message, send two emails and store nothing; `/coffee.html` is static |
 
 ## Checklist for every new feature
 

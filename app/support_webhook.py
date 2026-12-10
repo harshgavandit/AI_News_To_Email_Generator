@@ -1,7 +1,9 @@
-"""Thank supporters and tell the owner when a Razorpay "Buy me a coffee" payment is captured.
+"""Thank supporters and tell the owner when a "Buy me a coffee" payment completes.
 
-Razorpay signs each webhook with the shared secret. Nothing about the payment is stored:
-Resend's idempotency keys (one per payment and message) stop retried webhooks from sending twice.
+Razorpay signs each webhook with a shared secret. PayPal Instant Payment Notifications (IPN)
+cover PayPal.me payments and are confirmed by posting the message back to PayPal.
+Nothing about the payment is stored: Resend's idempotency keys (one per payment and message)
+stop retried notifications from sending twice.
 """
 
 import hashlib
@@ -10,7 +12,11 @@ import json
 import logging
 import os
 import re
+from decimal import Decimal, InvalidOperation
 from html import escape
+from urllib.parse import parse_qsl
+
+import httpx
 
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy.exc import SQLAlchemyError
@@ -25,6 +31,7 @@ router = APIRouter(prefix="/api/support")
 
 EMAIL = re.compile(r"^[^@\s<>]{1,64}@[^@\s<>]{1,180}\.[A-Za-z]{2,24}$")
 PAYMENT_ID = re.compile(r"^pay_[A-Za-z0-9]{6,40}$")
+PAYPAL_TXN = re.compile(r"^[A-Z0-9]{8,24}$")
 CURRENCY = re.compile(r"^[A-Z]{3}$")
 MAX_DAILY_SUPPORT_EMAILS = 200
 SYMBOLS = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£"}
@@ -41,6 +48,20 @@ def amount_label(amount: int, currency: str) -> str:
     value = f"{amount / 100:,.2f}".removesuffix(".00")
     symbol = SYMBOLS.get(currency)
     return f"{symbol}{value}" if symbol else f"{value} {currency}"
+
+
+def decimal_label(value: str, currency: str) -> str:
+    amount = Decimal(value)
+    if not amount.is_finite() or not 0 < amount <= 1_000_000:
+        raise ValueError
+    return amount_label(int((amount * 100).to_integral_value()), currency)
+
+
+def clean_text_name(value) -> str:
+    if not isinstance(value, str):
+        return ""
+    value = " ".join(value.split())[:80]
+    return "" if not value or any(char in value for char in "<>@/\\") else value
 
 
 def clean_name(notes) -> str:
@@ -79,6 +100,7 @@ def parse_payment(event: dict) -> dict:
         "amount": amount_label(amount, currency),
         "email": email,
         "name": clean_name(payment.get("notes")),
+        "provider": "Razorpay",
     }
 
 
@@ -91,7 +113,7 @@ def thank_you(payment: dict) -> tuple[str, str, str]:
         f"Thank you for your {payment['amount']} coffee. It means a lot.\n\n"
         "Informa AI is free to read, with no ads and no paywall, and I build and run it on my own. "
         "Your support goes toward hosting and adding new sources.\n\n"
-        f"Your payment reference is {payment['id']}. Razorpay sends the receipt separately.\n\n"
+        f"Your payment reference is {payment['id']}. {payment['provider']} sends the receipt separately.\n\n"
         f"Harsh Gavand\nInforma AI · {site}\n"
     )
     html = f"""<!doctype html><html><body style="margin:0;padding:24px;background:#f3f5f4;font-family:Arial,Helvetica,sans-serif;color:#1d2a24;">
@@ -102,7 +124,7 @@ def thank_you(payment: dict) -> tuple[str, str, str]:
 <p style="margin:0 0 12px;">{escape(greeting)}</p>
 <p style="margin:0 0 12px;">Thank you for your {escape(payment["amount"])} coffee. It means a lot.</p>
 <p style="margin:0 0 12px;">Informa AI is free to read, with no ads and no paywall, and I build and run it on my own. Your support goes toward hosting and adding new sources.</p>
-<p style="margin:0 0 18px;color:#506158;font-size:13px;">Payment reference: {escape(payment["id"])}. Razorpay sends the receipt separately.</p>
+<p style="margin:0 0 18px;color:#506158;font-size:13px;">Payment reference: {escape(payment["id"])}. {escape(payment["provider"])} sends the receipt separately.</p>
 <p style="margin:0;">Harsh Gavand<br><a href="{escape(site, quote=True)}" style="color:#294a3b;">Informa AI</a></p>
 </td></tr></table></td></tr></table></body></html>"""
     return subject, body, html
@@ -111,7 +133,7 @@ def thank_you(payment: dict) -> tuple[str, str, str]:
 def owner_note(payment: dict) -> tuple[str, str]:
     subject = f"New coffee for Informa AI: {payment['amount']}"
     body = (
-        f"Someone bought you a coffee through Razorpay.\n\n"
+        f"Someone bought you a coffee through {payment['provider']}.\n\n"
         f"Amount: {payment['amount']}\n"
         f"Name: {payment['name'] or 'Not provided'}\n"
         f"Email: {payment['email'] or 'Not provided'}\n"
@@ -187,6 +209,98 @@ async def razorpay_webhook(request: Request):
         await run_in_threadpool(send_emails, payment)
     except OSError:
         # Razorpay retries failed deliveries; Resend idempotency keys prevent duplicates.
+        logger.warning("support_email_failed payment=%s", payment["id"])
+        raise HTTPException(503, "Could not send support emails yet.") from None
+    return {"received": True}
+
+
+def paypal_verify_url() -> str:
+    host = (
+        "ipnpb.sandbox.paypal.com"
+        if os.getenv("PAYPAL_IPN_SANDBOX") == "1"
+        else "ipnpb.paypal.com"
+    )
+    return f"https://{host}/cgi-bin/webscr"
+
+
+def paypal_verified(raw: bytes) -> bool:
+    """Post the untouched message back to PayPal, as its IPN protocol requires."""
+    response = httpx.post(
+        paypal_verify_url(),
+        content=b"cmd=_notify-validate&" + raw,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "InformaAI-IPN/1.0",
+        },
+        timeout=10,
+    )
+    response.raise_for_status()
+    return response.text.strip() == "VERIFIED"
+
+
+def parse_paypal(raw: bytes) -> dict[str, str]:
+    charset = "utf-8"
+    for key, value in parse_qsl(raw.decode("latin-1"), keep_blank_values=True):
+        if key == "charset" and re.fullmatch(r"[A-Za-z0-9_-]{2,20}", value):
+            charset = value
+    try:
+        text = raw.decode("latin-1")
+        fields = dict(
+            parse_qsl(text, keep_blank_values=True, encoding=charset, errors="replace")
+        )
+    except LookupError:
+        fields = dict(parse_qsl(raw.decode("utf-8", "replace"), keep_blank_values=True))
+    return fields
+
+
+def paypal_payment(fields: dict[str, str], receiver: str) -> dict | None:
+    """Return the payment to thank for, or None when this message needs no email."""
+    if fields.get("payment_status") != "Completed":
+        return None
+    to = (fields.get("receiver_email") or fields.get("business") or "").strip().lower()
+    if to != receiver.strip().lower():
+        return None
+    ident, currency = fields.get("txn_id", ""), fields.get("mc_currency", "")
+    if not PAYPAL_TXN.fullmatch(ident) or not CURRENCY.fullmatch(currency):
+        raise ValueError
+    email = (fields.get("payer_email") or "").strip()
+    return {
+        "id": ident,
+        "amount": decimal_label(fields.get("mc_gross", ""), currency),
+        "email": email if EMAIL.fullmatch(email) else "",
+        "name": clean_text_name(fields.get("first_name")),
+        "provider": "PayPal",
+    }
+
+
+@router.post("/paypal-ipn")
+async def paypal_ipn(request: Request):
+    receiver = os.getenv("PAYPAL_RECEIVER_EMAIL", "").strip()
+    if not EMAIL.fullmatch(receiver):
+        raise HTTPException(503, "Support payments are not configured.")
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw) > 16_000:
+            raise HTTPException(413, "Message too large.")
+    try:
+        verified = await run_in_threadpool(paypal_verified, bytes(raw))
+    except httpx.HTTPError:
+        # PayPal resends the notification later when we do not answer 200.
+        raise HTTPException(503, "Could not confirm the notification yet.") from None
+    if not verified:
+        logger.warning("paypal_ipn_not_verified")
+        return {"received": True}
+    try:
+        payment = paypal_payment(parse_paypal(bytes(raw)), receiver)
+    except (ValueError, InvalidOperation):
+        logger.warning("paypal_ipn_invalid_payment")
+        return {"received": True}
+    if payment is None:
+        return {"received": True}
+    try:
+        await run_in_threadpool(send_emails, payment)
+    except OSError:
         logger.warning("support_email_failed payment=%s", payment["id"])
         raise HTTPException(503, "Could not send support emails yet.") from None
     return {"received": True}

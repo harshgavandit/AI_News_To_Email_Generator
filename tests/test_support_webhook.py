@@ -140,3 +140,136 @@ def test_mail_failure_asks_razorpay_to_retry(client, monkeypatch):
 
     monkeypatch.setattr(public_mail, "send_message", fail)
     assert post(http, payment_event()).status_code == 503
+
+
+RECEIVER = "coffee@example.org"
+
+
+def ipn(**fields):
+    base = {
+        "payment_status": "Completed",
+        "receiver_email": RECEIVER,
+        "txn_id": "9AB12345CD678901E",
+        "mc_gross": "5.00",
+        "mc_currency": "USD",
+        "payer_email": "fan@example.net",
+        "first_name": "José",
+        "charset": "UTF-8",
+    }
+    base.update(fields)
+    from urllib.parse import urlencode
+
+    return urlencode({k: v for k, v in base.items() if v is not None}).encode()
+
+
+@pytest.fixture
+def paypal(client, monkeypatch):
+    http, sent = client
+    checks = []
+    monkeypatch.setenv("PAYPAL_RECEIVER_EMAIL", RECEIVER)
+
+    def verify(raw):
+        checks.append(raw)
+        return True
+
+    monkeypatch.setattr(support_webhook, "paypal_verified", verify)
+    return http, sent, checks
+
+
+def post_ipn(http, payload):
+    return http.post(
+        "/api/support/paypal-ipn",
+        content=payload,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+
+
+def test_completed_paypal_payment_thanks_the_supporter_and_tells_the_owner(paypal):
+    http, sent, checks = paypal
+    payload = ipn()
+    assert post_ipn(http, payload).status_code == 200
+    assert checks == [payload]
+    (
+        (to_reader, subject, body, html, key),
+        (to_owner, owner_subject, owner_body, _, owner_key),
+    ) = sent
+    assert to_reader == "fan@example.net" and "Hi José," in body and "$5" in body
+    assert (
+        "PayPal sends the receipt separately." in body
+        and "PayPal sends the receipt" in html
+    )
+    assert key == "support-thanks-9AB12345CD678901E"
+    assert (
+        owner_subject == "New coffee for Informa AI: $5"
+        and "through PayPal" in owner_body
+    )
+    assert (
+        owner_key == "support-owner-9AB12345CD678901E"
+        and to_owner == "owner@example.org"
+    )
+
+
+def test_paypal_ignores_unverified_pending_or_other_receivers(paypal, monkeypatch):
+    http, sent, _ = paypal
+    assert post_ipn(http, ipn(payment_status="Pending")).status_code == 200
+    assert (
+        post_ipn(
+            http, ipn(receiver_email="someone@else.org", business=None)
+        ).status_code
+        == 200
+    )
+    assert post_ipn(http, ipn(txn_id="bad id")).status_code == 200
+    monkeypatch.setattr(support_webhook, "paypal_verified", lambda raw: False)
+    assert post_ipn(http, ipn()).status_code == 200
+    assert sent == []
+
+
+def test_paypal_retries_when_paypal_cannot_be_reached_or_mail_fails(
+    paypal, monkeypatch
+):
+    http, _, _ = paypal
+
+    def unreachable(raw):
+        raise support_webhook.httpx.ConnectError("down")
+
+    monkeypatch.setattr(support_webhook, "paypal_verified", unreachable)
+    assert post_ipn(http, ipn()).status_code == 503
+    monkeypatch.setattr(support_webhook, "paypal_verified", lambda raw: True)
+
+    def fail(*args, **kwargs):
+        raise OSError("down")
+
+    monkeypatch.setattr(public_mail, "send_message", fail)
+    assert post_ipn(http, ipn()).status_code == 503
+
+
+def test_paypal_needs_a_receiver_address(paypal, monkeypatch):
+    http, sent, checks = paypal
+    monkeypatch.setenv("PAYPAL_RECEIVER_EMAIL", "")
+    assert post_ipn(http, ipn()).status_code == 503
+    assert sent == [] and checks == []
+
+
+def test_paypal_verification_posts_the_untouched_message_back(monkeypatch):
+    calls = []
+
+    class Response:
+        text = "VERIFIED"
+
+        def raise_for_status(self):
+            return None
+
+    monkeypatch.setattr(
+        support_webhook.httpx,
+        "post",
+        lambda url, **kw: calls.append((url, kw)) or Response(),
+    )
+    assert support_webhook.paypal_verified(b"a=1&b=%C3%A9")
+    url, kw = calls[0]
+    assert url == "https://ipnpb.paypal.com/cgi-bin/webscr"
+    assert kw["content"] == b"cmd=_notify-validate&a=1&b=%C3%A9"
+    monkeypatch.setenv("PAYPAL_IPN_SANDBOX", "1")
+    assert (
+        support_webhook.paypal_verify_url()
+        == "https://ipnpb.sandbox.paypal.com/cgi-bin/webscr"
+    )
