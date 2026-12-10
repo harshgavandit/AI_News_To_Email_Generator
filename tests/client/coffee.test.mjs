@@ -21,7 +21,7 @@ test('the coffee page offers Razorpay for India and PayPal elsewhere in new tabs
   const doc = page('coffee.html');
   assert.equal(doc.querySelector('h1').textContent, 'Buy me a coffee');
   const links = [...doc.querySelectorAll('.support-option a.button')];
-  assert.deepEqual(links.map(link => link.href), ['https://razorpay.me/@InformaAI', 'https://paypal.me/harshGavand']);
+  assert.deepEqual(links.map(link => link.href), ['https://razorpay.me/@InformaAI', 'https://www.paypal.com/ncp/payment/92VZLYSUUTHXJ']);
   for (const link of links) {
     assert.match(link.href, /^https:\/\//);
     assert.equal(link.target, '_blank');
