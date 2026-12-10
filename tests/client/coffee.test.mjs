@@ -34,3 +34,23 @@ test('the About page explains support and links to the coffee page', () => {
   const doc = page('about.html');
   assert.ok(doc.querySelector('#support a[href="/coffee.html"]'));
 });
+
+test('footers and information pages link the terms and refund policy', () => {
+  for (const name of readdirSync(new URL('../../public/', import.meta.url)).filter(file => file.endsWith('.html'))) {
+    const doc = page(name);
+    if (doc.querySelector('.footer-nav')) {
+      assert.ok(doc.querySelector('.footer-nav a[href="/terms.html"]'), `${name} terms`);
+      assert.ok(doc.querySelector('.footer-nav a[href="/refunds.html"]'), `${name} refunds`);
+    }
+  }
+  for (const name of ['about.html', 'privacy.html', 'trust.html', 'terms.html', 'refunds.html']) {
+    const nav = page(name).querySelector('.information-nav');
+    assert.ok(nav.querySelector('a[href="/terms.html"]') && nav.querySelector('a[href="/refunds.html"]'), name);
+  }
+  for (const name of ['terms.html', 'refunds.html']) {
+    const doc = page(name);
+    assert.ok(doc.querySelector('a[href="mailto:hello@getinformdaily.com"]'), name);
+    assert.equal(doc.querySelector(`.information-nav a[href="/${name}"]`).getAttribute('aria-current'), 'page');
+  }
+  assert.ok(page('coffee.html').querySelector('.support-note a[href="/refunds.html"]'));
+});
