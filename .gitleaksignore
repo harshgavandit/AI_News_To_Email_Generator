@@ -2,3 +2,6 @@
 71671708db67935f3cf6c84661a6c37ddae4e59a:tests/test_provider_ingestion.py:generic-api-key:382
 71671708db67935f3cf6c84661a6c37ddae4e59a:tests/test_provider_ingestion.py:generic-api-key:398
 71671708db67935f3cf6c84661a6c37ddae4e59a:tests/test_provider_ingestion.py:generic-api-key:430
+
+# Synthetic signing key used only in the original BotID test commit.
+bacb599a64f44e940dd6e627482fa9b8bb1a6b31:tests/test_technology_workspaces.py:generic-api-key:193
