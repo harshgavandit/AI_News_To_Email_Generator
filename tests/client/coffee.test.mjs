@@ -63,3 +63,32 @@ test('the homepage sidebar offers the coffee page', () => {
   assert.ok(link);
   assert.match(link.textContent, /Buy me a coffee/);
 });
+
+async function coffeeWindow(url) {
+  const html = readFileSync(new URL('../../public/coffee.html', import.meta.url), 'utf8');
+  const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
+  const { window } = dom;
+  window.HTMLDialogElement.prototype.showModal = function showModal() { this.setAttribute('open', ''); };
+  window.HTMLDialogElement.prototype.close = function close() { this.removeAttribute('open'); this.dispatchEvent(new window.Event('close')); };
+  const source = readFileSync(new URL('../../public/coffee.js', import.meta.url), 'utf8');
+  window.eval(source);
+  return window;
+}
+
+test('returning from a payment page shows the thank-you once and cleans the address', async () => {
+  const window = await coffeeWindow('https://getinformdaily.com/coffee.html?thanks=1');
+  const dialog = window.document.getElementById('coffee-thanks');
+  assert.ok(dialog.hasAttribute('open'));
+  assert.match(dialog.textContent, /Readers like you/);
+  assert.equal(window.location.search, '');
+  window.document.getElementById('coffee-thanks-close').click();
+  assert.equal(dialog.hasAttribute('open'), false);
+});
+
+test('a reader who paid by UPI QR can open the thank-you themselves', async () => {
+  const window = await coffeeWindow('https://getinformdaily.com/coffee.html');
+  const dialog = window.document.getElementById('coffee-thanks');
+  assert.equal(dialog.hasAttribute('open'), false);
+  window.document.getElementById('coffee-paid').click();
+  assert.ok(dialog.hasAttribute('open'));
+});
