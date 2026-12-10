@@ -731,3 +731,4 @@ body::after {
 .support-option p { margin: 0 0 6px; color: var(--muted); line-height: 1.6; }
 .support-option .button { justify-self: start; }
 .support-note { max-width: 66ch; color: var(--muted); }
+.site-tools:has(.install-app:not([hidden])) .support-link { display: none; }

@@ -3,6 +3,7 @@
 Razorpay signs each webhook with the shared secret. Nothing about the payment is stored:
 Resend's idempotency keys (one per payment and message) stop retried webhooks from sending twice.
 """
+
 import hashlib
 import hmac
 import json
@@ -59,14 +60,26 @@ def parse_payment(event: dict) -> dict:
     ident, amount, currency = payment["id"], payment["amount"], payment["currency"]
     if not isinstance(ident, str) or not PAYMENT_ID.fullmatch(ident):
         raise ValueError
-    if not isinstance(amount, int) or isinstance(amount, bool) or not 0 < amount <= 100_000_000:
+    if (
+        not isinstance(amount, int)
+        or isinstance(amount, bool)
+        or not 0 < amount <= 100_000_000
+    ):
         raise ValueError
     if not isinstance(currency, str) or not CURRENCY.fullmatch(currency):
         raise ValueError
     email = payment.get("email")
-    email = email.strip() if isinstance(email, str) and EMAIL.fullmatch(email.strip()) else ""
-    return {"id": ident, "amount": amount_label(amount, currency), "email": email,
-            "name": clean_name(payment.get("notes"))}
+    email = (
+        email.strip()
+        if isinstance(email, str) and EMAIL.fullmatch(email.strip())
+        else ""
+    )
+    return {
+        "id": ident,
+        "amount": amount_label(amount, currency),
+        "email": email,
+        "name": clean_name(payment.get("notes")),
+    }
 
 
 def thank_you(payment: dict) -> tuple[str, str, str]:
@@ -87,9 +100,9 @@ def thank_you(payment: dict) -> tuple[str, str, str]:
 <tr><td style="padding:28px;font-size:15px;line-height:1.6;">
 <p style="margin:0 0 14px;font-size:20px;font-weight:700;">Thank you for the coffee</p>
 <p style="margin:0 0 12px;">{escape(greeting)}</p>
-<p style="margin:0 0 12px;">Thank you for your {escape(payment['amount'])} coffee. It means a lot.</p>
+<p style="margin:0 0 12px;">Thank you for your {escape(payment["amount"])} coffee. It means a lot.</p>
 <p style="margin:0 0 12px;">Informa AI is free to read, with no ads and no paywall, and I build and run it on my own. Your support goes toward hosting and adding new sources.</p>
-<p style="margin:0 0 18px;color:#506158;font-size:13px;">Payment reference: {escape(payment['id'])}. Razorpay sends the receipt separately.</p>
+<p style="margin:0 0 18px;color:#506158;font-size:13px;">Payment reference: {escape(payment["id"])}. Razorpay sends the receipt separately.</p>
 <p style="margin:0;">Harsh Gavand<br><a href="{escape(site, quote=True)}" style="color:#294a3b;">Informa AI</a></p>
 </td></tr></table></td></tr></table></body></html>"""
     return subject, body, html
@@ -110,6 +123,7 @@ def owner_note(payment: dict) -> tuple[str, str]:
 
 def public_mail_site() -> str:
     from app.web_digest import public_site
+
     return public_site()
 
 
@@ -119,19 +133,29 @@ def send_emails(payment: dict) -> None:
     store = get_store()
     if store:
         try:
-            if not store.admit([("outbound", public_mail.day(), mail_capacity().outbound),
-                                ("support_email", public_mail.day(), MAX_DAILY_SUPPORT_EMAILS)]):
+            if not store.admit(
+                [
+                    ("outbound", public_mail.day(), mail_capacity().outbound),
+                    ("support_email", public_mail.day(), MAX_DAILY_SUPPORT_EMAILS),
+                ]
+            ):
                 logger.info("support_email_limit_reached")
                 return
         except SQLAlchemyError:
             logger.warning("support_email_admission_unavailable")
     if payment["email"]:
         subject, body, html = thank_you(payment)
-        public_mail.send_message(payment["email"], subject, body, html, f"support-thanks-{payment['id']}")
-    recipient = (os.getenv("SUPPORT_NOTIFY_EMAIL") or os.getenv("FEEDBACK_NOTIFY_EMAIL") or "").strip()
+        public_mail.send_message(
+            payment["email"], subject, body, html, f"support-thanks-{payment['id']}"
+        )
+    recipient = (
+        os.getenv("SUPPORT_NOTIFY_EMAIL") or os.getenv("FEEDBACK_NOTIFY_EMAIL") or ""
+    ).strip()
     if EMAIL.fullmatch(recipient):
         subject, body = owner_note(payment)
-        public_mail.send_message(recipient, subject, body, None, f"support-owner-{payment['id']}")
+        public_mail.send_message(
+            recipient, subject, body, None, f"support-owner-{payment['id']}"
+        )
 
 
 @router.post("/razorpay-webhook")
@@ -144,7 +168,9 @@ async def razorpay_webhook(request: Request):
         raw.extend(chunk)
         if len(raw) > 64_000:
             raise HTTPException(413, "Event too large.")
-    if not valid_signature(bytes(raw), request.headers.get("x-razorpay-signature", ""), secret):
+    if not valid_signature(
+        bytes(raw), request.headers.get("x-razorpay-signature", ""), secret
+    ):
         raise HTTPException(401, "Invalid signature.")
     try:
         event = json.loads(raw)

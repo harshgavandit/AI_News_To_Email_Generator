@@ -106,7 +106,9 @@ def test_scheduled_email_offers_the_coffee_page_only_on_the_morning_brief(monkey
     url = "https://brief.example.org/api/mail/unsubscribe/abc"
     scheduled = with_unsubscribe(brief, url, scheduled=True)
     immediate = with_unsubscribe(brief, url)
-    coffee = "https://brief.example.org/coffee.html"
-    assert scheduled["html"].count(coffee) == 1 and scheduled["markdown"].count(coffee) == 1
-    assert "Buy me a coffee" in scheduled["html"]
-    assert coffee not in immediate["html"] and coffee not in immediate["markdown"]
+    def coffee_links(html):
+        return [a["href"] for a in BeautifulSoup(html, "html.parser").find_all("a") if a.get_text() == "Buy me a coffee"]
+    assert coffee_links(scheduled["html"]) == ["https://brief.example.org/coffee.html"]
+    assert coffee_links(immediate["html"]) == []
+    assert scheduled["markdown"].count("Buy me a coffee: https://brief.example.org/coffee.html") == 1
+    assert "Buy me a coffee" not in immediate["markdown"]
