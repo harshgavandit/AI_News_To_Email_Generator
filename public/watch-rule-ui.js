@@ -38,6 +38,7 @@ export function initRuleBuilder(save) {
   const selected = new URLSearchParams(location.search).get("watch-tech");
   let busy = false;
   let siteKey = null;
+  let requiresBotId = false;
 
   async function verifyBrowser() {
     const turnstile = await getTurnstile();
@@ -99,7 +100,12 @@ export function initRuleBuilder(save) {
     perform(event.submitter || draftButton, async () => {
       const body = Object.fromEntries(new FormData(draft));
       status.textContent = "Complete the browser verification to prepare a draft…";
+      if (requiresBotId) await import("./botid-client.js");
       body.captcha = await verifyBrowser();
+      if (requiresBotId) {
+        const { proof } = await requestJSON("/api/botid-watch-draft", { method: "POST", body: { captcha: body.captcha } });
+        body.botid_proof = proof;
+      }
       status.textContent = "Preparing a draft…";
       const data = await requestJSON("/api/intelligence/watch-draft", { method: "POST", body });
       if (data.rule) {
@@ -128,12 +134,13 @@ export function initRuleBuilder(save) {
   });
   draftButton.disabled = true;
   for (const button of form.querySelectorAll("button")) button.disabled = true;
-  requestJSON("/api/intelligence/technologies").then(({ technologies, watch_events: triggers, watch_draft_site_key }) => {
+  requestJSON("/api/intelligence/technologies").then(({ technologies, watch_events: triggers, watch_draft_site_key, watch_draft_botid }) => {
     technology.replaceChildren(...technologies.map((row) => new Option(row.name, row.id)));
     trigger.replaceChildren(...Object.entries(triggers).map(([key, label]) => new Option(label, key)));
     if (technologies.some((row) => row.id === selected)) { technology.value = selected; builder.open = true; }
     setFilters();
     siteKey = watch_draft_site_key;
+    requiresBotId = watch_draft_botid === true;
     draftButton.disabled = !siteKey;
     captchaUnavailable.hidden = Boolean(siteKey);
     for (const button of form.querySelectorAll("button")) button.disabled = false;

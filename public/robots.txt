@@ -5,6 +5,7 @@ Allow: /
 Disallow: /feeds/search.xml
 Disallow: /api/search/
 Disallow: /api/intelligence/
+Disallow: /api/botid-watch-draft
 Disallow: /api/mail/
 Disallow: /api/jobs/
 Disallow: /api/admin/

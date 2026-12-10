@@ -1,4 +1,7 @@
 """Public source-grounded AI tools and private verified-inbox radar controls."""
+import hashlib
+import hmac
+import os
 import re
 import secrets
 import time
@@ -28,12 +31,35 @@ class TechnologyQuestion(BaseModel):
     language: Literal[tuple(research.OUTPUT_LANGUAGES)] = "en"
 
 
+def watch_botid_required() -> bool:
+    return os.getenv("VERCEL_ENV") in {"preview", "production"}
+
+
+def watch_draft_site_key(request: Request) -> str | None:
+    if watch_botid_required() and len(os.getenv("MAIL_SESSION_SECRET", "")) < 32:
+        return None
+    return public_mail.turnstile_site_key(request)
+
+
+def valid_watch_botid_proof(captcha: str, proof: str) -> bool:
+    if not re.fullmatch(r"[0-9]{10}\.[0-9a-f]{64}", proof):
+        return False
+    expires, signature = proof.split(".")
+    if not 0 <= int(expires) - int(time.time()) <= 45:
+        return False
+    digest = hashlib.sha256(captcha.encode()).hexdigest()
+    # The proof is bound to a Turnstile token, which Siteverify consumes once.
+    expected = public_mail.digest_key(f"watch-draft-botid:v1:{expires}:{digest}")
+    return hmac.compare_digest(signature, expected)
+
+
 @router.get("/api/intelligence/technologies")
 def technology_catalog(request: Request):
     return {
         "technologies": technology.catalog(),
         "watch_events": watch_rules.EVENT_LABELS,
-        "watch_draft_site_key": public_mail.turnstile_site_key(request),
+        "watch_draft_site_key": watch_draft_site_key(request),
+        "watch_draft_botid": watch_botid_required(),
     }
 
 
@@ -41,10 +67,12 @@ def technology_catalog(request: Request):
 def draft_watch(body: watch_rules.DraftInput, request: Request):
     from app.server import admit_expensive
     monitoring.protect_write(request)
-    if not public_mail.turnstile_site_key(request):
+    if not watch_draft_site_key(request):
         raise HTTPException(503, "Browser verification is unavailable. You can still set the filters directly.")
     if not body.captcha:
         raise HTTPException(403, "Complete the browser verification or set the filters directly.")
+    if watch_botid_required() and not valid_watch_botid_proof(body.captcha, body.botid_proof):
+        raise HTTPException(403, "The browser verification did not pass. Try again or set the filters directly.")
     store = archive()
     admit_expensive(store, request, "technology-watch-draft", 6, 600)
     if not public_mail.verify_human(body.captcha, request, action="draft_technology_watch"):

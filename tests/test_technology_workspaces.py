@@ -183,6 +183,38 @@ def test_watch_drafting_fails_closed_without_turnstile(archive, monkeypatch):
     generate.assert_not_called()
 
 
+def test_hosted_watch_drafting_requires_botid_proof_for_this_challenge(archive, monkeypatch):
+    import hashlib
+
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    monkeypatch.setenv("PUBLIC_ORIGIN", "http://testserver")
+    monkeypatch.setenv("TURNSTILE_SITE_KEY", "fixture-site")
+    monkeypatch.setenv("TURNSTILE_SECRET_KEY", "fixture-secret")
+    monkeypatch.setenv("MAIL_SESSION_SECRET", "0" * 32)
+    siteverify = Mock(return_value=True)
+    monkeypatch.setattr(public_mail, "verify_human", siteverify)
+    monkeypatch.setattr(research, "ai_enabled", lambda: False)
+    captcha = "fixture-token"
+    digest = hashlib.sha256(captcha.encode()).hexdigest()
+
+    def proof(expires):
+        return f"{expires}.{public_mail.digest_key(f'watch-draft-botid:v1:{expires}:{digest}')}"
+
+    now = int(time.time())
+    valid = proof(now + 40)
+    request = {"intent": "Kubernetes breaking changes", "captcha": captcha}
+    with TestClient(app) as browser:
+        assert browser.get("/api/intelligence/technologies").json()["watch_draft_botid"] is True
+        for invalid in ("", proof(now - 1), proof(now + 100), f"{now + 40}.{'0' * 64}"):
+            rejected = browser.post("/api/intelligence/watch-draft", json={**request, "botid_proof": invalid})
+            assert rejected.status_code == 403
+        mismatch = {**request, "captcha": "other-token", "botid_proof": valid}
+        assert browser.post("/api/intelligence/watch-draft", json=mismatch).status_code == 403
+        siteverify.assert_not_called()
+        assert browser.post("/api/intelligence/watch-draft", json={**request, "botid_proof": valid}).status_code == 200
+        siteverify.assert_called_once()
+
+
 def test_collaboration_brief_revisions_and_revocation(archive, monkeypatch):
     release(archive, "release", "1.34.0", "The publisher initially reported support for the networking API.")
     monkeypatch.setattr(research, "ai_enabled", lambda: True)
