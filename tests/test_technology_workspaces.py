@@ -190,7 +190,7 @@ def test_hosted_watch_drafting_requires_botid_proof_for_this_challenge(archive, 
     monkeypatch.setenv("PUBLIC_ORIGIN", "http://testserver")
     monkeypatch.setenv("TURNSTILE_SITE_KEY", "fixture-site")
     monkeypatch.setenv("TURNSTILE_SECRET_KEY", "fixture-secret")
-    monkeypatch.setenv("MAIL_SESSION_SECRET", "fixture-key-with-at-least-32-characters")
+    monkeypatch.setenv("MAIL_SESSION_SECRET", "0" * 32)
     siteverify = Mock(return_value=True)
     monkeypatch.setattr(public_mail, "verify_human", siteverify)
     monkeypatch.setattr(research, "ai_enabled", lambda: False)
