@@ -82,7 +82,6 @@
 .desk-masthead h1 { font: 400 clamp(39px, 4vw, 59px)/.99 var(--serif); letter-spacing: -.025em; margin: 9px 0 11px; text-wrap: balance; }
 .desk-masthead .edition-date { font-size: 13px; letter-spacing: 0; color: #c9dbcb; margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; }
 .desk-masthead p { margin: 0; font-size: 13px; color: #e2ebe3; }
-:focus-visible) { background: #1a4239; border-color: #d2e7d6; }
 .workspace-content .desk-layout { padding-top: 23px; }
 .workspace-content .reading { margin-bottom: 24px; }
 .workspace-content .section-top h2 { font: 650 24px/1.2 var(--font-ui); letter-spacing: -.045em; }

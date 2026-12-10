@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
+import { pageStylesheets } from './page-assets.mjs';
 
 const home = readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
-const stylesheets = [...home.matchAll(/<link rel="stylesheet" href="\/(.*?)"/g)]
-  .map(([, file]) => readFileSync(new URL(`../../public/${file}`, import.meta.url), 'utf8'));
+const stylesheets = pageStylesheets(home)
+  .map(file => readFileSync(new URL(`../../public${file}`, import.meta.url), 'utf8'));
 const coverage = '<article class="coverage-lead"><div class="coverage-meta"><span class="source-badge">Research</span><time>Updated today</time></div><h3>A developing technology story</h3><p>An attributed overview of reporting from several publishers.</p><div class="coverage-actions"><details><summary>Sources (2)</summary><ul class="coverage-links"><li>Publisher source</li></ul></details><a href="/?q=research">Browse coverage</a></div></article>';
 const headlines = '<ul class="headline-list"><li><h3>A recent industry development</h3><p>Publisher · Today</p></li><li><h3>Another recent development</h3><p>Publisher · Today</p></li></ul>';
 

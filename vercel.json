@@ -40,6 +40,10 @@
   },
   "headers": [
     {
+      "source": "/bundles/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
       "source": "/admin-editor.html",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" },

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
+import { pageStylesheets } from './page-assets.mjs';
 
 const root = new URL('../../public/', import.meta.url);
 // offline.html is the service worker's standalone fallback and deliberately loads no site stylesheets.
@@ -11,7 +12,7 @@ test('every page loads the design-system layer after the legacy stylesheets', ()
   assert.ok(pages.length >= 11);
   for (const page of pages) {
     const html = readFileSync(new URL(page, root), 'utf8');
-    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
+    const sheets = pageStylesheets(html);
     assert.deepEqual(sheets.slice(-3), ['/system.css', '/command.css', '/signature.css'],
       `${page} must load system.css, command.css, then the signature finishing layer last`);
     assert.doesNotMatch(html, /orbital\.(css|js)/, `${page} must not load the removed orbital layer`);

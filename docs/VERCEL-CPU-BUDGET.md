@@ -41,6 +41,7 @@ query strings). Each deployment empties the CDN cache, so avoid unnecessary prod
 | Longer CDN caching where content changes rarely | card pages and card sitemap 1 day; RSS feeds 1 hour; technology pages 30 minutes |
 | One combined homepage request | `/api/home/overview` (headlines, wire and trending in one cached response) |
 | Feed pages never carry the 1,400-source directory | `/api/news?...&catalog=0`; the directory (`/api/sources`, one cached URL) loads only when a reader opens the filters, the source list or the brief builder |
+| The homepage loads one script and one stylesheet, cached for a year by content hash, and starts its two data requests from `<head>` | `scripts/web-bundles.json`, `npm run build:bundles`, `/bundles/*` in `vercel.json` |
 | Requests send no cookies when the answer is public | `credentials: "omit"` on public reads |
 | One in-flight request per resource | `loadSignals()`, `readHomeOverview()`, `ensureSourceCatalog()` share their promise |
 | Polling no more often than the data changes | homepage update check every 15 minutes (status probe cached 15 minutes); Research Desk watches at most every 15 minutes |

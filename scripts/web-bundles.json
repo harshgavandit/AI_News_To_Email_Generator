@@ -1,0 +1,9 @@
+{
+  "home": {
+    "page": "index.html",
+    "css": ["styles.css", "launch.css", "workspace.css", "reading.css", "brief.css", "intelligence.css",
+            "saved-views.css", "foundations.css", "desk.css", "polish.css", "reader-tools.css",
+            "visit-catchup.css", "system.css", "command.css", "signature.css"],
+    "js": ["app.js", "ask.js", "globe-home.js", "command-center.js"]
+  }
+}

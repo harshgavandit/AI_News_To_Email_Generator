@@ -103,9 +103,6 @@ body { text-rendering: optimizeLegibility; }
 :is(input, textarea, select) { caret-color: var(--green); }
 .site-footer .footer-maker { margin: 8px 0; font-size: 13px; color: var(--muted); }
 .site-footer .footer-maker a { color: var(--green); text-decoration: none; }
-.contribution-panel, .directory-results-panel) {
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-small);
-}
 .reading .story h3 { line-height: 1.22; }
 .reading .story:focus-within { box-shadow: 0 0 0 2px var(--sage), var(--shadow-raised); }
 .reading .story-bottom { gap: 10px; }
