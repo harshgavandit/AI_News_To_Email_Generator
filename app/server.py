@@ -36,6 +36,7 @@ from app.client_identity import client_address
 from app.mail_schedule import run_due_subscriptions
 from app.mail_capacity import batch_sender, mail_capacity
 from app.mail_events import router as mail_events_router
+from app.support_webhook import router as support_webhook_router
 from app.news import canonical_url
 from app import public_mail, reader_freshness
 from app.workspace_delivery import router as workspace_router
@@ -80,6 +81,7 @@ from app.insight_api import router as insight_router
 app = FastAPI(title=NAME, description=f"{HEADLINE} {TAGLINE}", version="1.1.0", docs_url=None, redoc_url=None)
 app.include_router(mail_router)
 app.include_router(mail_events_router)
+app.include_router(support_webhook_router)
 app.include_router(workspace_router)
 app.include_router(syndication_router)
 app.include_router(discovery_router)
