@@ -40,7 +40,7 @@
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Built from scripts/web-bundles.json by `npm run build:bundles`; edit the source files, not the bundle. -->
-    <link rel="stylesheet" href="/bundles/home.css?v=d849f4c510b5" />
+    <link rel="stylesheet" href="/bundles/home.css?v=45612cd95272" />
     <!-- The first data requests start here, in parallel with the script (docs/VERCEL-CPU-BUDGET.md). -->
     <link rel="preload" href="/api/home/overview" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="/api/news?hours=24&amp;source=all&amp;topic=all&amp;region=&amp;publisher=&amp;q=&amp;kind=all&amp;sort=latest&amp;limit=12&amp;catalog=0" as="fetch" crossorigin="anonymous" />
@@ -64,7 +64,7 @@
           <a href="/sources.html">Sources</a>
           <a href="/contribute.html">For authors</a>
         </nav>
-        <div class="site-tools">
+        <div class="site-tools"><a class="support-link" href="/coffee.html" aria-label="Buy me a coffee" title="Buy me a coffee"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h10v4.5A3.5 3.5 0 0 1 10.5 16h-3A3.5 3.5 0 0 1 4 12.5V8Z" /><path d="M14 9h1.2a2 2 0 0 1 0 4H14M7 3.5v2M10 3.5v2" /></svg><span class="support-label">Buy me a coffee</span></a>
           <button id="cmd-palette-btn" class="cmd-pill" type="button" aria-label="Quick search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
             <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="4.5" /><path d="m12 12 3.6 3.6" /></svg><span>Quick search</span> <kbd aria-hidden="true">Ctrl K</kbd>
           </button>
@@ -884,6 +884,7 @@
         <a href="/technologies">Technology trackers</a>
         <a href="/privacy.html">Privacy &amp; controls</a>
         <a href="/trust.html">Source standards</a><a href="/trackers.html">Trackers</a><a href="/recap.html">Weekly recap</a>
+        <a class="footer-support" href="/coffee.html">Buy me a coffee</a>
       </nav>
     </footer>
     <dialog id="mail-dialog" aria-labelledby="mail-title" aria-describedby="mail-explanation">

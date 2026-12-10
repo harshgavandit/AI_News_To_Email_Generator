@@ -97,3 +97,16 @@ def test_workspace_messages_carry_why_it_matters():
                             "summary": "What happened.", "whyItMatters": "It changes pricing."}]}
     for provider in ("slack", "teams"):
         assert "Why it matters: It changes pricing." in str(message_payload(digest, provider))
+
+
+def test_scheduled_email_offers_the_coffee_page_only_on_the_morning_brief(monkeypatch):
+    monkeypatch.setenv("PUBLIC_ORIGIN", "https://brief.example.org")
+    brief = {"introduction": {"greeting": "Your global technology brief"}, "articles": []}
+    brief.update(markdown=digest_markdown(brief), html=safe_email_html(brief))
+    url = "https://brief.example.org/api/mail/unsubscribe/abc"
+    scheduled = with_unsubscribe(brief, url, scheduled=True)
+    immediate = with_unsubscribe(brief, url)
+    coffee = "https://brief.example.org/coffee.html"
+    assert scheduled["html"].count(coffee) == 1 and scheduled["markdown"].count(coffee) == 1
+    assert "Buy me a coffee" in scheduled["html"]
+    assert coffee not in immediate["html"] and coffee not in immediate["markdown"]

@@ -87,7 +87,7 @@ HEADER = """<a class="skip" href="#card">Skip to the story</a>
           <a href="/trackers.html">Trackers</a>
           <a href="/sources.html">Sources</a>
         </nav>
-        <div class="site-tools"><a class="button primary" href="/#composer">Build a brief</a></div>
+        <div class="site-tools"><a class="support-link" href="/coffee.html" aria-label="Buy me a coffee" title="Buy me a coffee"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h10v4.5A3.5 3.5 0 0 1 10.5 16h-3A3.5 3.5 0 0 1 4 12.5V8Z" /><path d="M14 9h1.2a2 2 0 0 1 0 4H14M7 3.5v2M10 3.5v2" /></svg><span class="support-label">Buy me a coffee</span></a><a class="button primary" href="/#composer">Build a brief</a></div>
       </div>
     </header>"""
 
@@ -96,6 +96,7 @@ FOOTER = """<footer class="site-footer wrap">
       <nav class="footer-nav" aria-label="Footer">
         <a href="/curiosity.html">Curiosity Cards</a><a href="/research.html">Research Desk</a><a href="/trackers.html">Trackers</a><a href="/recap.html">Weekly recap</a>
         <a href="/sources.html">Source Directory</a><a href="/privacy.html">Privacy &amp; controls</a><a href="/trust.html">Source standards</a>
+        <a class="footer-support" href="/coffee.html">Buy me a coffee</a>
       </nav>
     </footer>"""
 
