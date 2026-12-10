@@ -149,7 +149,7 @@
 .briefing-intro p { color: var(--muted); font-size: 13px; margin: 0; max-width: 48ch; }
 .briefing-intro .button { white-space: nowrap; font-size: 13px; }
 .intelligence-rail { padding-top: 31px; display: grid; gap: 28px; min-width: 0; }
-.rail-updates { display: grid; align-content: start; gap: 16px; min-inline-size: 0; }
+.rail-updates { display: grid; align-content: start; grid-auto-rows: max-content; gap: 16px; min-inline-size: 0; }
 @media (width > 1240px) {
   .rail-updates {
     block-size: clamp(26rem, 62vh, 38rem);
