@@ -453,3 +453,10 @@ Added on top of the existing paper sources; no existing query was changed and no
 - IEEE Xplore and Semantic Scholar stay off until their API keys are active.
 
 Pack: `docs/research/source-candidates-2026-12-11-round13-papers.json`.
+
+## Round 14 — blogs and labs (2026-12-11), candidates only
+
+- `source-candidates-2026-12-11-round14-blogs.json`: 89 blogs not already in the catalog or any earlier pack: regional engineering blogs (Asia, Europe, India, Latin America), dev-tool blogs (Neon, Prisma, Redis, dbt, Clerk, WorkOS, vLLM and others), 15 newsletters, and Medium engineering publications. A first list of 266 was cut to 89 by URL, host and Medium-publication matching.
+- `source-candidates-2026-12-11-round14-labs.json`: Mila, Vector Institute, EPFL and Cambridge. Their news pages don't link a feed, but each has a working RSS feed (checked in a browser). EPFL and Cambridge cover the whole university, so they are `tech_only`.
+- Labs left out: MIT CSAIL and Oxford return 403, and Inria shows a bot challenge (access-denied rule). Stanford HAI, ETH Zurich, the Alan Turing Institute and UCL have no feed. Their pages have no machine-readable publish date, and a sitemap `lastmod` is not a publish date, so neither rule-based reader can index them honestly.
+- Next: run **Validate candidate sources** with both packs, then promote the active and quiet English feeds.
