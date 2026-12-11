@@ -363,7 +363,7 @@ def test_sweeps_receive_the_ieee_key_from_a_github_secret():
 def test_new_paper_sources_never_reach_model_written_summaries():
     """Headline-only papers carry no excerpt, so Curiosity never sends them for a model summary."""
     from app.curiosity import is_curiosity_candidate
-    for source_id in ("openalex-top-venues", "hf-daily-papers", "ieee-xplore-conferences", "semantic-scholar-cited"):
+    for source_id in ("openalex-top-venues", "openalex-more-venues", "hf-daily-papers", "ieee-xplore-conferences", "semantic-scholar-cited"):
         source = BY_ID[source_id]
         assert source.headline_only and source.kind == "research"
         assert not is_curiosity_candidate({
@@ -466,3 +466,40 @@ def test_an_unexpected_ieee_reply_logs_only_its_shape(monkeypatch, caplog):
         rows, status = read_provider(BY_ID["ieee-xplore-conferences"],
                                      lambda url: json.dumps({"error": "x", "message": "y"}).encode(), now=NOW)
     assert status["error"] == "invalid_metadata" and "shape=error message" in caplog.text
+
+
+def test_openalex_more_venues_is_a_third_additive_query(monkeypatch):
+    from app.provider_ingestion import OPENALEX_MORE_VENUES, OPENALEX_TOP_VENUES
+    monkeypatch.delenv("OPENALEX_API_KEY", raising=False)
+    seen = []
+
+    def fetch(url, **kwargs):
+        seen.append(parse_qs(urlsplit(url).query)["filter"][0])
+        return json.dumps({"results": [{
+            "display_name": "Disaggregated memory for warehouse-scale computers",
+            "publication_date": DATE, "doi": "https://doi.org/10.1145/TEST3",
+            "language": "en", "type": "conference-paper",
+            "primary_location": {"source": {"display_name": "ASPLOS"}},
+        }]}).encode()
+
+    items, status = read_provider(BY_ID["openalex-more-venues"], fetch, now=NOW)
+    assert status["available"] and items[0]["url"] == "https://doi.org/10.1145/test3"
+    assert "primary_location.source.id:S4210191458|" in seen[0] and "from_publication_date:2026-09-30" in seen[0]
+    assert not OPENALEX_MORE_VENUES.keys() & OPENALEX_TOP_VENUES.keys(), "venues are never queried twice"
+    source = BY_ID["openalex-more-venues"]
+    assert source.headline_only and source.kind == "research" and source.integration == "openalex-api"
+
+
+def test_round_thirteen_paper_feeds_are_added_on_top():
+    """24 more arXiv lists and 13 Crossref journals (checked in a browser on 2026-12-11: every arXiv
+    list returned entries; every journal returned dated journal articles from the last 90 days)."""
+    with open("docs/research/source-candidates-2026-12-11-round13-papers.json", encoding="utf-8") as handle:
+        pack = json.load(handle)
+    assert len(pack) == 37
+    for row in pack:
+        source = BY_ID[row["id"]]
+        assert source.enabled and source.url == row["url"] and source.kind == "research"
+    new = {row["id"] for row in pack}
+    older = {source.url for source in BY_ID.values() if source.id not in new}
+    assert not older & {row["url"] for row in pack}, "no feed the catalog already reads"
+    assert len({row["url"] for row in pack}) == len(pack)

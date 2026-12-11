@@ -442,3 +442,25 @@ Validate them from GitHub's runners with the "Validate candidate sources" workfl
 - six feeds were then left out by hand: two hosting companies, two tutorial or agency sites, a travel blog and a design agency.
 
 Two promoted ids were renamed because earlier packs had used them for other URLs: `techradar-news` and `vinted-engineering-blog`. Test: `test_round_twelve_promotes_the_feeds_that_passed_validation`. After the next full sweep, check that the GitHub sweep still finishes inside its budget with about 2,100 sources.
+
+## Round 13 — research papers (2026-12-11)
+
+Added on top of the existing paper sources; no existing query was changed and no paper is filtered out.
+
+- **24 more arXiv lists** (cs.CC, cs.CG, cs.DL, cs.DM, cs.ET, cs.FL, cs.GT, cs.IT, cs.LO, cs.MM, cs.MS, cs.NA, cs.SC, cs.SD, cs.SI, eess.SP, eess.AS, eess.IV, physics.app-ph, cond-mat.mtrl-sci, math.OC, q-bio.QM, physics.comp-ph, astro-ph.IM). Each returned entries when checked. cs.GL and cs.OH were left out (empty).
+- **13 Crossref journals**: ACM TOCS, TOSEM, TOPLAS, PACMPL, PVLDB, VLDB Journal, TODS, TOPS, TACO, TOS, TIST, ACM Queue, Nature Computational Science. Each had day-dated journal articles from the last 90 days. IEEE journals on Crossref were left out: their records carry month-only dates, which the reader rightly skips.
+- **`openalex-more-venues`**: a third OpenAlex query for 29 conferences not in `openalex-top-venues` (AAAI, IJCAI, EMNLP, NAACL, ICCV, SIGIR, WSDM, RecSys, ICSE, FSE, ASE, ISSTA, ASPLOS, ISCA, MICRO, HPCA, CGO, PPoPP, SC, PODC, HotOS, SoCC, DSN, MobiCom, IMC, NDSS, ICDE, UIST, SIGGRAPH). It covers the last 60 days (776 works when checked), and it is headline-only, so no model-written summaries.
+- IEEE Xplore and Semantic Scholar stay off until their API keys are active.
+
+Pack: `docs/research/source-candidates-2026-12-11-round13-papers.json`.
+
+## Round 14 — blogs and labs (2026-12-11), candidates only
+
+- `source-candidates-2026-12-11-round14-blogs.json`: 89 blogs not already in the catalog or any earlier pack: regional engineering blogs (Asia, Europe, India, Latin America), dev-tool blogs (Neon, Prisma, Redis, dbt, Clerk, WorkOS, vLLM and others), 15 newsletters, and Medium engineering publications. A first list of 266 was cut to 89 by URL, host and Medium-publication matching.
+- `source-candidates-2026-12-11-round14-labs.json`: Mila, Vector Institute, EPFL and Cambridge. Their news pages don't link a feed, but each has a working RSS feed (checked in a browser). EPFL and Cambridge cover the whole university, so they are `tech_only`.
+- Labs left out: MIT CSAIL and Oxford return 403, and Inria shows a bot challenge (access-denied rule). Stanford HAI, ETH Zurich, the Alan Turing Institute and UCL have no feed. Their pages have no machine-readable publish date, and a sitemap `lastmod` is not a publish date, so neither rule-based reader can index them honestly.
+- Next: run **Validate candidate sources** with both packs, then promote the active and quiet English feeds.
+
+### Round 14 promotion
+
+Validation run 48801636208 checked 93 candidates: 22 active, 9 quiet and 62 unavailable. All 26 English-verified active and quiet feeds were promoted (ids in `docs/research/round14-promoted-ids.txt`), including Mila, EPFL, Cambridge, Prisma, Redis, dbt, Clerk, WorkOS, PostHog, Resend, Trigger.dev, Import AI and Computer Enhance. Vector Institute returned 403 to GitHub and stays out under the access-denied rule. Five feeds that weren't English-verified were left out: Astral Codex Ten, ChinaTalk, CyberAgent, Groww and Coupang.

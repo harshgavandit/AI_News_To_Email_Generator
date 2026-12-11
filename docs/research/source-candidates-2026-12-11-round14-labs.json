@@ -1,0 +1,76 @@
+[
+  {
+    "id": "mila-news",
+    "group": "mila",
+    "label": "Mila News",
+    "url": "https://mila.quebec/en/rss.xml",
+    "hosts": [
+      "mila.quebec"
+    ],
+    "region": "Global",
+    "kind": "research",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "vector-institute",
+    "group": "vector-institute",
+    "label": "Vector Institute",
+    "url": "https://vectorinstitute.ai/feed/",
+    "hosts": [
+      "vectorinstitute.ai"
+    ],
+    "region": "Global",
+    "kind": "research",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "epfl-news",
+    "group": "epfl",
+    "label": "EPFL News",
+    "url": "https://actu.epfl.ch/feeds/rss/mediacom/en/",
+    "hosts": [
+      "actu.epfl.ch"
+    ],
+    "region": "Europe",
+    "tech_only": true,
+    "kind": "research",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "cambridge-news",
+    "group": "cambridge",
+    "label": "University of Cambridge News",
+    "url": "https://www.cam.ac.uk/news/feed",
+    "hosts": [
+      "cam.ac.uk"
+    ],
+    "region": "Europe",
+    "tech_only": true,
+    "kind": "research",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11"
+  }
+]

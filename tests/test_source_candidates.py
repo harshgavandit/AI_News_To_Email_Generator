@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.sources import DEFAULT_SOURCES, Source, validate_source
+from app.sources import BY_ID, DEFAULT_SOURCES, Source, validate_source
 from scripts import promote_sources
 
 PACK = "docs/research/source-candidates-2026-11-21.json"
@@ -433,3 +433,19 @@ def test_round_twelve_promotes_the_feeds_that_passed_validation():
     assert {ident for ident in packs if ident in by_id} == set(promoted_ids)
     others = {source.url.rstrip("/") for source in DEFAULT_SOURCES if source.id not in packs}
     assert not {packs[ident]["url"].rstrip("/") for ident in promoted_ids} & others
+
+
+def test_round_fourteen_promotes_only_the_english_feeds_that_passed_validation():
+    """Run 48801636208: 22 active and 9 quiet of 93; 26 English-verified. Vector Institute returned 403 and stays out."""
+    from pathlib import Path
+
+    ids = Path("docs/research/round14-promoted-ids.txt").read_text().split()
+    assert len(ids) == len(set(ids)) == 26
+    packs = [json.loads(Path(f"docs/research/source-candidates-2026-12-11-round14-{name}.json").read_text())
+             for name in ("blogs", "labs")]
+    rows = {row["id"]: row for pack in packs for row in pack}
+    for ident in ids:
+        assert BY_ID[ident].enabled and BY_ID[ident].url == rows[ident]["url"], ident
+    for ident in ("vector-institute", "astralcodexten", "chinatalk", "coupang-engineering", "neon", "addyo"):
+        assert ident not in BY_ID, ident
+    assert {ident for ident in rows if ident in BY_ID} == set(ids)

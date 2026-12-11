@@ -35155,5 +35155,1128 @@
     "collection": "Systems and software",
     "reviewed_at": "2026-12-11",
     "require_english": true
+  },
+  {
+    "id": "arxiv-cs-cc",
+    "group": "arxiv-cs-cc",
+    "label": "arXiv Computational Complexity",
+    "url": "https://rss.arxiv.org/rss/cs.CC",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-cg",
+    "group": "arxiv-cs-cg",
+    "label": "arXiv Computational Geometry",
+    "url": "https://rss.arxiv.org/rss/cs.CG",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-dl",
+    "group": "arxiv-cs-dl",
+    "label": "arXiv Digital Libraries",
+    "url": "https://rss.arxiv.org/rss/cs.DL",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-dm",
+    "group": "arxiv-cs-dm",
+    "label": "arXiv Discrete Mathematics",
+    "url": "https://rss.arxiv.org/rss/cs.DM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-et",
+    "group": "arxiv-cs-et",
+    "label": "arXiv Emerging Technologies",
+    "url": "https://rss.arxiv.org/rss/cs.ET",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-fl",
+    "group": "arxiv-cs-fl",
+    "label": "arXiv Formal Languages and Automata",
+    "url": "https://rss.arxiv.org/rss/cs.FL",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-gt",
+    "group": "arxiv-cs-gt",
+    "label": "arXiv Computer Science and Game Theory",
+    "url": "https://rss.arxiv.org/rss/cs.GT",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-it",
+    "group": "arxiv-cs-it",
+    "label": "arXiv Information Theory",
+    "url": "https://rss.arxiv.org/rss/cs.IT",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-lo",
+    "group": "arxiv-cs-lo",
+    "label": "arXiv Logic in Computer Science",
+    "url": "https://rss.arxiv.org/rss/cs.LO",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-mm",
+    "group": "arxiv-cs-mm",
+    "label": "arXiv Multimedia",
+    "url": "https://rss.arxiv.org/rss/cs.MM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-ms",
+    "group": "arxiv-cs-ms",
+    "label": "arXiv Mathematical Software",
+    "url": "https://rss.arxiv.org/rss/cs.MS",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-na",
+    "group": "arxiv-cs-na",
+    "label": "arXiv Numerical Analysis",
+    "url": "https://rss.arxiv.org/rss/cs.NA",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-sc",
+    "group": "arxiv-cs-sc",
+    "label": "arXiv Symbolic Computation",
+    "url": "https://rss.arxiv.org/rss/cs.SC",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-sd",
+    "group": "arxiv-cs-sd",
+    "label": "arXiv Sound",
+    "url": "https://rss.arxiv.org/rss/cs.SD",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-si",
+    "group": "arxiv-cs-si",
+    "label": "arXiv Social and Information Networks",
+    "url": "https://rss.arxiv.org/rss/cs.SI",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-eess-sp",
+    "group": "arxiv-eess-sp",
+    "label": "arXiv Signal Processing",
+    "url": "https://rss.arxiv.org/rss/eess.SP",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-eess-as",
+    "group": "arxiv-eess-as",
+    "label": "arXiv Audio and Speech Processing",
+    "url": "https://rss.arxiv.org/rss/eess.AS",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-eess-iv",
+    "group": "arxiv-eess-iv",
+    "label": "arXiv Image and Video Processing",
+    "url": "https://rss.arxiv.org/rss/eess.IV",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-physics-app-ph",
+    "group": "arxiv-physics-app-ph",
+    "label": "arXiv Applied Physics",
+    "url": "https://rss.arxiv.org/rss/physics.app-ph",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cond-mat-mtrl-sci",
+    "group": "arxiv-cond-mat-mtrl-sci",
+    "label": "arXiv Materials Science",
+    "url": "https://rss.arxiv.org/rss/cond-mat.mtrl-sci",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-math-oc",
+    "group": "arxiv-math-oc",
+    "label": "arXiv Optimization and Control",
+    "url": "https://rss.arxiv.org/rss/math.OC",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-q-bio-qm",
+    "group": "arxiv-q-bio-qm",
+    "label": "arXiv Quantitative Methods (Biology)",
+    "url": "https://rss.arxiv.org/rss/q-bio.QM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-physics-comp-ph",
+    "group": "arxiv-physics-comp-ph",
+    "label": "arXiv Computational Physics",
+    "url": "https://rss.arxiv.org/rss/physics.comp-ph",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-astro-ph-im",
+    "group": "arxiv-astro-ph-im",
+    "label": "arXiv Astronomy Instrumentation and Methods",
+    "url": "https://rss.arxiv.org/rss/astro-ph.IM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "crossref-acm-tocs",
+    "group": "crossref",
+    "label": "ACM Transactions on Computer Systems — Crossref",
+    "url": "https://api.crossref.org/journals/0734-2071/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tosem",
+    "group": "crossref",
+    "label": "ACM Transactions on Software Engineering and Methodology — Crossref",
+    "url": "https://api.crossref.org/journals/1049-331X/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-toplas",
+    "group": "crossref",
+    "label": "ACM Transactions on Programming Languages and Systems — Crossref",
+    "url": "https://api.crossref.org/journals/0164-0925/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-pacmpl",
+    "group": "crossref",
+    "label": "Proceedings of the ACM on Programming Languages — Crossref",
+    "url": "https://api.crossref.org/journals/2475-1421/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-pvldb",
+    "group": "crossref",
+    "label": "Proceedings of the VLDB Endowment — Crossref",
+    "url": "https://api.crossref.org/journals/2150-8097/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-vldb-journal",
+    "group": "crossref",
+    "label": "The VLDB Journal — Crossref",
+    "url": "https://api.crossref.org/journals/1066-8888/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tods",
+    "group": "crossref",
+    "label": "ACM Transactions on Database Systems — Crossref",
+    "url": "https://api.crossref.org/journals/0362-5915/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tops",
+    "group": "crossref",
+    "label": "ACM Transactions on Privacy and Security — Crossref",
+    "url": "https://api.crossref.org/journals/2471-2566/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-taco",
+    "group": "crossref",
+    "label": "ACM Transactions on Architecture and Code Optimization — Crossref",
+    "url": "https://api.crossref.org/journals/1544-3566/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tos",
+    "group": "crossref",
+    "label": "ACM Transactions on Storage — Crossref",
+    "url": "https://api.crossref.org/journals/1553-3077/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tist",
+    "group": "crossref",
+    "label": "ACM Transactions on Intelligent Systems and Technology — Crossref",
+    "url": "https://api.crossref.org/journals/2157-6904/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-queue",
+    "group": "crossref",
+    "label": "ACM Queue — Crossref",
+    "url": "https://api.crossref.org/journals/1542-7730/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-nature-computational-science",
+    "group": "crossref",
+    "label": "Nature Computational Science — Crossref",
+    "url": "https://api.crossref.org/journals/2662-8457/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "languagemodels",
+    "group": "languagemodels",
+    "label": "Languagemodels",
+    "url": "https://newsletter.languagemodels.co/feed",
+    "hosts": [
+      "newsletter.languagemodels.co"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "mila-news",
+    "group": "mila",
+    "label": "Mila News",
+    "url": "https://mila.quebec/en/rss.xml",
+    "hosts": [
+      "mila.quebec"
+    ],
+    "region": "Global",
+    "kind": "research",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "wix-engineering-2",
+    "group": "wix-engineering-2",
+    "label": "Wix Engineering",
+    "url": "https://medium.com/feed/wix-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "jack-clark",
+    "group": "jack-clark",
+    "label": "Jack Clark",
+    "url": "https://jack-clark.net/feed/",
+    "hosts": [
+      "jack-clark.net"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "workos",
+    "group": "workos",
+    "label": "Workos",
+    "url": "https://workos.com/blog/rss.xml",
+    "hosts": [
+      "workos.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "computerenhance",
+    "group": "computerenhance",
+    "label": "Computerenhance",
+    "url": "https://www.computerenhance.com/feed",
+    "hosts": [
+      "computerenhance.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "prisma",
+    "group": "prisma",
+    "label": "Prisma",
+    "url": "https://www.prisma.io/blog/rss.xml",
+    "hosts": [
+      "prisma.io"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "resend",
+    "group": "resend",
+    "label": "Resend",
+    "url": "https://resend.com/blog/rss.xml",
+    "hosts": [
+      "resend.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "getdbt",
+    "group": "getdbt",
+    "label": "Getdbt",
+    "url": "https://www.getdbt.com/blog/rss.xml",
+    "hosts": [
+      "getdbt.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "leboncoin-tech-blog",
+    "group": "leboncoin-tech-blog",
+    "label": "Leboncoin Tech Blog",
+    "url": "https://medium.com/feed/leboncoin-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "redis",
+    "group": "redis",
+    "label": "Redis",
+    "url": "https://redis.io/blog/feed/",
+    "hosts": [
+      "redis.io"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "ignorance",
+    "group": "ignorance",
+    "label": "Ignorance",
+    "url": "https://www.ignorance.ai/feed",
+    "hosts": [
+      "ignorance.ai"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "cambridge-news",
+    "group": "cambridge",
+    "label": "University of Cambridge News",
+    "url": "https://www.cam.ac.uk/news/feed",
+    "hosts": [
+      "cam.ac.uk"
+    ],
+    "region": "Europe",
+    "tech_only": true,
+    "kind": "research",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "clerk",
+    "group": "clerk",
+    "label": "Clerk",
+    "url": "https://clerk.com/blog/rss.xml",
+    "hosts": [
+      "clerk.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "globant",
+    "group": "globant",
+    "label": "Globant",
+    "url": "https://medium.com/feed/globant",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Latin America",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "epfl-news",
+    "group": "epfl",
+    "label": "EPFL News",
+    "url": "https://actu.epfl.ch/feeds/rss/mediacom/en/",
+    "hosts": [
+      "actu.epfl.ch"
+    ],
+    "region": "Europe",
+    "tech_only": true,
+    "kind": "research",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "posthog",
+    "group": "posthog",
+    "label": "Posthog",
+    "url": "https://newsletter.posthog.com/feed",
+    "hosts": [
+      "newsletter.posthog.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "trigger",
+    "group": "trigger",
+    "label": "Trigger",
+    "url": "https://trigger.dev/blog/rss.xml",
+    "hosts": [
+      "trigger.dev"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "airasia-com-tech-blog",
+    "group": "airasia-com-tech-blog",
+    "label": "Airasia Com Tech Blog",
+    "url": "https://medium.com/feed/airasia-com-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "dbs-tech-blog",
+    "group": "dbs-tech-blog",
+    "label": "Dbs Tech Blog",
+    "url": "https://medium.com/feed/dbs-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "glovo-engineering",
+    "group": "glovo-engineering",
+    "label": "Glovo Engineering",
+    "url": "https://medium.com/feed/glovo-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "payu-engineering",
+    "group": "payu-engineering",
+    "label": "Payu Engineering",
+    "url": "https://medium.com/feed/payu-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "revolut",
+    "group": "revolut",
+    "label": "Revolut",
+    "url": "https://medium.com/feed/revolut",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "robinhood-engineering-2",
+    "group": "robinhood-engineering-2",
+    "label": "Robinhood Engineering",
+    "url": "https://medium.com/feed/robinhood-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "shopee",
+    "group": "shopee",
+    "label": "Shopee",
+    "url": "https://medium.com/feed/shopee",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "twitch-engineering",
+    "group": "twitch-engineering",
+    "label": "Twitch Engineering",
+    "url": "https://medium.com/feed/twitch-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
   }
 ]

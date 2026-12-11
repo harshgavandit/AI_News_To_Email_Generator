@@ -630,6 +630,10 @@ DEFAULT_SOURCES += (
     Source("openalex-top-venues", "openalex", "OpenAlex Top Computing Venues", "research",
         "https://api.openalex.org/works", ("doi.org", "openalex.org", "arxiv.org"),
         topic="research", integration="openalex-api", collection="Research Radar", coverage="journal", headline_only=True),
+    # A third OpenAlex query, also additive: more conference venues (app.provider_ingestion.OPENALEX_MORE_VENUES).
+    Source("openalex-more-venues", "openalex", "OpenAlex Conference Papers", "research",
+        "https://api.openalex.org/works", ("doi.org", "openalex.org", "arxiv.org"),
+        topic="research", integration="openalex-api", collection="Research Radar", coverage="journal", headline_only=True),
     Source("hf-daily-papers", "hugging-face-papers", "Hugging Face Daily Papers", "research",
         "https://huggingface.co/api/daily_papers?limit=50", ("arxiv.org",),
         topic="research", integration="hf-papers-api", collection="Research Radar", coverage="preprint", headline_only=True),
