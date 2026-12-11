@@ -1,0 +1,1604 @@
+[
+  {
+    "id": "groww",
+    "group": "groww",
+    "label": "Groww",
+    "url": "https://tech.groww.in/feed",
+    "hosts": [
+      "tech.groww.in"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "India",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "inmobi-technology",
+    "group": "inmobi-technology",
+    "label": "Inmobi Technology",
+    "url": "https://medium.com/feed/inmobi-technology",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "India",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "gojek",
+    "group": "gojek",
+    "label": "Gojek",
+    "url": "https://blog.gojek.io/feed",
+    "hosts": [
+      "blog.gojek.io"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "India",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "linecorp",
+    "group": "linecorp",
+    "label": "Linecorp",
+    "url": "https://engineering.linecorp.com/en/feed",
+    "hosts": [
+      "engineering.linecorp.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "coupang-engineering",
+    "group": "coupang-engineering",
+    "label": "Coupang Engineering",
+    "url": "https://medium.com/feed/coupang-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "rakuten",
+    "group": "rakuten",
+    "label": "Rakuten",
+    "url": "https://engineering.rakuten.today/feed",
+    "hosts": [
+      "engineering.rakuten.today"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "shopee",
+    "group": "shopee",
+    "label": "Shopee",
+    "url": "https://medium.com/feed/shopee",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "lazada-tech-blog",
+    "group": "lazada-tech-blog",
+    "label": "Lazada Tech Blog",
+    "url": "https://medium.com/feed/lazada-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "airasia-com-tech-blog",
+    "group": "airasia-com-tech-blog",
+    "label": "Airasia Com Tech Blog",
+    "url": "https://medium.com/feed/airasia-com-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "carousell",
+    "group": "carousell",
+    "label": "Carousell",
+    "url": "https://engineering.carousell.com/feed",
+    "hosts": [
+      "engineering.carousell.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "bukalapak-tech",
+    "group": "bukalapak-tech",
+    "label": "Bukalapak Tech",
+    "url": "https://medium.com/feed/bukalapak-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "zalora-tech",
+    "group": "zalora-tech",
+    "label": "Zalora Tech",
+    "url": "https://medium.com/feed/zalora-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "smartnews",
+    "group": "smartnews",
+    "label": "Smartnews",
+    "url": "https://tech.smartnews.com/feed",
+    "hosts": [
+      "tech.smartnews.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "developers-cyberagent-co",
+    "group": "developers-cyberagent-co",
+    "label": "Developers Cyberagent Co",
+    "url": "https://developers.cyberagent.co.jp/blog/feed",
+    "hosts": [
+      "developers.cyberagent.co.jp"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "dbs-tech-blog",
+    "group": "dbs-tech-blog",
+    "label": "Dbs Tech Blog",
+    "url": "https://medium.com/feed/dbs-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Asia",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "adyen",
+    "group": "adyen",
+    "label": "Adyen",
+    "url": "https://www.adyen.com/knowledge-hub/rss",
+    "hosts": [
+      "adyen.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "deliveryhero",
+    "group": "deliveryhero",
+    "label": "Deliveryhero",
+    "url": "https://tech.deliveryhero.com/feed/",
+    "hosts": [
+      "tech.deliveryhero.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "inside-getyourguide",
+    "group": "inside-getyourguide",
+    "label": "Inside Getyourguide",
+    "url": "https://inside.getyourguide.com/blog/rss.xml",
+    "hosts": [
+      "inside.getyourguide.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "glovo-engineering",
+    "group": "glovo-engineering",
+    "label": "Glovo Engineering",
+    "url": "https://medium.com/feed/glovo-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "personio-engineering",
+    "group": "personio-engineering",
+    "label": "Personio Engineering",
+    "url": "https://medium.com/feed/personio-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "free-now-tech",
+    "group": "free-now-tech",
+    "label": "Free Now Tech",
+    "url": "https://medium.com/feed/free-now-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "n26-engineering",
+    "group": "n26-engineering",
+    "label": "N26 Engineering",
+    "url": "https://medium.com/feed/n26-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "revolut",
+    "group": "revolut",
+    "label": "Revolut",
+    "url": "https://medium.com/feed/revolut",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "mollie",
+    "group": "mollie",
+    "label": "Mollie",
+    "url": "https://medium.com/feed/mollie",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "ebayinc-2",
+    "group": "ebayinc-2",
+    "label": "Ebayinc",
+    "url": "https://tech.ebayinc.com/rss",
+    "hosts": [
+      "tech.ebayinc.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "vinted-engineering-2",
+    "group": "vinted-engineering-2",
+    "label": "Vinted Engineering",
+    "url": "https://medium.com/feed/vinted-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "leboncoin-tech-blog",
+    "group": "leboncoin-tech-blog",
+    "label": "Leboncoin Tech Blog",
+    "url": "https://medium.com/feed/leboncoin-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "king-tech",
+    "group": "king-tech",
+    "label": "King Tech",
+    "url": "https://medium.com/feed/king-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "otto-group-tech",
+    "group": "otto-group-tech",
+    "label": "Otto Group Tech",
+    "url": "https://medium.com/feed/otto-group-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "wix-engineering-2",
+    "group": "wix-engineering-2",
+    "label": "Wix Engineering",
+    "url": "https://medium.com/feed/wix-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "payu-engineering",
+    "group": "payu-engineering",
+    "label": "Payu Engineering",
+    "url": "https://medium.com/feed/payu-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "rappi-tech",
+    "group": "rappi-tech",
+    "label": "Rappi Tech",
+    "url": "https://medium.com/feed/rappi-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Latin America",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "globant",
+    "group": "globant",
+    "label": "Globant",
+    "url": "https://medium.com/feed/globant",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Latin America",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "stone-tech",
+    "group": "stone-tech",
+    "label": "Stone Tech",
+    "url": "https://medium.com/feed/stone-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Latin America",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "neon",
+    "group": "neon",
+    "label": "Neon",
+    "url": "https://neon.tech/blog/rss.xml",
+    "hosts": [
+      "neon.tech"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "prisma",
+    "group": "prisma",
+    "label": "Prisma",
+    "url": "https://www.prisma.io/blog/rss.xml",
+    "hosts": [
+      "prisma.io"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "llamaindex",
+    "group": "llamaindex",
+    "label": "Llamaindex",
+    "url": "https://www.llamaindex.ai/blog/feed",
+    "hosts": [
+      "llamaindex.ai"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "timescale",
+    "group": "timescale",
+    "label": "Timescale",
+    "url": "https://www.timescale.com/blog/rss/",
+    "hosts": [
+      "timescale.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "redis",
+    "group": "redis",
+    "label": "Redis",
+    "url": "https://redis.io/blog/feed/",
+    "hosts": [
+      "redis.io"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "getdbt",
+    "group": "getdbt",
+    "label": "Getdbt",
+    "url": "https://www.getdbt.com/blog/rss.xml",
+    "hosts": [
+      "getdbt.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "airbyte",
+    "group": "airbyte",
+    "label": "Airbyte",
+    "url": "https://airbyte.com/blog/rss.xml",
+    "hosts": [
+      "airbyte.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "inngest",
+    "group": "inngest",
+    "label": "Inngest",
+    "url": "https://www.inngest.com/blog/rss.xml",
+    "hosts": [
+      "inngest.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "trigger",
+    "group": "trigger",
+    "label": "Trigger",
+    "url": "https://trigger.dev/blog/rss.xml",
+    "hosts": [
+      "trigger.dev"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "resend",
+    "group": "resend",
+    "label": "Resend",
+    "url": "https://resend.com/blog/rss.xml",
+    "hosts": [
+      "resend.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "clerk",
+    "group": "clerk",
+    "label": "Clerk",
+    "url": "https://clerk.com/blog/rss.xml",
+    "hosts": [
+      "clerk.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "workos",
+    "group": "workos",
+    "label": "Workos",
+    "url": "https://workos.com/blog/rss.xml",
+    "hosts": [
+      "workos.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "warp",
+    "group": "warp",
+    "label": "Warp",
+    "url": "https://www.warp.dev/blog/rss.xml",
+    "hosts": [
+      "warp.dev"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "vllm",
+    "group": "vllm",
+    "label": "Vllm",
+    "url": "https://blog.vllm.ai/feed.xml",
+    "hosts": [
+      "blog.vllm.ai"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "bytebase",
+    "group": "bytebase",
+    "label": "Bytebase",
+    "url": "https://bytebase.com/rss.xml",
+    "hosts": [
+      "bytebase.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "martin-kleppmann",
+    "group": "martin-kleppmann",
+    "label": "Martin Kleppmann",
+    "url": "https://martin.kleppmann.com/feed.xml",
+    "hosts": [
+      "martin.kleppmann.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Developer tools",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "languagemodels",
+    "group": "languagemodels",
+    "label": "Languagemodels",
+    "url": "https://newsletter.languagemodels.co/feed",
+    "hosts": [
+      "newsletter.languagemodels.co"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "thecoder",
+    "group": "thecoder",
+    "label": "Thecoder",
+    "url": "https://www.thecoder.cafe/feed",
+    "hosts": [
+      "thecoder.cafe"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "highgrowthengineer",
+    "group": "highgrowthengineer",
+    "label": "Highgrowthengineer",
+    "url": "https://highgrowthengineer.substack.com/feed",
+    "hosts": [
+      "highgrowthengineer.substack.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "manager",
+    "group": "manager",
+    "label": "Manager",
+    "url": "https://newsletter.manager.dev/feed",
+    "hosts": [
+      "newsletter.manager.dev"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "addyo",
+    "group": "addyo",
+    "label": "Addyo",
+    "url": "https://addyo.substack.com/feed",
+    "hosts": [
+      "addyo.substack.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "ignorance",
+    "group": "ignorance",
+    "label": "Ignorance",
+    "url": "https://www.ignorance.ai/feed",
+    "hosts": [
+      "ignorance.ai"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "aisupremacy",
+    "group": "aisupremacy",
+    "label": "Aisupremacy",
+    "url": "https://www.aisupremacy.com/feed",
+    "hosts": [
+      "aisupremacy.com"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "jack-clark",
+    "group": "jack-clark",
+    "label": "Jack Clark",
+    "url": "https://jack-clark.net/feed/",
+    "hosts": [
+      "jack-clark.net"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "chinatalk",
+    "group": "chinatalk",
+    "label": "Chinatalk",
+    "url": "https://www.chinatalk.media/feed",
+    "hosts": [
+      "chinatalk.media"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "astralcodexten",
+    "group": "astralcodexten",
+    "label": "Astralcodexten",
+    "url": "https://www.astralcodexten.com/feed",
+    "hosts": [
+      "astralcodexten.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "nrehiew",
+    "group": "nrehiew",
+    "label": "Nrehiew",
+    "url": "https://nrehiew.substack.com/feed",
+    "hosts": [
+      "nrehiew.substack.com"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "computerenhance",
+    "group": "computerenhance",
+    "label": "Computerenhance",
+    "url": "https://www.computerenhance.com/feed",
+    "hosts": [
+      "computerenhance.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "posthog",
+    "group": "posthog",
+    "label": "Posthog",
+    "url": "https://newsletter.posthog.com/feed",
+    "hosts": [
+      "newsletter.posthog.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "systemdesigncodex",
+    "group": "systemdesigncodex",
+    "label": "Systemdesigncodex",
+    "url": "https://www.systemdesigncodex.com/feed",
+    "hosts": [
+      "systemdesigncodex.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "det",
+    "group": "det",
+    "label": "Det",
+    "url": "https://blog.det.life/feed",
+    "hosts": [
+      "blog.det.life"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "newsletter",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Newsletters",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "nextdoor",
+    "group": "nextdoor",
+    "label": "Nextdoor",
+    "url": "https://engineering.nextdoor.com/feed",
+    "hosts": [
+      "engineering.nextdoor.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "robinhood-engineering-2",
+    "group": "robinhood-engineering-2",
+    "label": "Robinhood Engineering",
+    "url": "https://medium.com/feed/robinhood-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "twitch-engineering",
+    "group": "twitch-engineering",
+    "label": "Twitch Engineering",
+    "url": "https://medium.com/feed/twitch-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "salesforce-engineering-2",
+    "group": "salesforce-engineering-2",
+    "label": "Salesforce Engineering",
+    "url": "https://medium.com/feed/salesforce-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "teamsnap-engineering",
+    "group": "teamsnap-engineering",
+    "label": "Teamsnap Engineering",
+    "url": "https://medium.com/feed/teamsnap-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "the-atlantic-engineering",
+    "group": "the-atlantic-engineering",
+    "label": "The Atlantic Engineering",
+    "url": "https://medium.com/feed/the-atlantic-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "the-guardian-mobile-innovation-lab",
+    "group": "the-guardian-mobile-innovation-lab",
+    "label": "The Guardian Mobile Innovation Lab",
+    "url": "https://medium.com/feed/the-guardian-mobile-innovation-lab",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "dailymotion",
+    "group": "dailymotion",
+    "label": "Dailymotion",
+    "url": "https://medium.com/feed/dailymotion",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "hulu-tech-blog",
+    "group": "hulu-tech-blog",
+    "label": "Hulu Tech Blog",
+    "url": "https://medium.com/feed/hulu-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "peloton-engineering",
+    "group": "peloton-engineering",
+    "label": "Peloton Engineering",
+    "url": "https://medium.com/feed/peloton-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "duolingo",
+    "group": "duolingo",
+    "label": "Duolingo",
+    "url": "https://medium.com/feed/duolingo",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "gusto-engineering",
+    "group": "gusto-engineering",
+    "label": "Gusto Engineering",
+    "url": "https://medium.com/feed/gusto-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "klaviyo-engineering",
+    "group": "klaviyo-engineering",
+    "label": "Klaviyo Engineering",
+    "url": "https://medium.com/feed/klaviyo-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "wealthfront-engineering",
+    "group": "wealthfront-engineering",
+    "label": "Wealthfront Engineering",
+    "url": "https://medium.com/feed/wealthfront-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "opendoor-labs",
+    "group": "opendoor-labs",
+    "label": "Opendoor Labs",
+    "url": "https://medium.com/feed/opendoor-labs",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "convoy-tech",
+    "group": "convoy-tech",
+    "label": "Convoy Tech",
+    "url": "https://medium.com/feed/convoy-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "box-tech-blog",
+    "group": "box-tech-blog",
+    "label": "Box Tech Blog",
+    "url": "https://medium.com/feed/box-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "flutter",
+    "group": "flutter",
+    "label": "Flutter",
+    "url": "https://medium.com/feed/flutter",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "tensorflow-2",
+    "group": "tensorflow-2",
+    "label": "Tensorflow",
+    "url": "https://medium.com/feed/tensorflow",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "pytorch",
+    "group": "pytorch",
+    "label": "Pytorch",
+    "url": "https://medium.com/feed/pytorch",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "levelup-gitconnected",
+    "group": "levelup-gitconnected",
+    "label": "Levelup Gitconnected",
+    "url": "https://levelup.gitconnected.com/feed",
+    "hosts": [
+      "levelup.gitconnected.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "bitsrc",
+    "group": "bitsrc",
+    "label": "Bitsrc",
+    "url": "https://blog.bitsrc.io/feed",
+    "hosts": [
+      "blog.bitsrc.io"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "proandroiddev",
+    "group": "proandroiddev",
+    "label": "Proandroiddev",
+    "url": "https://proandroiddev.com/feed",
+    "hosts": [
+      "proandroiddev.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "swlh",
+    "group": "swlh",
+    "label": "Swlh",
+    "url": "https://medium.com/feed/swlh",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  }
+]
