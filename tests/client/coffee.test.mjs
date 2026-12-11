@@ -17,17 +17,15 @@ test('every page with site tools and a footer offers the coffee page', () => {
   }
 });
 
-test('the coffee page links to the Informa AI supporter profile and PayPal in new tabs', () => {
+test('the coffee page offers the Informa AI supporter profile and a UPI QR', () => {
   const doc = page('coffee.html');
   assert.equal(doc.querySelector('h1').textContent, 'Buy me a coffee');
   const links = [...doc.querySelectorAll('.support-option a.button')];
-  assert.deepEqual(links.map(link => link.href), ['https://buymeacoffee.com/informaai', 'https://www.paypal.com/ncp/payment/92VZLYSUUTHXJ']);
-  assert.ok(links[0].classList.contains('primary'));
-  for (const link of links) {
-    assert.match(link.href, /^https:\/\//);
-    assert.equal(link.target, '_blank');
-    assert.match(link.rel, /noopener/);
-  }
+  assert.deepEqual(links.map(link => link.href), ['https://buymeacoffee.com/informaai']);
+  const [link] = links;
+  assert.ok(link.classList.contains('primary'));
+  assert.equal(link.target, '_blank');
+  assert.match(link.rel, /noopener/);
   assert.ok(doc.querySelector('#support-title') === null);
   const qr = doc.querySelector('.support-qr img');
   assert.equal(qr.getAttribute('src'), '/upi-coffee-qr.webp');
