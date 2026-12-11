@@ -36205,5 +36205,257 @@
     "refresh_minutes": 360,
     "collection": "Engineering blogs",
     "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "box-tech-blog",
+    "group": "box-tech-blog",
+    "label": "Box Tech Blog",
+    "url": "https://medium.com/feed/box-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "convoy-tech",
+    "group": "convoy-tech",
+    "label": "Convoy Tech",
+    "url": "https://medium.com/feed/convoy-tech",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "dailymotion",
+    "group": "dailymotion",
+    "label": "Dailymotion",
+    "url": "https://medium.com/feed/dailymotion",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "hulu-tech-blog",
+    "group": "hulu-tech-blog",
+    "label": "Hulu Tech Blog",
+    "url": "https://medium.com/feed/hulu-tech-blog",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "levelup-gitconnected",
+    "group": "levelup-gitconnected",
+    "label": "Levelup Gitconnected",
+    "url": "https://levelup.gitconnected.com/feed",
+    "hosts": [
+      "levelup.gitconnected.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "opendoor-labs",
+    "group": "opendoor-labs",
+    "label": "Opendoor Labs",
+    "url": "https://medium.com/feed/opendoor-labs",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "peloton-engineering",
+    "group": "peloton-engineering",
+    "label": "Peloton Engineering",
+    "url": "https://medium.com/feed/peloton-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "proandroiddev",
+    "group": "proandroiddev",
+    "label": "Proandroiddev",
+    "url": "https://proandroiddev.com/feed",
+    "hosts": [
+      "proandroiddev.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "pytorch",
+    "group": "pytorch",
+    "label": "Pytorch",
+    "url": "https://medium.com/feed/pytorch",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "salesforce-engineering-2",
+    "group": "salesforce-engineering-2",
+    "label": "Salesforce Engineering",
+    "url": "https://medium.com/feed/salesforce-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "swlh",
+    "group": "swlh",
+    "label": "Swlh",
+    "url": "https://medium.com/feed/swlh",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "teamsnap-engineering",
+    "group": "teamsnap-engineering",
+    "label": "Teamsnap Engineering",
+    "url": "https://medium.com/feed/teamsnap-engineering",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "tensorflow-2",
+    "group": "tensorflow-2",
+    "label": "Tensorflow",
+    "url": "https://medium.com/feed/tensorflow",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "AI engineering",
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "the-guardian-mobile-innovation-lab",
+    "group": "the-guardian-mobile-innovation-lab",
+    "label": "The Guardian Mobile Innovation Lab",
+    "url": "https://medium.com/feed/the-guardian-mobile-innovation-lab",
+    "hosts": [
+      "medium.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Engineering blogs",
+    "reviewed_at": "2026-12-11"
   }
 ]

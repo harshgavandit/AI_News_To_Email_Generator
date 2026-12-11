@@ -452,7 +452,9 @@ def test_round_fourteen_promotes_only_the_english_feeds_that_passed_validation()
         assert BY_ID[ident].enabled and BY_ID[ident].url == rows[ident]["url"], ident
     for ident in ("vector-institute", "astralcodexten", "chinatalk", "coupang-engineering", "neon", "addyo"):
         assert ident not in BY_ID, ident
-    assert {ident for ident in rows if ident in BY_ID} == set(ids)
+    # The paced Medium re-check later promoted 14 more rows from the same blogs pack.
+    retried = set(Path("docs/research/round14-medium-retry-promoted-ids.txt").read_text().split())
+    assert {ident for ident in rows if ident in BY_ID} == set(ids) | retried
 
 
 def test_host_pause_checks_one_feed_per_host_at_a_time(monkeypatch, tmp_path):
@@ -484,3 +486,18 @@ def test_host_pause_checks_one_feed_per_host_at_a_time(monkeypatch, tmp_path):
     results = json.loads(report.read_text())["results"]
     assert [row["status"] for row in results] == ["quiet"] * 4
     assert peak[0] == 1 and pauses == [20.0] * 4
+
+
+def test_paced_medium_retry_promotes_the_fourteen_feeds_that_answered():
+    """Run 48838543823 (host_pause=20): 2 active and 12 quiet of 20. Six were not found or had no entries."""
+    from pathlib import Path
+
+    ids = Path("docs/research/round14-medium-retry-promoted-ids.txt").read_text().split()
+    assert len(ids) == len(set(ids)) == 14
+    rows = {row["id"]: row for row in
+            json.loads(Path("docs/research/source-candidates-2026-12-11-round14-medium-retry.json").read_text())}
+    for ident in ids:
+        assert BY_ID[ident].enabled and BY_ID[ident].url == rows[ident]["url"], ident
+    for ident in ("duolingo", "flutter", "gusto-engineering", "klaviyo-engineering", "the-atlantic-engineering",
+                  "wealthfront-engineering"):
+        assert ident not in BY_ID, ident
