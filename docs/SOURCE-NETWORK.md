@@ -408,3 +408,30 @@ The news desk retains its existing 90-day window. Older English technical articl
 ## Joho no Todai (2026-12-10)
 
 Added on the publisher's request (site feedback from Toru Misaki, Joho no Todai). Pack: `docs/research/source-candidates-2026-12-10-joho-todai.json`; source `joho-todai-en`, English edition only (`https://joho-todai.com/en/rss/`, `require_english`). Review on 2026-12-10: valid RSS with about 20 English stories a day on AI, semiconductors, security advisories, Linux and developer tools, and Japanese technology; articles cite and link primary sources; a published editorial policy covers sourcing, separating analysis from fact, corrections and ad labelling, and allows linking; `robots.txt` permits search-style use (Content-Signal `search=yes`) and forbids only AI training. The Japanese edition (`https://joho-todai.com/rss/`) is not added because the directory is English-first. GitHub's runners fetch the feed at the next sweep; if Cloudflare refuses them, the access-denied policy applies.
+
+## Round 11: science, research institutes and independent engineering (11 December 2026)
+
+Pack: `docs/research/source-candidates-2026-12-11-round11-science.json`, 34 sources, all promoted. Enabled sources: 1,418 → 1,452.
+
+Each feed was opened in a browser before promotion: HTTP status, parseable RSS/Atom, entry count, the newest date, entries from the last 30 days and the hosts its links point to (so `hosts` matches what ingestion accepts). Feeds that redirected were recorded at their final address. All are plain RSS/Atom (`integration: rss`): ingestion keeps the publisher's own headline, date and link, makes no model call and stores no summaries.
+
+- **Science and discovery reporting (18)**: Phys.org Physics and Space, Tech Xplore, Scientific American, The Conversation Science, NASA news releases, ESA Space Science, Knowable Magazine, Nautilus, Physics World, APS Physics Magazine (links resolve through `link.aps.org`), Quanta Magazine (all sections; Quanta Computer Science stays as its own source), Nature, Nature Portfolio Quantum Physics, Science News, ScienceDaily Top Technology and Top Science, Space.com.
+- **Universities and institutes (7)**: MIT News Computing and Quantum Computing, Caltech News, UC Berkeley News (links outside the listed Berkeley hosts are skipped), Communications of the ACM, Epoch AI (feed moved to `/atom.xml` since round 3), Spotify Research.
+- **arXiv lists (6)**: quant-ph, cs.GR, cs.CY, eess.SY, cs.PF, cs.CE. Research papers are only added, never filtered.
+- **Independent engineering writing (3)**: Dan Luu, Fabien Sanglard, Phil Eaton. These and Epoch AI and Spotify Research are Curiosity Card candidates.
+
+Checked and not added: EurekAlert! (`/rss/technology_engineering.xml` 404), CERN (no working feed URL), Science magazine news (entries carry no dates, so ingestion would drop them), ACM Queue (feed retired, HTTP 410), EleutherAI blog (404), Stanford HAI, Stanford Engineering, Cambridge, Imperial, ETH Zurich, EPFL, Mila and Harvard SEAS (no public RSS found), Instagram Engineering (blog moved, last post 2022), Justine Tunney (site moved). Ars Technica Science and MIT Technology Review topic feeds were not opened in this round.
+
+Production keeps the usual guards: a feed that refuses access (HTTP 401/403) from the sweep runner and has never worked is dropped from fetching automatically; rate limits and outages are retried.
+
+## Round 12 candidates: curated lists and web research (11 December 2026, awaiting validation)
+
+1,748 new candidate feeds in four packs, none already in the catalog (checked by feed URL and by publisher host, and against every earlier pack):
+
+| Pack | Candidates | Where they came from |
+|---|---|---|
+| `source-candidates-2026-12-11-round12-curated.json` | 415 | kilimchoi/engineering-blogs (company engineering blogs), plenaryapp/awesome-rss-feeds (tech, science, programming, startups, Android, Apple, UX), vishalshar/awesome_ML_AI_RSS_feed, mrtouch93/awesome-security-feed, tuan3w/awesome-tech-rss. Podcasts, video channels, marketing, SEO, lifestyle and psychology feeds were removed by hand. |
+| `source-candidates-2026-12-11-round12-web.json` | 118 | Web research in the browser (Feedspot topic rankings for AI, machine learning, cyber security, software engineering, data science, technology, DevOps, semiconductors, quantum computing, space, programming and science), reviewed by hand; tutorial farms and agency blogs left out. |
+| `source-candidates-2026-12-11-round12-hn-blogs-1.json` / `-2.json` | 610 + 605 | outcoldman/hackernews-personal-blogs: personal blogs whose posts reached the Hacker News front page. Only feeds with entries in the last 90 days should be promoted from these two packs. |
+
+Validate them from GitHub's runners with the "Validate candidate sources" workflow, which now accepts several packs at once (comma-separated) and allows 60 minutes. Promote the results with `scripts/promote_sources.py`.
