@@ -82,6 +82,8 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--promote", type=Path)
     parser.add_argument("--recheck-existing", action="store_true")
+    parser.add_argument("--host-pause", type=float, default=0.0,
+                        help="Seconds to wait between requests to the same host; checks each host one feed at a time")
     args = parser.parse_args()
     candidates = json.loads(args.input.read_text(encoding="utf-8"))
     existing_ids = {source.id for source in DEFAULT_SOURCES}
@@ -89,7 +91,8 @@ def main():
     confirmed_english = reviewed_english()
     gates = {}
     for row in candidates:
-        gates.setdefault(urlsplit(row["url"]).hostname, threading.Semaphore(2))
+        # A pause means "one at a time per host", for publishers such as Medium that rate-limit bursts.
+        gates.setdefault(urlsplit(row["url"]).hostname, threading.Semaphore(1 if args.host_pause > 0 else 2))
 
     def check(row):
         started = time.monotonic()
@@ -105,6 +108,8 @@ def main():
                 return dict(result, status="language_excluded", language=source.language)
             with gates[urlsplit(row["url"]).hostname]:
                 items, state = read_feed(source)
+                if args.host_pause > 0:
+                    time.sleep(args.host_pause)
             cutoff = datetime.now(UTC) - timedelta(days=90)
             recent = [item for item in items if cutoff <= datetime.fromisoformat(item["published_at"]) <= datetime.now(UTC)]
             # A working feed with nothing new is quiet, not broken. Its language is judged on
