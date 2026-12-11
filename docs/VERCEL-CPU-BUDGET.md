@@ -49,7 +49,7 @@ query strings). Each deployment empties the CDN cache, so avoid unnecessary prod
 | Cold starts import only what most requests need | `mcp` loads on the first `/mcp` request (`LazyMCPTransport`); `langsmith` loads inside the agent that uses it; `langgraph` inside the watch agent |
 | Browser verification runs only on draft submission | BotID Basic loads when a reader submits an AI watch draft. Its Node function runs only for verification and never reads the archive or calls a model. |
 | No scheduled model calls | `docs/AI-USAGE.md`; `tests/test_research.py::test_hourly_job_makes_no_model_calls_beyond_the_search_index` |
-| Support checkout runs on the payment provider | `/coffee.html` links to the hosted Buy Me a Coffee and PayPal pages and serves a static UPI QR. Existing PayPal and Razorpay webhooks verify provider notifications and send emails without storing payment records. |
+| Support checkout runs on the payment provider | `/coffee.html` links to the hosted Buy Me a Coffee page and serves a static UPI QR. Existing PayPal and Razorpay webhooks verify provider notifications and send emails without storing payment records. |
 
 ## Checklist for every new feature
 
