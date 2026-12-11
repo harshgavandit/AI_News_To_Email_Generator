@@ -128,7 +128,7 @@ def test_vercel_has_no_scheduled_work_or_sweep_endpoints(archive):  # noqa: F811
 def test_github_sweeps_every_publisher(archive, monkeypatch, daily_clock):  # noqa: F811
     from app.sources import BY_ID
 
-    once_vercel_only, normal = BY_ID["import-ai"], BY_ID["bbc-tech"]
+    once_vercel_only, normal = BY_ID["jack-clark"], BY_ID["bbc-tech"]
     monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", (once_vercel_only, normal))
     monkeypatch.setattr(server, "BY_ID", {once_vercel_only.id: once_vercel_only, normal.id: normal})
     fetched = []
@@ -136,7 +136,7 @@ def test_github_sweeps_every_publisher(archive, monkeypatch, daily_clock):  # no
     daily_clock(MORNING + timedelta(minutes=2))
     summary = run_publisher_sweep.sweep("full", 600)
     assert summary["status"] == "refreshed" and summary["remaining"] == 0 and summary["checked"] == 2
-    assert sorted(fetched) == ["bbc-tech", "import-ai"]
+    assert sorted(fetched) == ["bbc-tech", "jack-clark"]
 
 
 def test_finished_sweep_sends_morning_mail_from_the_runner(monkeypatch):

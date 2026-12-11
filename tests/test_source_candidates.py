@@ -397,7 +397,11 @@ def test_science_and_research_pack_2026_12_11_is_promoted_without_duplicates():
         pack = json.load(handle)
     assert len(pack) == 34
     by_id = {source.id: source for source in DEFAULT_SOURCES}
+    removed = {"cacm"}  # Denied access in the 11 December full sweep.
     for row in pack:
+        if row["id"] in removed:
+            assert row["id"] not in by_id
+            continue
         source = by_id[row["id"]]
         assert source.enabled and source.url == row["url"] and source.language == "en"
         assert source.integration == "rss", "plain feeds only: no model calls at ingestion"

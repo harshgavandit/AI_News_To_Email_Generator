@@ -1002,22 +1002,6 @@
     "collection": "Systems and software"
   },
   {
-    "id": "import-ai",
-    "group": "import-ai",
-    "label": "Import AI — Jack Clark",
-    "url": "https://importai.substack.com/feed",
-    "hosts": [
-      "importai.substack.com"
-    ],
-    "topic": "ai",
-    "coverage": "article",
-    "format": "newsletter",
-    "kind": "engineering",
-    "reviewed_at": "2026-11-17",
-    "refresh_minutes": 60,
-    "collection": "AI engineering"
-  },
-  {
     "id": "interconnects",
     "group": "interconnects",
     "label": "Interconnects — Nathan Lambert",
@@ -12002,44 +11986,6 @@
     "require_english": true
   },
   {
-    "id": "thezvi",
-    "group": "thezvi",
-    "label": "Don't Worry About the Vase (Zvi Mowshowitz)",
-    "url": "https://thezvi.substack.com/feed",
-    "hosts": [
-      "thezvi.substack.com"
-    ],
-    "kind": "engineering",
-    "topic": "ai",
-    "coverage": "article",
-    "format": "newsletter",
-    "region": "Global",
-    "language": "en",
-    "refresh_minutes": 180,
-    "collection": "AI engineering",
-    "reviewed_at": "2026-11-22",
-    "require_english": true
-  },
-  {
-    "id": "the-chip-letter",
-    "group": "the-chip-letter",
-    "label": "The Chip Letter",
-    "url": "https://thechipletter.substack.com/feed",
-    "hosts": [
-      "thechipletter.substack.com"
-    ],
-    "kind": "engineering",
-    "topic": "chips",
-    "coverage": "article",
-    "format": "newsletter",
-    "region": "Global",
-    "language": "en",
-    "refresh_minutes": 180,
-    "collection": "Global technology",
-    "reviewed_at": "2026-11-22",
-    "require_english": true
-  },
-  {
     "id": "the-bridge-jp",
     "group": "the-bridge-jp",
     "label": "The Bridge",
@@ -22905,25 +22851,6 @@
     "coverage": "publisher",
     "format": "news",
     "region": "North America",
-    "language": "en",
-    "refresh_minutes": 360,
-    "collection": "Research",
-    "reviewed_at": "2026-12-11",
-    "require_english": true
-  },
-  {
-    "id": "cacm",
-    "group": "cacm",
-    "label": "Communications of the ACM",
-    "url": "https://cacm.acm.org/feed/",
-    "hosts": [
-      "cacm.acm.org"
-    ],
-    "kind": "research",
-    "topic": "research",
-    "coverage": "journal",
-    "format": "news",
-    "region": "Global",
     "language": "en",
     "refresh_minutes": 360,
     "collection": "Research",

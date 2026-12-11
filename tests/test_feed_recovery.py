@@ -130,3 +130,12 @@ def test_publishers_that_deny_access_leave_the_feed_but_rate_limits_do_not(tmp_p
     assert catalog["bbc-tech"]["enabled"] is False and catalog["bbc-tech"]["freshness"] == "paused"
     assert "denies automated access" in catalog["bbc-tech"]["pause_reason"]
     assert ingestion.feed_freshness(list(catalog.values()))["counts"]["enabled"] == 3
+
+
+def test_feeds_that_denied_the_december_11_full_sweep_are_removed():
+    """Run 48803980242 (2,083 checked): these four returned access_denied. Rate limits stay."""
+    for key in ("cacm", "thezvi", "the-chip-letter", "import-ai"):
+        assert key not in BY_ID, key
+    assert BY_ID["jack-clark"].enabled, "Import AI stays covered through Jack Clark's own site"
+    for key in ("netflix-techblog", "razorpay-engineering", "dan-luu"):
+        assert BY_ID[key].enabled, key
