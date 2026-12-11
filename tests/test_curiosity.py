@@ -671,6 +671,7 @@ def test_research_papers_have_source_notes_and_an_ordered_reading_path():
     assert {item["id"] for item in index if item.get("kind") == "papers"} == {
         "landmark-papers", "transformers-reading-path", "ai-foundations-papers", "language-model-papers",
         "distributed-systems-papers", "database-papers", "systems-networking-papers", "software-engineering-papers",
+        "modern-ai-papers", "ai-for-science-papers", "data-and-ml-systems-papers",
     }
     classics = client.get("/api/curiosity/collections/landmark-papers").json()["list"]["cards"]
     assert len(classics) == 10
@@ -1239,3 +1240,23 @@ def test_research_paper_fields_list_their_papers_and_link_to_official_records():
         assert urlsplit(seed["url"]).netloc in official, seed["id"]
     page = client.get("/cards/lamport-time-clocks-paper")
     assert page.status_code == 200 and "dl.acm.org/doi/10.1145/359545.359563" in page.text
+
+
+def test_round_thirteen_seeds_are_reviewed_and_shelved_in_reading_lists():
+    from urllib.parse import urlsplit
+    from app import curiosity
+
+    seeds = curiosity.ROUND_THIRTEEN_SEEDS
+    assert len(seeds) == 34 and len(curiosity.CURATED_CURIOSITY) >= 279
+    for seed in seeds:
+        card = curiosity._card(curiosity.SEEDS_BY_ID[seed["id"]], {})
+        assert card["why_read"] and seed["author"] and urlsplit(seed["url"]).scheme == "https", seed["id"]
+        if seed["kind"] == "research":
+            assert card["format"] == "paper", seed["id"]
+    lists = {ident: cards for ident, _, _, cards, _ in curiosity.COLLECTIONS}
+    shelved = {ident for name in ("resilience-patterns", "data-and-ml-systems-papers", "modern-ai-papers",
+                                  "ai-for-science-papers") for ident in lists[name]}
+    new = {seed["id"] for seed in seeds}
+    # Every new card sits on a reading list except the four standalone software-design essays.
+    assert new - shelved == {"twelve-factor-app", "fowler-microservices", "fowler-strangler-fig", "danluu-files-are-hard"}
+    assert curiosity.card_format(curiosity.SEEDS_BY_ID["aws-queue-backlogs"]) != "postmortem"
