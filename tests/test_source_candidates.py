@@ -453,3 +453,34 @@ def test_round_fourteen_promotes_only_the_english_feeds_that_passed_validation()
     for ident in ("vector-institute", "astralcodexten", "chinatalk", "coupang-engineering", "neon", "addyo"):
         assert ident not in BY_ID, ident
     assert {ident for ident in rows if ident in BY_ID} == set(ids)
+
+
+def test_host_pause_checks_one_feed_per_host_at_a_time(monkeypatch, tmp_path):
+    """Medium rate-limits bursts; --host-pause checks its feeds one by one with a gap between them."""
+    import sys
+    import threading
+    from scripts import check_source_pack
+
+    rows = [{"id": f"pace-{n}", "group": f"pace-{n}", "label": f"Pace {n}", "url": f"https://medium.com/feed/pace-{n}",
+             "hosts": ["medium.com"], "kind": "engineering", "topic": "software", "coverage": "article",
+             "format": "blog", "language": "en"} for n in range(4)]
+    pack = tmp_path / "pack.json"
+    pack.write_text(json.dumps(rows), encoding="utf-8")
+    lock, active, peak, pauses = threading.Lock(), [0], [0], []
+
+    def read_feed(source):
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        with lock:
+            active[0] -= 1
+        return [], {"available": True}
+
+    monkeypatch.setattr(check_source_pack, "read_feed", read_feed)
+    monkeypatch.setattr(check_source_pack.time, "sleep", pauses.append)
+    report = tmp_path / "report.json"
+    monkeypatch.setattr(sys, "argv", ["check", str(pack), "--report", str(report), "--host-pause", "20"])
+    check_source_pack.main()
+    results = json.loads(report.read_text())["results"]
+    assert [row["status"] for row in results] == ["quiet"] * 4
+    assert peak[0] == 1 and pauses == [20.0] * 4

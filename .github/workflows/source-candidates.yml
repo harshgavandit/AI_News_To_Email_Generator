@@ -6,6 +6,10 @@ on:
         description: Candidate pack(s) to check (JSON lists in the repository, comma-separated)
         type: string
         default: docs/research/source-candidates-2026-11-24-round9-real-world.json
+      host_pause:
+        description: Seconds between requests to the same host (0 = normal speed; use 20 or more for Medium)
+        type: string
+        default: '0'
       discover_media:
         description: Find new media feeds through Apple and the YouTube Data API
         type: boolean
@@ -38,8 +42,10 @@ jobs:
       - name: Check every candidate feed
         env:
           PACK: ${{ inputs.pack }}
+          HOST_PAUSE: ${{ inputs.host_pause }}
         run: |
           set -euo pipefail
+          [[ "$HOST_PAUSE" =~ ^[0-9]{1,3}(\.[0-9]+)?$ ]] || { echo '::error::host_pause must be a number of seconds.'; exit 1; }
           if [[ -f reports/media-candidates.json ]]; then PACK=reports/media-candidates.json; fi
           IFS=',' read -ra PACKS <<< "$PACK"
           index=0
@@ -48,7 +54,7 @@ jobs:
             case "$item" in docs/research/*.json|reports/media-candidates.json) ;; *) echo '::error::Each pack must be a JSON file under docs/research/.'; exit 1 ;; esac
             index=$((index + 1))
             # Every pack adds its approved rows to the same promoted.json.
-            uv run python -m scripts.check_source_pack "$item" --report "reports/candidates-$index.json" --promote reports/promoted.json
+            uv run python -m scripts.check_source_pack "$item" --report "reports/candidates-$index.json" --promote reports/promoted.json --host-pause "$HOST_PAUSE"
           done
           jq -s '{checked_at: .[0].checked_at, results: [.[].results[]]}' reports/candidates-*.json > reports/candidates.json
       - name: Summarize results

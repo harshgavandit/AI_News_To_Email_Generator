@@ -468,3 +468,7 @@ Validation run 48801636208 checked 93 candidates: 22 active, 9 quiet and 62 unav
 ### Removed after the 11 December full sweep
 
 Full sweep run 48803980242 checked 2,083 feeds (2,052 healthy) in 18m 38s. Four feeds returned access_denied and were removed under the access-denied rule: Communications of the ACM, Don't Worry About the Vase, The Chip Letter and the Import AI Substack. Import AI is still covered through jack-clark.net. Rate-limited feeds (Netflix and Razorpay on Medium, and others) and Dan Luu's one fetch failure stay in the catalog.
+
+### Paced re-check of rate-limited Medium feeds
+
+In round 14, 20 Medium-hosted feeds were rate-limited (429) because the check reached Medium in a burst. That is not an access denial. The validator now takes `--host-pause` (workflow input `host_pause`): each host is checked one feed at a time, with that many seconds between requests. `source-candidates-2026-12-11-round14-medium-retry.json` holds those 20 feeds for a re-check with `host_pause` set to 20.
