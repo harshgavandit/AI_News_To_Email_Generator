@@ -423,3 +423,15 @@ Each feed was opened in a browser before promotion: HTTP status, parseable RSS/A
 Checked and not added: EurekAlert! (`/rss/technology_engineering.xml` 404), CERN (no working feed URL), Science magazine news (entries carry no dates, so ingestion would drop them), ACM Queue (feed retired, HTTP 410), EleutherAI blog (404), Stanford HAI, Stanford Engineering, Cambridge, Imperial, ETH Zurich, EPFL, Mila and Harvard SEAS (no public RSS found), Instagram Engineering (blog moved, last post 2022), Justine Tunney (site moved). Ars Technica Science and MIT Technology Review topic feeds were not opened in this round.
 
 Production keeps the usual guards: a feed that refuses access (HTTP 401/403) from the sweep runner and has never worked is dropped from fetching automatically; rate limits and outages are retried.
+
+## Round 12 candidates: curated lists and web research (11 December 2026, awaiting validation)
+
+1,748 new candidate feeds in four packs, none already in the catalog (checked by feed URL and by publisher host, and against every earlier pack):
+
+| Pack | Candidates | Where they came from |
+|---|---|---|
+| `source-candidates-2026-12-11-round12-curated.json` | 415 | kilimchoi/engineering-blogs (company engineering blogs), plenaryapp/awesome-rss-feeds (tech, science, programming, startups, Android, Apple, UX), vishalshar/awesome_ML_AI_RSS_feed, mrtouch93/awesome-security-feed, tuan3w/awesome-tech-rss. Podcasts, video channels, marketing, SEO, lifestyle and psychology feeds were removed by hand. |
+| `source-candidates-2026-12-11-round12-web.json` | 118 | Web research in the browser (Feedspot topic rankings for AI, machine learning, cyber security, software engineering, data science, technology, DevOps, semiconductors, quantum computing, space, programming and science), reviewed by hand; tutorial farms and agency blogs left out. |
+| `source-candidates-2026-12-11-round12-hn-blogs-1.json` / `-2.json` | 610 + 605 | outcoldman/hackernews-personal-blogs: personal blogs whose posts reached the Hacker News front page. Only feeds with entries in the last 90 days should be promoted from these two packs. |
+
+Validate them from GitHub's runners with the "Validate candidate sources" workflow, which now accepts several packs at once (comma-separated) and allows 60 minutes. Promote the results with `scripts/promote_sources.py`.

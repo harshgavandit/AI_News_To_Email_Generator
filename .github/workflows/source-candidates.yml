@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       pack:
-        description: Candidate pack to check (JSON list in the repository)
+        description: Candidate pack(s) to check (JSON lists in the repository, comma-separated)
         type: string
         default: docs/research/source-candidates-2026-11-24-round9-real-world.json
       discover_media:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -40,9 +40,17 @@ jobs:
           PACK: ${{ inputs.pack }}
         run: |
           set -euo pipefail
-          case "$PACK" in docs/research/*.json) ;; *) echo '::error::The pack must be a JSON file under docs/research/.'; exit 1 ;; esac
           if [[ -f reports/media-candidates.json ]]; then PACK=reports/media-candidates.json; fi
-          uv run python -m scripts.check_source_pack "$PACK" --report reports/candidates.json --promote reports/promoted.json
+          IFS=',' read -ra PACKS <<< "$PACK"
+          index=0
+          for item in "${PACKS[@]}"; do
+            item="$(echo "$item" | xargs)"
+            case "$item" in docs/research/*.json|reports/media-candidates.json) ;; *) echo '::error::Each pack must be a JSON file under docs/research/.'; exit 1 ;; esac
+            index=$((index + 1))
+            # Every pack adds its approved rows to the same promoted.json.
+            uv run python -m scripts.check_source_pack "$item" --report "reports/candidates-$index.json" --promote reports/promoted.json
+          done
+          jq -s '{checked_at: .[0].checked_at, results: [.[].results[]]}' reports/candidates-*.json > reports/candidates.json
       - name: Summarize results
         if: always()
         run: |
