@@ -464,3 +464,7 @@ Pack: `docs/research/source-candidates-2026-12-11-round13-papers.json`.
 ### Round 14 promotion
 
 Validation run 48801636208 checked 93 candidates: 22 active, 9 quiet and 62 unavailable. All 26 English-verified active and quiet feeds were promoted (ids in `docs/research/round14-promoted-ids.txt`), including Mila, EPFL, Cambridge, Prisma, Redis, dbt, Clerk, WorkOS, PostHog, Resend, Trigger.dev, Import AI and Computer Enhance. Vector Institute returned 403 to GitHub and stays out under the access-denied rule. Five feeds that weren't English-verified were left out: Astral Codex Ten, ChinaTalk, CyberAgent, Groww and Coupang.
+
+### Removed after the 11 December full sweep
+
+Full sweep run 48803980242 checked 2,083 feeds (2,052 healthy) in 18m 38s. Four feeds returned access_denied and were removed under the access-denied rule: Communications of the ACM, Don't Worry About the Vase, The Chip Letter and the Import AI Substack. Import AI is still covered through jack-clark.net. Rate-limited feeds (Netflix and Razorpay on Medium, and others) and Dan Luu's one fetch failure stay in the catalog.
