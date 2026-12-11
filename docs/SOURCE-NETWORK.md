@@ -460,3 +460,7 @@ Pack: `docs/research/source-candidates-2026-12-11-round13-papers.json`.
 - `source-candidates-2026-12-11-round14-labs.json`: Mila, Vector Institute, EPFL and Cambridge. Their news pages don't link a feed, but each has a working RSS feed (checked in a browser). EPFL and Cambridge cover the whole university, so they are `tech_only`.
 - Labs left out: MIT CSAIL and Oxford return 403, and Inria shows a bot challenge (access-denied rule). Stanford HAI, ETH Zurich, the Alan Turing Institute and UCL have no feed. Their pages have no machine-readable publish date, and a sitemap `lastmod` is not a publish date, so neither rule-based reader can index them honestly.
 - Next: run **Validate candidate sources** with both packs, then promote the active and quiet English feeds.
+
+### Round 14 promotion
+
+Validation run 48801636208 checked 93 candidates: 22 active, 9 quiet and 62 unavailable. All 26 English-verified active and quiet feeds were promoted (ids in `docs/research/round14-promoted-ids.txt`), including Mila, EPFL, Cambridge, Prisma, Redis, dbt, Clerk, WorkOS, PostHog, Resend, Trigger.dev, Import AI and Computer Enhance. Vector Institute returned 403 to GitHub and stays out under the access-denied rule. Five feeds that weren't English-verified were left out: Astral Codex Ten, ChinaTalk, CyberAgent, Groww and Coupang.
