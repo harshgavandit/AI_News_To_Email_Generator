@@ -225,11 +225,27 @@ OPENALEX_TOP_VENUES = {
 }
 
 
+# A third, additive query (2026-12-11): more AI, NLP, vision, retrieval, software-engineering,
+# architecture, HPC, distributed-systems, networking, security, data, HCI and graphics venues.
+# Ids were looked up in the OpenAlex sources API; none repeats a venue above.
+OPENALEX_MORE_VENUES = {
+    "S4210191458": "AAAI", "S4306419999": "IJCAI", "S4363608991": "EMNLP", "S4363608774": "NAACL",
+    "S4363607764": "ICCV", "S4363608773": "SIGIR", "S4363608885": "WSDM", "S7407086088": "RecSys",
+    "S4220650826": "ICSE", "S4363608883": "ESEC/FSE", "S4363608212": "ASE", "S7407085879": "ISSTA",
+    "S7407086669": "ASPLOS", "S4393916863": "ISCA", "S4210171338": "MICRO", "S4210184388": "HPCA",
+    "S4393918247": "CGO", "S4306417578": "PPoPP", "S4363608557": "SC", "S7407086807": "PODC",
+    "S4306421247": "HotOS", "S7407088165": "SoCC", "S4393917465": "DSN", "S4363608994": "MobiCom",
+    "S7407087996": "IMC", "S4306420590": "NDSS", "S4210210321": "ICDE", "S7407087746": "UIST",
+    "S7407086393": "SIGGRAPH",
+}
+VENUE_QUERIES = {"openalex-top-venues": OPENALEX_TOP_VENUES, "openalex-more-venues": OPENALEX_MORE_VENUES}
+
+
 def openalex_filter(source, now):
-    if source.id == "openalex-top-venues":
+    if source.id in VENUE_QUERIES:
         # Venues publish in batches (proceedings, issues), so look back further than the daily query.
         start = (now.date() - timedelta(days=60)).isoformat()
-        scope = "primary_location.source.id:" + "|".join(OPENALEX_TOP_VENUES)
+        scope = "primary_location.source.id:" + "|".join(VENUE_QUERIES[source.id])
     else:
         start = (now.date() - timedelta(days=21)).isoformat()
         scope = "primary_topic.field.id:17"

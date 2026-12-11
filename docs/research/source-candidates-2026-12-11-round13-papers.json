@@ -1,0 +1,655 @@
+[
+  {
+    "id": "arxiv-cs-cc",
+    "group": "arxiv-cs-cc",
+    "label": "arXiv Computational Complexity",
+    "url": "https://rss.arxiv.org/rss/cs.CC",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-cg",
+    "group": "arxiv-cs-cg",
+    "label": "arXiv Computational Geometry",
+    "url": "https://rss.arxiv.org/rss/cs.CG",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-dl",
+    "group": "arxiv-cs-dl",
+    "label": "arXiv Digital Libraries",
+    "url": "https://rss.arxiv.org/rss/cs.DL",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-dm",
+    "group": "arxiv-cs-dm",
+    "label": "arXiv Discrete Mathematics",
+    "url": "https://rss.arxiv.org/rss/cs.DM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-et",
+    "group": "arxiv-cs-et",
+    "label": "arXiv Emerging Technologies",
+    "url": "https://rss.arxiv.org/rss/cs.ET",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-fl",
+    "group": "arxiv-cs-fl",
+    "label": "arXiv Formal Languages and Automata",
+    "url": "https://rss.arxiv.org/rss/cs.FL",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-gt",
+    "group": "arxiv-cs-gt",
+    "label": "arXiv Computer Science and Game Theory",
+    "url": "https://rss.arxiv.org/rss/cs.GT",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-it",
+    "group": "arxiv-cs-it",
+    "label": "arXiv Information Theory",
+    "url": "https://rss.arxiv.org/rss/cs.IT",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-lo",
+    "group": "arxiv-cs-lo",
+    "label": "arXiv Logic in Computer Science",
+    "url": "https://rss.arxiv.org/rss/cs.LO",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-mm",
+    "group": "arxiv-cs-mm",
+    "label": "arXiv Multimedia",
+    "url": "https://rss.arxiv.org/rss/cs.MM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-ms",
+    "group": "arxiv-cs-ms",
+    "label": "arXiv Mathematical Software",
+    "url": "https://rss.arxiv.org/rss/cs.MS",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-na",
+    "group": "arxiv-cs-na",
+    "label": "arXiv Numerical Analysis",
+    "url": "https://rss.arxiv.org/rss/cs.NA",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-sc",
+    "group": "arxiv-cs-sc",
+    "label": "arXiv Symbolic Computation",
+    "url": "https://rss.arxiv.org/rss/cs.SC",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-sd",
+    "group": "arxiv-cs-sd",
+    "label": "arXiv Sound",
+    "url": "https://rss.arxiv.org/rss/cs.SD",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cs-si",
+    "group": "arxiv-cs-si",
+    "label": "arXiv Social and Information Networks",
+    "url": "https://rss.arxiv.org/rss/cs.SI",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-eess-sp",
+    "group": "arxiv-eess-sp",
+    "label": "arXiv Signal Processing",
+    "url": "https://rss.arxiv.org/rss/eess.SP",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-eess-as",
+    "group": "arxiv-eess-as",
+    "label": "arXiv Audio and Speech Processing",
+    "url": "https://rss.arxiv.org/rss/eess.AS",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-eess-iv",
+    "group": "arxiv-eess-iv",
+    "label": "arXiv Image and Video Processing",
+    "url": "https://rss.arxiv.org/rss/eess.IV",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-physics-app-ph",
+    "group": "arxiv-physics-app-ph",
+    "label": "arXiv Applied Physics",
+    "url": "https://rss.arxiv.org/rss/physics.app-ph",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-cond-mat-mtrl-sci",
+    "group": "arxiv-cond-mat-mtrl-sci",
+    "label": "arXiv Materials Science",
+    "url": "https://rss.arxiv.org/rss/cond-mat.mtrl-sci",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-math-oc",
+    "group": "arxiv-math-oc",
+    "label": "arXiv Optimization and Control",
+    "url": "https://rss.arxiv.org/rss/math.OC",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-q-bio-qm",
+    "group": "arxiv-q-bio-qm",
+    "label": "arXiv Quantitative Methods (Biology)",
+    "url": "https://rss.arxiv.org/rss/q-bio.QM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-physics-comp-ph",
+    "group": "arxiv-physics-comp-ph",
+    "label": "arXiv Computational Physics",
+    "url": "https://rss.arxiv.org/rss/physics.comp-ph",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "arxiv-astro-ph-im",
+    "group": "arxiv-astro-ph-im",
+    "label": "arXiv Astronomy Instrumentation and Methods",
+    "url": "https://rss.arxiv.org/rss/astro-ph.IM",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11"
+  },
+  {
+    "id": "crossref-acm-tocs",
+    "group": "crossref",
+    "label": "ACM Transactions on Computer Systems — Crossref",
+    "url": "https://api.crossref.org/journals/0734-2071/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tosem",
+    "group": "crossref",
+    "label": "ACM Transactions on Software Engineering and Methodology — Crossref",
+    "url": "https://api.crossref.org/journals/1049-331X/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-toplas",
+    "group": "crossref",
+    "label": "ACM Transactions on Programming Languages and Systems — Crossref",
+    "url": "https://api.crossref.org/journals/0164-0925/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-pacmpl",
+    "group": "crossref",
+    "label": "Proceedings of the ACM on Programming Languages — Crossref",
+    "url": "https://api.crossref.org/journals/2475-1421/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-pvldb",
+    "group": "crossref",
+    "label": "Proceedings of the VLDB Endowment — Crossref",
+    "url": "https://api.crossref.org/journals/2150-8097/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-vldb-journal",
+    "group": "crossref",
+    "label": "The VLDB Journal — Crossref",
+    "url": "https://api.crossref.org/journals/1066-8888/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tods",
+    "group": "crossref",
+    "label": "ACM Transactions on Database Systems — Crossref",
+    "url": "https://api.crossref.org/journals/0362-5915/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tops",
+    "group": "crossref",
+    "label": "ACM Transactions on Privacy and Security — Crossref",
+    "url": "https://api.crossref.org/journals/2471-2566/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-taco",
+    "group": "crossref",
+    "label": "ACM Transactions on Architecture and Code Optimization — Crossref",
+    "url": "https://api.crossref.org/journals/1544-3566/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tos",
+    "group": "crossref",
+    "label": "ACM Transactions on Storage — Crossref",
+    "url": "https://api.crossref.org/journals/1553-3077/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-tist",
+    "group": "crossref",
+    "label": "ACM Transactions on Intelligent Systems and Technology — Crossref",
+    "url": "https://api.crossref.org/journals/2157-6904/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-acm-queue",
+    "group": "crossref",
+    "label": "ACM Queue — Crossref",
+    "url": "https://api.crossref.org/journals/1542-7730/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  },
+  {
+    "id": "crossref-nature-computational-science",
+    "group": "crossref",
+    "label": "Nature Computational Science — Crossref",
+    "url": "https://api.crossref.org/journals/2662-8457/works?rows=30&sort=published&order=desc",
+    "hosts": [
+      "doi.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "integration": "crossref-api",
+    "refresh_minutes": 120,
+    "reviewed_at": "2026-12-11",
+    "collection": "Research"
+  }
+]

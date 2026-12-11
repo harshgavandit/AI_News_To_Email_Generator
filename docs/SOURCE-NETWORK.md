@@ -442,3 +442,14 @@ Validate them from GitHub's runners with the "Validate candidate sources" workfl
 - six feeds were then left out by hand: two hosting companies, two tutorial or agency sites, a travel blog and a design agency.
 
 Two promoted ids were renamed because earlier packs had used them for other URLs: `techradar-news` and `vinted-engineering-blog`. Test: `test_round_twelve_promotes_the_feeds_that_passed_validation`. After the next full sweep, check that the GitHub sweep still finishes inside its budget with about 2,100 sources.
+
+## Round 13 — research papers (2026-12-11)
+
+Added on top of the existing paper sources; no existing query was changed and no paper is filtered out.
+
+- **24 more arXiv lists** (cs.CC, cs.CG, cs.DL, cs.DM, cs.ET, cs.FL, cs.GT, cs.IT, cs.LO, cs.MM, cs.MS, cs.NA, cs.SC, cs.SD, cs.SI, eess.SP, eess.AS, eess.IV, physics.app-ph, cond-mat.mtrl-sci, math.OC, q-bio.QM, physics.comp-ph, astro-ph.IM). Each returned entries when checked. cs.GL and cs.OH were left out (empty).
+- **13 Crossref journals**: ACM TOCS, TOSEM, TOPLAS, PACMPL, PVLDB, VLDB Journal, TODS, TOPS, TACO, TOS, TIST, ACM Queue, Nature Computational Science. Each had day-dated journal articles from the last 90 days. IEEE journals on Crossref were left out: their records carry month-only dates, which the reader rightly skips.
+- **`openalex-more-venues`**: a third OpenAlex query for 29 conferences not in `openalex-top-venues` (AAAI, IJCAI, EMNLP, NAACL, ICCV, SIGIR, WSDM, RecSys, ICSE, FSE, ASE, ISSTA, ASPLOS, ISCA, MICRO, HPCA, CGO, PPoPP, SC, PODC, HotOS, SoCC, DSN, MobiCom, IMC, NDSS, ICDE, UIST, SIGGRAPH). It covers the last 60 days (776 works when checked), and it is headline-only, so no model-written summaries.
+- IEEE Xplore and Semantic Scholar stay off until their API keys are active.
+
+Pack: `docs/research/source-candidates-2026-12-11-round13-papers.json`.
