@@ -1,5 +1,4 @@
-// Shows a thank-you after a coffee: on return from PayPal or a Razorpay page (?thanks=1),
-// or when a reader who paid by UPI QR says so. Nothing is sent anywhere.
+// Shows a thank-you after a payment return or when a UPI reader says they paid.
 const dialog = document.getElementById("coffee-thanks");
 const paid = document.getElementById("coffee-paid");
 const close = document.getElementById("coffee-thanks-close");
@@ -25,7 +24,7 @@ if (dialog) {
 paid?.addEventListener("click", () => showThanks(paid));
 
 const params = new URLSearchParams(location.search);
-if (params.has("thanks")) {
+if (dialog && params.has("thanks")) {
   params.delete("thanks");
   const query = params.toString();
   history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);

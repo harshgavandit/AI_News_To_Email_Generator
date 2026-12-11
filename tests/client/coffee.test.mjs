@@ -17,11 +17,12 @@ test('every page with site tools and a footer offers the coffee page', () => {
   }
 });
 
-test('the coffee page offers Razorpay for India and PayPal elsewhere in new tabs', () => {
+test('the coffee page links to the Informa AI supporter profile and PayPal in new tabs', () => {
   const doc = page('coffee.html');
   assert.equal(doc.querySelector('h1').textContent, 'Buy me a coffee');
   const links = [...doc.querySelectorAll('.support-option a.button')];
-  assert.deepEqual(links.map(link => link.href), ['https://razorpay.me/@InformaAI', 'https://www.paypal.com/ncp/payment/92VZLYSUUTHXJ']);
+  assert.deepEqual(links.map(link => link.href), ['https://buymeacoffee.com/informaai', 'https://www.paypal.com/ncp/payment/92VZLYSUUTHXJ']);
+  assert.ok(links[0].classList.contains('primary'));
   for (const link of links) {
     assert.match(link.href, /^https:\/\//);
     assert.equal(link.target, '_blank');
@@ -85,7 +86,7 @@ test('returning from a payment page shows the thank-you once and cleans the addr
   assert.equal(dialog.hasAttribute('open'), false);
 });
 
-test('a reader who paid by UPI QR can open the thank-you themselves', async () => {
+test('the UPI thank-you stays closed until the reader opens it', async () => {
   const window = await coffeeWindow('https://getinformdaily.com/coffee.html');
   const dialog = window.document.getElementById('coffee-thanks');
   assert.equal(dialog.hasAttribute('open'), false);
