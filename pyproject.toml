@@ -25,6 +25,9 @@ dependencies = [
     "uvicorn>=0.34,<1",
     "mcp==1.30.0",
     "langgraph==1.2.25",
+    # These versions replace the vulnerable orjson dependency with meteorjson.
+    "langgraph-sdk>=0.4.16,<0.5",
+    "langsmith>=0.16.12,<1",
 ]
 
 [dependency-groups]
