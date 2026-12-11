@@ -22477,5 +22477,667 @@
     "collection": "Global technology",
     "reviewed_at": "2026-12-09",
     "require_english": true
+  },
+  {
+    "id": "phys-org-physics",
+    "group": "phys-org",
+    "label": "Phys.org Physics",
+    "url": "https://phys.org/rss-feed/physics-news/",
+    "hosts": [
+      "phys.org"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "phys-org-space",
+    "group": "phys-org",
+    "label": "Phys.org Space",
+    "url": "https://phys.org/rss-feed/space-news/",
+    "hosts": [
+      "phys.org"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "techxplore-latest",
+    "group": "techxplore-latest",
+    "label": "Tech Xplore",
+    "url": "https://techxplore.com/rss-feed/",
+    "hosts": [
+      "techxplore.com"
+    ],
+    "kind": "news",
+    "topic": "industry",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Global technology",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "scientific-american",
+    "group": "scientific-american",
+    "label": "Scientific American",
+    "url": "https://www.scientificamerican.com/platform/syndication/rss/",
+    "hosts": [
+      "scientificamerican.com",
+      "www.scientificamerican.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "conversation-science",
+    "group": "conversation-science",
+    "label": "The Conversation Science",
+    "url": "https://theconversation.com/topics/science-1256/articles.atom",
+    "hosts": [
+      "theconversation.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 180,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "nasa-news-releases",
+    "group": "nasa-news-releases",
+    "label": "NASA News Releases",
+    "url": "https://www.nasa.gov/news-release/feed/",
+    "hosts": [
+      "nasa.gov",
+      "www.nasa.gov"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "publisher",
+    "format": "news",
+    "region": "North America",
+    "language": "en",
+    "refresh_minutes": 180,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "esa-science",
+    "group": "esa-science",
+    "label": "ESA Space Science",
+    "url": "https://www.esa.int/rss/science.rss",
+    "hosts": [
+      "esa.int",
+      "www.esa.int"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "publisher",
+    "format": "news",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 180,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "knowable-magazine",
+    "group": "knowable-magazine",
+    "label": "Knowable Magazine",
+    "url": "https://knowablemagazine.org/rss",
+    "hosts": [
+      "knowablemagazine.org"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "nautilus",
+    "group": "nautilus",
+    "label": "Nautilus",
+    "url": "https://nautil.us/feed",
+    "hosts": [
+      "nautil.us"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "physics-world",
+    "group": "physics-world",
+    "label": "Physics World",
+    "url": "https://physicsworld.com/feed/",
+    "hosts": [
+      "physicsworld.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Europe",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "aps-physics-magazine",
+    "group": "aps-physics-magazine",
+    "label": "APS Physics Magazine",
+    "url": "https://feeds.aps.org/rss/recent/physics.xml",
+    "hosts": [
+      "link.aps.org",
+      "physics.aps.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "quanta-magazine",
+    "group": "quanta-magazine",
+    "label": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/feed/",
+    "hosts": [
+      "quantamagazine.org",
+      "www.quantamagazine.org"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "nature-news",
+    "group": "nature-news",
+    "label": "Nature",
+    "url": "https://www.nature.com/nature.rss",
+    "hosts": [
+      "nature.com",
+      "www.nature.com"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 180,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "nature-quantum-physics",
+    "group": "nature-quantum-physics",
+    "label": "Nature Portfolio Quantum Physics",
+    "url": "https://www.nature.com/subjects/quantum-physics.rss",
+    "hosts": [
+      "nature.com",
+      "www.nature.com"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "science-news",
+    "group": "science-news",
+    "label": "Science News",
+    "url": "https://www.sciencenews.org/feed",
+    "hosts": [
+      "sciencenews.org",
+      "www.sciencenews.org"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "sciencedaily-technology",
+    "group": "sciencedaily",
+    "label": "ScienceDaily Top Technology",
+    "url": "https://www.sciencedaily.com/rss/top/technology.xml",
+    "hosts": [
+      "sciencedaily.com",
+      "www.sciencedaily.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "sciencedaily-science",
+    "group": "sciencedaily",
+    "label": "ScienceDaily Top Science",
+    "url": "https://www.sciencedaily.com/rss/top/science.xml",
+    "hosts": [
+      "sciencedaily.com",
+      "www.sciencedaily.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "space-com",
+    "group": "space-com",
+    "label": "Space.com",
+    "url": "https://www.space.com/feeds.xml",
+    "hosts": [
+      "space.com",
+      "www.space.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 60,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "mit-news-computing",
+    "group": "mit-news",
+    "label": "MIT News Computing",
+    "url": "https://news.mit.edu/rss/topic/computers",
+    "hosts": [
+      "news.mit.edu"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "publisher",
+    "format": "news",
+    "region": "North America",
+    "language": "en",
+    "refresh_minutes": 180,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "mit-news-quantum",
+    "group": "mit-news",
+    "label": "MIT News Quantum Computing",
+    "url": "https://news.mit.edu/rss/topic/quantum-computing",
+    "hosts": [
+      "news.mit.edu"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "publisher",
+    "format": "news",
+    "region": "North America",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "caltech-news",
+    "group": "caltech-news",
+    "label": "Caltech News",
+    "url": "https://www.caltech.edu/about/news/rss",
+    "hosts": [
+      "caltech.edu",
+      "www.caltech.edu"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "publisher",
+    "format": "news",
+    "region": "North America",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "berkeley-news",
+    "group": "berkeley-news",
+    "label": "UC Berkeley News",
+    "url": "https://news.berkeley.edu/feed/",
+    "hosts": [
+      "news.berkeley.edu",
+      "physics.berkeley.edu",
+      "engineering.berkeley.edu",
+      "eecs.berkeley.edu"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "publisher",
+    "format": "news",
+    "region": "North America",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "cacm",
+    "group": "cacm",
+    "label": "Communications of the ACM",
+    "url": "https://cacm.acm.org/feed/",
+    "hosts": [
+      "cacm.acm.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "epoch-ai",
+    "group": "epoch-ai",
+    "label": "Epoch AI",
+    "url": "https://epoch.ai/atom.xml",
+    "hosts": [
+      "epoch.ai"
+    ],
+    "kind": "research",
+    "topic": "ai",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "spotify-research",
+    "group": "spotify-research",
+    "label": "Spotify Research",
+    "url": "https://research.atspotify.com/feed",
+    "hosts": [
+      "research.atspotify.com"
+    ],
+    "kind": "research",
+    "topic": "ai",
+    "coverage": "publisher",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "arxiv-quant-ph",
+    "group": "arxiv-quant-ph",
+    "label": "arXiv Quantum Physics",
+    "url": "https://rss.arxiv.org/rss/quant-ph",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "arxiv-cs-gr",
+    "group": "arxiv-cs-gr",
+    "label": "arXiv Graphics",
+    "url": "https://rss.arxiv.org/rss/cs.GR",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "arxiv-cs-cy",
+    "group": "arxiv-cs-cy",
+    "label": "arXiv Computers and Society",
+    "url": "https://rss.arxiv.org/rss/cs.CY",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "arxiv-eess-sy",
+    "group": "arxiv-eess-sy",
+    "label": "arXiv Systems and Control",
+    "url": "https://rss.arxiv.org/rss/eess.SY",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "arxiv-cs-pf",
+    "group": "arxiv-cs-pf",
+    "label": "arXiv Performance",
+    "url": "https://rss.arxiv.org/rss/cs.PF",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "arxiv-cs-ce",
+    "group": "arxiv-cs-ce",
+    "label": "arXiv Computational Engineering",
+    "url": "https://rss.arxiv.org/rss/cs.CE",
+    "hosts": [
+      "arxiv.org"
+    ],
+    "topic": "research",
+    "region": "Global",
+    "language": "en",
+    "format": "paper",
+    "coverage": "preprint",
+    "kind": "research",
+    "collection": "Research",
+    "article_paths": [],
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "dan-luu",
+    "group": "dan-luu",
+    "label": "Dan Luu",
+    "url": "https://danluu.com/atom.xml",
+    "hosts": [
+      "danluu.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Systems and software",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "fabien-sanglard",
+    "group": "fabien-sanglard",
+    "label": "Fabien Sanglard",
+    "url": "https://fabiensanglard.net/rss.xml",
+    "hosts": [
+      "fabiensanglard.net",
+      "www.fabiensanglard.net"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Systems and software",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
+  },
+  {
+    "id": "phil-eaton",
+    "group": "phil-eaton",
+    "label": "Phil Eaton",
+    "url": "https://notes.eatonphil.com/rss.xml",
+    "hosts": [
+      "notes.eatonphil.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Systems and software",
+    "reviewed_at": "2026-12-11",
+    "require_english": true
   }
 ]

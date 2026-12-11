@@ -237,6 +237,12 @@ def retried_in_round_nine():
 def retried_in_round_ten():
     """Indian engineering blogs re-checked in round ten with feed URLs that moved (Swiggy, Zepto) or recovered (Groww)."""
     with open("docs/research/source-candidates-2026-11-24-round10-india.json", encoding="utf-8") as handle:
+        return {row["id"] for row in json.load(handle)} | retried_in_round_eleven()
+
+
+def retried_in_round_eleven():
+    """Round eleven (science and research, 2026-12-11) re-checked Dan Luu and Epoch AI; Epoch's feed moved to /atom.xml."""
+    with open("docs/research/source-candidates-2026-12-11-round11-science.json", encoding="utf-8") as handle:
         return {row["id"] for row in json.load(handle)}
 
 
@@ -379,3 +385,26 @@ def test_recorded_moves_match_the_catalog():
     current = {source.id: source.url for source in DEFAULT_SOURCES}
     for ident, url in moved_urls().items():
         assert current[ident] == url, ident
+
+
+def test_science_and_research_pack_2026_12_11_is_promoted_without_duplicates():
+    """Round 11: science reporting, universities, research institutes, arXiv lists and independent
+    engineering writing. Each feed was opened in a browser on 11 December (status, parseable
+    entries, recent dates and the hosts its links use) before promotion."""
+    from app import curiosity
+
+    with open("docs/research/source-candidates-2026-12-11-round11-science.json", encoding="utf-8") as handle:
+        pack = json.load(handle)
+    assert len(pack) == 34
+    by_id = {source.id: source for source in DEFAULT_SOURCES}
+    for row in pack:
+        source = by_id[row["id"]]
+        assert source.enabled and source.url == row["url"] and source.language == "en"
+        assert source.integration == "rss", "plain feeds only: no model calls at ingestion"
+    others = [source.url.rstrip("/") for source in DEFAULT_SOURCES if source.id not in {row["id"] for row in pack}]
+    assert not {row["url"].rstrip("/") for row in pack} & set(others), "no feed is fetched twice"
+    # Research and engineering feeds from this round can surface as Curiosity Cards.
+    candidates = set(curiosity._candidate_sources())
+    assert {"dan-luu", "fabien-sanglard", "phil-eaton", "epoch-ai", "spotify-research"} <= candidates
+    # Science magazines are reporting; they appear in the news feed, not as engineering cards.
+    assert "scientific-american" not in candidates
