@@ -424,7 +424,7 @@ Checked and not added: EurekAlert! (`/rss/technology_engineering.xml` 404), CERN
 
 Production keeps the usual guards: a feed that refuses access (HTTP 401/403) from the sweep runner and has never worked is dropped from fetching automatically; rate limits and outages are retried.
 
-## Round 12 candidates: curated lists and web research (11 December 2026, awaiting validation)
+## Round 12: curated lists and web research (11 December 2026)
 
 1,748 new candidate feeds in four packs, none already in the catalog (checked by feed URL and by publisher host, and against every earlier pack):
 
@@ -435,3 +435,10 @@ Production keeps the usual guards: a feed that refuses access (HTTP 401/403) fro
 | `source-candidates-2026-12-11-round12-hn-blogs-1.json` / `-2.json` | 610 + 605 | outcoldman/hackernews-personal-blogs: personal blogs whose posts reached the Hacker News front page. Only feeds with entries in the last 90 days should be promoted from these two packs. |
 
 Validate them from GitHub's runners with the "Validate candidate sources" workflow, which now accepts several packs at once (comma-separated) and allows 60 minutes. Promote the results with `scripts/promote_sources.py`.
+
+**Validation and promotion.** GitHub run 48792189089 (Validate candidate sources, all four packs, 5 min 36 s) found 536 active, 687 quiet and 525 unavailable feeds; 1,040 were English-verified and promotable. Promoted: 624 (enabled sources 1,452 → 2,076), listed in `docs/research/round12-promoted-ids.txt`:
+- every active or quiet, English-verified feed from the curated and web packs;
+- from the two Hacker News personal-blog packs, only feeds with entries in the last 90 days (299), so dormant personal blogs are not added;
+- six feeds were then left out by hand: two hosting companies, two tutorial or agency sites, a travel blog and a design agency.
+
+Two promoted ids were renamed because earlier packs had used them for other URLs: `techradar-news` and `vinted-engineering-blog`. Test: `test_round_twelve_promotes_the_feeds_that_passed_validation`. After the next full sweep, check that the GitHub sweep still finishes inside its budget with about 2,100 sources.

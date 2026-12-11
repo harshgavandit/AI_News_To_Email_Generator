@@ -408,3 +408,28 @@ def test_science_and_research_pack_2026_12_11_is_promoted_without_duplicates():
     assert {"dan-luu", "fabien-sanglard", "phil-eaton", "epoch-ai", "spotify-research"} <= candidates
     # Science magazines are reporting; they appear in the news feed, not as engineering cards.
     assert "scientific-american" not in candidates
+
+
+def test_round_twelve_promotes_the_feeds_that_passed_validation():
+    """Round 12 (2026-12-11): 1,748 candidates checked by GitHub run 48792189089. Promoted: every
+    active or quiet, English-verified feed from the curated and web packs, and only the active ones
+    (entries in the last 90 days) from the two Hacker News personal-blog packs; six hosting,
+    tutorial and travel feeds were then left out by hand."""
+    with open("docs/research/round12-promoted-ids.txt", encoding="utf-8") as handle:
+        promoted_ids = [line.strip() for line in handle if line.strip()]
+    packs = {}
+    for name in ("curated", "web", "hn-blogs-1", "hn-blogs-2"):
+        with open(f"docs/research/source-candidates-2026-12-11-round12-{name}.json", encoding="utf-8") as handle:
+            for row in json.load(handle):
+                packs[row["id"]] = row
+    by_id = {source.id: source for source in DEFAULT_SOURCES}
+    assert len(promoted_ids) == len(set(promoted_ids)) == 624
+    for ident in promoted_ids:
+        source = by_id[ident]
+        assert source.enabled and source.url == packs[ident]["url"] and source.integration == "rss"
+    left_out = {"rosehosting", "hostinger", "thecrazyprogrammer", "toptal", "shielddigitaldesign", "digitalnomadder-micro"}
+    assert not left_out & by_id.keys()
+    # Nothing else from round 12 reached the catalog, and no new feed duplicates an existing one.
+    assert {ident for ident in packs if ident in by_id} == set(promoted_ids)
+    others = {source.url.rstrip("/") for source in DEFAULT_SOURCES if source.id not in packs}
+    assert not {packs[ident]["url"].rstrip("/") for ident in promoted_ids} & others

@@ -1294,8 +1294,8 @@
     "reviewed_at": "2026-12-11"
   },
   {
-    "id": "techradar",
-    "group": "techradar",
+    "id": "techradar-news",
+    "group": "techradar-news",
     "label": "TechRadar",
     "url": "https://www.techradar.com/feeds.xml",
     "hosts": [

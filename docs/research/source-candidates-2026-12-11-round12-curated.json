@@ -2275,8 +2275,8 @@
     "reviewed_at": "2026-12-11"
   },
   {
-    "id": "vinted-engineering",
-    "group": "vinted-engineering",
+    "id": "vinted-engineering-blog",
+    "group": "vinted-engineering-blog",
     "label": "Vinted",
     "url": "https://vinted.engineering//atom.xml",
     "hosts": [
