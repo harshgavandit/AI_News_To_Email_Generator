@@ -64,7 +64,7 @@ def test_feed_only_recovery_never_starts_morning_mail(monkeypatch):
 
 
 def test_runner_explains_an_unusable_database_without_printing_the_url(monkeypatch, capsys):
-    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeout
 
     url = "postgresql://user:secret@db.example/news"
     monkeypatch.setenv("NEWS_DATABASE_URL", url)
@@ -84,6 +84,14 @@ def test_runner_explains_an_unusable_database_without_printing_the_url(monkeypat
     monkeypatch.setattr(run_publisher_sweep, "sweep", unreachable)
     assert run_publisher_sweep.main(["--run", "priority"]) == 1
     assert "Could not connect" in capsys.readouterr().out
+
+    def exhausted(kind, budget):
+        raise PoolTimeout(url)
+
+    monkeypatch.setattr(run_publisher_sweep, "sweep", exhausted)
+    assert run_publisher_sweep.main(["--run", "full"]) == 1
+    out = capsys.readouterr().out
+    assert "Timed out waiting for a database connection" in out and "secret@" not in out
 
 
 def test_workflow_runs_the_sweep_in_the_runner_not_on_vercel():

@@ -52,8 +52,8 @@ from app.web_digest import build_digest
 from app.world_edition import build_world, select_world
 from app.services.email import send_email
 from app.ingestion import (PRIORITY_SOURCE_IDS, PRIORITY_WINDOW, SWEEP_CATCHUP, SWEEP_INTERVAL, SWEEP_WINDOW,
-                           feed_freshness, latest_priority_check, latest_sweep, public_source_catalog, refresh_sources,
-                           source_catalog, sweep_plan)
+                           claimed_sweep_plan, feed_freshness, latest_priority_check, latest_sweep,
+                           public_source_catalog, refresh_sources, source_catalog)
 from app.headlines import HEADLINE_HOURS, build_headlines, frontpage_signals
 from app.briefing import build_briefing
 from app.article_summary import article_summary
@@ -1280,11 +1280,8 @@ def run_sweep(*, source=None, source_ids=None, owner=False, expected_slot=None, 
             raise HTTPException(429, "A feed refresh is already running.")
         return {"status": "already_started"}
     try:
-        slot = scheduled.isoformat(timespec="minutes")
         before = store.source_state(include_archive=False)
-        attempts = store.feed_attempts(slot)
-        pending, deferred = sweep_plan(before, scheduled, now, attempts=attempts, source_ids=source_ids,
-                                       host_backoffs=store.feed_host_backoffs(now.timestamp()))
+        pending, deferred, recoverable, interrupted = claimed_sweep_plan(store, before, scheduled, now, source_ids)
         after, remaining = before, pending
         if pending:
             # Vercel's scheduled run and its continuations work against a time budget; GitHub's
@@ -1293,12 +1290,10 @@ def run_sweep(*, source=None, source_ids=None, owner=False, expected_slot=None, 
             refresh_sources(store, source, source_ids=pending, scheduled=scheduled,
                             maximum=None if budgeted else 64,
                             deadline=time.monotonic() + SWEEP_RUN_SECONDS if budgeted else None,
-                            window=window, state=before)
+                            window=window, state=before, recovery_ids=recoverable)
             after = store.source_state(include_archive=False)
-            attempts = store.feed_attempts(slot)
             now = datetime.now(timezone.utc)
-            remaining, deferred = sweep_plan(after, scheduled, now, attempts=attempts, source_ids=source_ids,
-                                             host_backoffs=store.feed_host_backoffs(now.timestamp()))
+            remaining, deferred, _, interrupted = claimed_sweep_plan(store, after, scheduled, now, source_ids)
 
         checked = {ident for ident in pending if (after.get(ident, {}).get("checked") or 0) >= scheduled.timestamp()}
         if checked and not remaining and not owner and full_sweep:
@@ -1312,8 +1307,6 @@ def run_sweep(*, source=None, source_ids=None, owner=False, expected_slot=None, 
                   "healthy": sum(after[ident]["available"] is True for ident in checked), "failures": failures,
                   "remaining": len(remaining), "deferred": len(deferred)}
         if not remaining or now >= closes or expected_slot is not None:
-            interrupted = {ident for ident in attempts if (source_ids is None or ident in source_ids)
-                           and (after.get(ident, {}).get("checked") or 0) < scheduled.timestamp()}
             result["unconfirmed"] = sorted(interrupted)
             if remaining:
                 result["unfinished"] = sorted(remaining)

@@ -20,7 +20,7 @@ import sys
 import time
 
 from fastapi import HTTPException
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeout
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("publisher_sweep")
@@ -132,6 +132,9 @@ def recheck(ids):
 
 def database_error(error):
     """A one-line workflow annotation for a database the runner cannot use; the URL is never printed."""
+    if isinstance(error, PoolTimeout):
+        return ("::error::Timed out waiting for a database connection. The next sweep run can resume "
+                "from the recorded checks.")
     text = str(error).lower()
     if "exceeded the quota" in text or "upgrade your plan" in text:
         return ("::error::The database in the NEWS_DATABASE_URL repository secret has used up its plan quota. "
@@ -174,13 +177,13 @@ def main(argv=None):
     if args.recheck:
         try:
             return recheck(args.recheck)
-        except OperationalError as error:
+        except (OperationalError, PoolTimeout) as error:
             print(database_error(error))
             return 1
     wait_for_slot(args.run)
     try:
         summary = sweep(args.run, args.budget_minutes * 60)
-    except OperationalError as error:
+    except (OperationalError, PoolTimeout) as error:
         print(database_error(error))
         return 1
     logger.info("Sweep finished: status=%s checked=%s healthy=%s remaining=%s batches=%s", summary["status"],
