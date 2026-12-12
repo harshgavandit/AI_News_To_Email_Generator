@@ -103,6 +103,19 @@ def sweep_plan(state, scheduled, now, *, attempts=(), source_ids=None, host_back
     return pending.keys() - deferred.keys(), deferred
 
 
+def claimed_sweep_plan(store, state, scheduled, now, source_ids):
+    slot = scheduled.isoformat(timespec="minutes")
+    attempts = store.feed_attempts(slot)
+    interrupted = {ident for ident in attempts if (source_ids is None or ident in source_ids)
+                   and (state.get(ident, {}).get("checked") or 0) < scheduled.timestamp()}
+    # The caller holds the refresh lease. Use the same retry allowance as a transient
+    # publisher failure when an earlier worker left a claim without a stored result.
+    recoverable = interrupted - store.feed_attempts(slot + ":retry") if interrupted else set()
+    pending, deferred = sweep_plan(state, scheduled, now, attempts=attempts - recoverable,
+                                   source_ids=source_ids, host_backoffs=store.feed_host_backoffs(now.timestamp()))
+    return pending, deferred, recoverable & pending, interrupted - deferred.keys()
+
+
 def refresh_plan(state, *, only=None, source_ids=None, maximum=None, now=None, per_host=12):
     now = now or datetime.now(UTC).timestamp()
     candidates = [source for source in DEFAULT_SOURCES if (only is None or source.id == only)
@@ -172,7 +185,7 @@ def next_source(pending, running, limit=host_limit):
 
 
 def refresh_sources(store, only=None, *, source_ids=None, maximum=None, scheduled=None, deadline=None,
-                    window=SWEEP_WINDOW, state=None):
+                    window=SWEEP_WINDOW, state=None, recovery_ids=()):
     if state is None:
         state = store.source_state(include_archive=False)
     now = datetime.now(UTC).timestamp()
@@ -180,12 +193,16 @@ def refresh_sources(store, only=None, *, source_ids=None, maximum=None, schedule
     conditional_ids = [feed.id for feed in active if feed.integration in CONDITIONAL_INTEGRATIONS]
     validators = store.current_feed_validators(source_ids=conditional_ids) if conditional_ids and only is None else {}
     host_backoffs = store.feed_host_backoffs(now) if scheduled is not None else {}
+    claim_lock = threading.Lock()
 
     def claim(source_id, retry=False):
         slot = scheduled.isoformat(timespec="minutes") + (":retry" if retry else "")
-        return (scheduled <= datetime.now(UTC) < scheduled + window
-                and (deadline is None or time.monotonic() < deadline)
-                and store.claim_feed_check(source_id, slot))
+        # Only one feed worker needs a database connection for a claim at a time.
+        # The lock is released before fetching, so publisher concurrency is unchanged.
+        with claim_lock:
+            return (scheduled <= datetime.now(UTC) < scheduled + window
+                    and (deadline is None or time.monotonic() < deadline)
+                    and store.claim_feed_check(source_id, slot))
 
     # A host earns its larger allowance only after a healthy response in this run, so
     # a rate-limited publisher still sees at most HOST_WORKERS requests before backoff.
@@ -197,7 +214,7 @@ def refresh_sources(store, only=None, *, source_ids=None, maximum=None, schedule
     with ThreadPoolExecutor(max_workers=FEED_WORKERS) as pool:
         futures, hosts = {}, Counter()
         pending = [(source, feed_host(source)) for source in active]
-        retried = set()
+        retried = set(recovery_ids)
         while pending or futures:
             # Keep a congested publisher from tying up all workers for unrelated hosts.
             if deadline is not None and time.monotonic() >= deadline:

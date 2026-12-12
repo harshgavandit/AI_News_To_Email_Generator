@@ -372,16 +372,49 @@ def test_publisher_backoff_skips_evening_and_recovers_the_next_morning(archive, 
     assert len(calls) == 2
 
 
-def test_interrupted_claim_survives_restart_and_recovers_in_the_next_sweep(archive, monkeypatch, daily_clock):
+def test_interrupted_claim_recovers_once_in_the_same_sweep(archive, monkeypatch, daily_clock):
     store, client = archive
-    source = BY_ID["bbc-tech"]
-    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", (source,))
+    source, completed = BY_ID["bbc-tech"], BY_ID["the-verge"]
+    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", (source, completed))
     morning = MORNING.isoformat(timespec="minutes")
     daily_clock(MORNING)
     assert store.claim_feed_check(source.id, morning)
+    assert store.claim_feed_check(completed.id, morning)
+    store.ingest(completed.id, [], True)
     restarted = launch_store.Store(str(store.engine.url))
     monkeypatch.setattr(server, "get_store", lambda: restarted)
     assert not restarted.claim_feed_check(source.id, morning)
+    fetched = []
+    monkeypatch.setattr(ingestion, "read_feed", lambda feed, **kwargs: (fetched.append(feed.id) or [], {"available": True}))
+    lease = store.claim_refresh()
+    assert client.get(SWEEP, headers=JOB_HEADERS).json()["status"] == "already_started"
+    assert not fetched
+    store.finish_refresh(lease)
+    backoff = MORNING + timedelta(minutes=10)
+    store.defer_feed_host(ingestion.feed_host(source), backoff.timestamp())
+    result = client.get(SWEEP, headers=JOB_HEADERS).json()
+    assert result["checked"] == 0 and result["deferred"] == 1 and not result["unconfirmed"]
+    assert not fetched
+    daily_clock(backoff)
+    from scripts import run_publisher_sweep
+
+    result = run_publisher_sweep.sweep("full", 600)
+    assert result["checked"] == result["healthy"] == 1
+    assert result["remaining"] == 0 and not result["unconfirmed"]
+    assert run_publisher_sweep.outcome("full", result) == 0
+    assert store.feed_attempts(morning + ":retry") == {source.id}
+    assert client.get(SWEEP, headers=JOB_HEADERS).json()["status"] == "complete"
+    assert fetched == [source.id]
+
+
+def test_a_second_interruption_waits_for_the_next_sweep(archive, monkeypatch, daily_clock):
+    store, client = archive
+    source = BY_ID["bbc-tech"]
+    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", (source,))
+    daily_clock(MORNING)
+    morning = MORNING.isoformat(timespec="minutes")
+    assert store.claim_feed_check(source.id, morning)
+    assert store.claim_feed_check(source.id, morning + ":retry")
     fetched = []
     monkeypatch.setattr(ingestion, "read_feed", lambda feed, **kwargs: (fetched.append(feed.id) or [], {"available": True}))
     result = client.get(SWEEP, headers=JOB_HEADERS).json()
@@ -390,6 +423,40 @@ def test_interrupted_claim_survives_restart_and_recovers_in_the_next_sweep(archi
     daily_clock(EVENING)
     assert client.get(SWEEP, headers=JOB_HEADERS).json()["healthy"] == 1
     assert fetched == [source.id]
+
+
+def test_parallel_feed_checks_fit_the_production_pool_size(research_database, monkeypatch, daily_clock):
+    import time
+
+    from sqlalchemy import create_engine, event
+
+    store = launch_store.Store(research_database)
+    store.migrate()
+    monkeypatch.setattr(server, "get_store", lambda: store)
+    sources = tuple(source for source in ingestion.DEFAULT_SOURCES
+                    if source.enabled and source.integration == "rss")
+    by_host = {ingestion.feed_host(source): source for source in sources}
+    feeds = tuple(by_host.values())[:ingestion.FEED_WORKERS]
+    assert len(feeds) == ingestion.FEED_WORKERS
+    monkeypatch.setattr(ingestion, "DEFAULT_SOURCES", feeds)
+    daily_clock(MORNING)
+    store.engine.dispose()
+    engine = create_engine(research_database, pool_size=2, max_overflow=1, pool_timeout=0.05)
+    monkeypatch.setattr(store, "engine", engine)
+    assert store.claim_feed_check(feeds[0].id, MORNING.isoformat(timespec="minutes"))
+
+    def slow_claim(_conn, _cursor, statement, _parameters, _context, _executemany):
+        if statement.startswith("INSERT INTO brief_limits"):
+            time.sleep(0.1)
+
+    event.listen(engine, "before_cursor_execute", slow_claim)
+    monkeypatch.setattr(ingestion, "read_feed", lambda *_args, **_kwargs: ([], {"available": True}))
+    try:
+        result = server.run_sweep(continuation=True)
+        assert result["checked"] == result["healthy"] == len(feeds)
+        assert result["remaining"] == 0 and not result["unconfirmed"]
+    finally:
+        engine.dispose()
 
 
 def test_explicit_host_rate_limit_stops_queued_feeds_and_survives_a_new_runner(archive, monkeypatch, daily_clock):
