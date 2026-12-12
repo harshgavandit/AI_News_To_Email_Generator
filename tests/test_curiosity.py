@@ -1260,3 +1260,23 @@ def test_round_thirteen_seeds_are_reviewed_and_shelved_in_reading_lists():
     # Every new card sits on a reading list except the four standalone software-design essays.
     assert new - shelved == {"twelve-factor-app", "fowler-microservices", "fowler-strangler-fig", "danluu-files-are-hard"}
     assert curiosity.card_format(curiosity.SEEDS_BY_ID["aws-queue-backlogs"]) != "postmortem"
+
+
+def test_round_fifteen_postmortems_and_case_studies_are_reviewed_and_shelved():
+    from urllib.parse import urlsplit
+    from app import curiosity
+
+    seeds = curiosity.ROUND_FIFTEEN_SEEDS
+    assert len(seeds) == 26 and len(curiosity.CURATED_CURIOSITY) >= 305
+    for seed in seeds:
+        card = curiosity._card(curiosity.SEEDS_BY_ID[seed["id"]], {})
+        assert card["why_read"] and card["problems"] and urlsplit(seed["url"]).scheme == "https", seed["id"]
+    lists = {ident: cards for ident, _, _, cards, _ in curiosity.COLLECTIONS}
+    outages = lists["outages-that-taught-the-industry"]
+    assert len(outages) == 7 and all(curiosity.card_format(curiosity.SEEDS_BY_ID[i]) == "postmortem" for i in outages)
+    assert all("outages" in curiosity.card_problems(curiosity.SEEDS_BY_ID[i]) for i in outages)
+    shelved = {i for name in ("outages-that-taught-the-industry", "keeping-failures-small", "making-it-faster")
+               for i in lists[name]}
+    assert {seed["id"] for seed in seeds} - shelved == {
+        "meta-instagram-explore-scaling", "tailscale-how-nat-traversal-works", "discord-billions-of-messages",
+        "figma-livegraph", "netflix-graphql-federation"}
