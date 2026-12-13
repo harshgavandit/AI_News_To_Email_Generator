@@ -507,3 +507,27 @@ def test_paced_medium_retry_promotes_the_fourteen_feeds_that_answered():
     for ident in ("duolingo", "flutter", "gusto-engineering", "klaviyo-engineering", "the-atlantic-engineering",
                   "wealthfront-engineering"):
         assert ident not in BY_ID, ident
+
+
+def test_round_sixteen_promotes_the_reviewed_feeds_that_passed_validation():
+    """Round 16 (2026-12-13): 826 candidates checked by GitHub run 49113177957. Promoted: curated
+    science, journal, university and engineering feeds that worked, and only active English feeds
+    from the community lists, after leaving out tutorials, vendor marketing and hosting blogs."""
+    with open("docs/research/round16-promoted-ids.txt", encoding="utf-8") as handle:
+        promoted_ids = [line.strip() for line in handle if line.strip()]
+    packs = {}
+    for name in ("curated", "lists-1", "lists-2"):
+        with open(f"docs/research/source-candidates-2026-12-13-round16-{name}.json", encoding="utf-8") as handle:
+            for row in json.load(handle):
+                packs[row["id"]] = row
+    by_id = {source.id: source for source in DEFAULT_SOURCES}
+    assert len(promoted_ids) == len(set(promoted_ids)) == 96
+    for ident in promoted_ids:
+        source = by_id[ident]
+        assert source.enabled and source.url == packs[ident]["url"] and source.integration == "rss"
+        assert source.require_english
+    left_out = {"hacker-news-2", "lifehacker", "toptal", "hostinger", "rosehosting", "kali-linux-tutorials",
+                "threatcluster-ransomware", "vulners-com-rss-feed", "inc-com"}
+    assert not left_out & by_id.keys()
+    others = {source.url.rstrip("/") for source in DEFAULT_SOURCES if source.id not in packs}
+    assert not {packs[ident]["url"].rstrip("/") for ident in promoted_ids} & others
