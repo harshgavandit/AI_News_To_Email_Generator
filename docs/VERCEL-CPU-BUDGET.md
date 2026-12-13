@@ -49,6 +49,8 @@ query strings). Each deployment empties the CDN cache, so avoid unnecessary prod
 | Cold starts import only what most requests need | `mcp` loads on the first `/mcp` request (`LazyMCPTransport`); `langsmith` loads inside the agent that uses it; `langgraph` inside the watch agent |
 | Browser verification runs only on draft submission | BotID Basic loads when a reader submits an AI watch draft. Its Node function runs only for verification and never reads the archive or calls a model. |
 | No scheduled model calls | `docs/AI-USAGE.md`; `tests/test_research.py::test_hourly_job_makes_no_model_calls_beyond_the_search_index` |
+| Crawlers never start a function on server-only paths | `vercel.json` redirects known crawler user agents on `/mcp` and `/.well-known/*`, and AI and SEO crawlers on `/api/*`, to `/robots.txt` at the edge (search engines keep `/api/*` for rendering); `tests/test_security_controls.py` |
+| Card pages stay cached until the next release | `/cards/*` and `/sitemap-cards.xml` send `s-maxage` of a year; each deployment clears the CDN |
 | The homepage science shelf adds no request | `discoveries` is built into the GitHub `home-overview-v1` snapshot and served from the CDN with the rest of `/api/home/overview`; `tests/test_snapshots.py` |
 | Support checkout runs on the payment provider | `/coffee.html` links to the hosted Buy Me a Coffee page and serves a static UPI QR. Existing PayPal and Razorpay webhooks verify provider notifications and send emails without storing payment records. |
 
@@ -85,3 +87,7 @@ query strings). Each deployment empties the CDN cache, so avoid unnecessary prod
 - If a day goes over budget, look first for a new request on the homepage, an expired or missing CDN header,
   a deployment (it clears the cache), or crawler traffic on many distinct URLs. Vercel Firewall can block or
   challenge abusive bots.
+
+## Measured 13 December 2026
+
+Vercel Observability, last 12 hours: 282 function invocations, 23 s of Active CPU (about 46 s a day, roughly 24 minutes a month for this project). `/mcp` and its OAuth discovery path were the largest single source (115 requests, none cacheable), almost all from PerplexityBot, which ignores the `Disallow: /mcp` in robots.txt. The crawler redirects above move those requests to the CDN. Card pages (about 70 requests) were the next largest; they are long-tail URLs that each crawler fetches once, so the longer CDN lifetime helps only on repeat visits.
