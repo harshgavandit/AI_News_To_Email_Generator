@@ -531,3 +531,21 @@ def test_round_sixteen_promotes_the_reviewed_feeds_that_passed_validation():
     assert not left_out & by_id.keys()
     others = {source.url.rstrip("/") for source in DEFAULT_SOURCES if source.id not in packs}
     assert not {packs[ident]["url"].rstrip("/") for ident in promoted_ids} & others
+
+
+def test_round_seventeen_promotes_the_science_feeds_with_article_hosts():
+    """Round 17 (2026-12-14), run 49121543533: science feeds whose entries link to another host pass once the
+    article hosts are listed. Futurity was added after a manual language review."""
+    with open("docs/research/round17-promoted-ids.txt", encoding="utf-8") as handle:
+        promoted_ids = [line.strip() for line in handle if line.strip()]
+    with open("docs/research/source-candidates-2026-12-14-round17-science-fixes.json", encoding="utf-8") as handle:
+        pack = {row["id"]: row for row in json.load(handle)}
+    by_id = {source.id: source for source in DEFAULT_SOURCES}
+    assert len(promoted_ids) == len(set(promoted_ids)) == 14 and "futurity-r17" in promoted_ids
+    for ident in promoted_ids:
+        source = by_id[ident]
+        assert source.url == pack[ident]["url"] and set(source.hosts) == set(pack[ident]["hosts"]), ident
+        assert source.require_english, ident
+    assert {"bbc.co.uk", "bbc.com"} <= set(by_id["bbc-science-environment-r17"].hosts)
+    assert {"journals.aps.org"} <= set(by_id["physical-review-letters-r17"].hosts)
+    assert not {"astrobites-r17", "the-daily-wtf-r17", "krasia-r17"} & by_id.keys()
