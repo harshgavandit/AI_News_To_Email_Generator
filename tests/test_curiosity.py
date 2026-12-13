@@ -1311,3 +1311,19 @@ def test_round_seventeen_india_scale_cards_are_reviewed_and_shelved():
         assert urlsplit(seed["url"]).scheme == "https" and seed["published_at"], seed["id"]
     lists = {ident: cards for ident, _, _, cards, _ in curiosity.COLLECTIONS}
     assert {seed["id"] for seed in seeds} <= set(lists["built-for-india-scale"])
+
+
+def test_requested_ai_papers_are_all_in_the_research_papers_section():
+    """The ten papers from the owner's list (14 Dec): six already there, four added on top."""
+    from app import curiosity
+
+    by_url = {card["url"]: card for card in curiosity.CURATED_CURIOSITY}
+    for arxiv in ("1701.06538", "1508.07909", "1503.02531", "2201.11903", "2010.11929", "2103.00020", "1702.08734",
+                  "2203.02155"):
+        card = by_url[f"https://arxiv.org/abs/{arxiv}"]
+        assert curiosity.card_format(card) == "paper", arxiv
+    assert "attention-is-all-you-need" in curiosity.SEEDS_BY_ID and "bert-original-paper" in curiosity.SEEDS_BY_ID
+    lists = {ident: cards for ident, _, _, cards, _ in curiosity.COLLECTIONS}
+    assert {"subword-units-bpe-paper", "knowledge-distillation-paper"} <= set(lists["ai-foundations-papers"])
+    assert "sparsely-gated-moe-paper" in lists["modern-ai-papers"]
+    assert "faiss-billion-scale-search-paper" in lists["data-and-ml-systems-papers"]

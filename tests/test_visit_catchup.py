@@ -169,7 +169,7 @@ def test_evidence_is_bounded_and_collapses_event_alternates_and_canonical_links(
         if offset == 0:
             expected_event = event_id
         assert event_id == expected_event
-    for i, feed in enumerate(("wired", "techcrunch", "9to5google", "the-verge", "tech-eu", "bbc-tech", "scmp-tech", "itnews-au")):
+    for i, feed in enumerate(("wired", "techcrunch", "9to5google", "the-verge", "sifted", "bbc-tech", "scmp-tech", "itnews-au")):
         publish(store, f"other-{i}", f"Cloud security policy released for region {i}", hours=12, feed=feed)
     evidence = client.post(ENDPOINT, json={}).json()["evidence"]
     assert len(evidence) == visit_catchup.EVIDENCE_LIMIT

@@ -11933,25 +11933,6 @@
     "require_english": true
   },
   {
-    "id": "the-bridge-jp",
-    "group": "the-bridge-jp",
-    "label": "The Bridge",
-    "url": "https://thebridge.jp/en/feed",
-    "hosts": [
-      "thebridge.jp"
-    ],
-    "kind": "news",
-    "topic": "startups",
-    "coverage": "reporting",
-    "format": "news",
-    "region": "Asia",
-    "language": "en",
-    "refresh_minutes": 0,
-    "collection": "Global technology",
-    "reviewed_at": "2026-11-22",
-    "require_english": true
-  },
-  {
     "id": "tailwind-blog",
     "group": "tailwind-blog",
     "label": "Tailwind CSS Blog",

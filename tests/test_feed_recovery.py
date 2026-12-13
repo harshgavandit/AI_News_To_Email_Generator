@@ -147,6 +147,12 @@ def test_feeds_denied_for_days_are_removed_after_the_december_13_sweep():
     for key in ("kdnuggets", "arcticstartup", "dataquest-india", "doordash-engineering", "india-pib-technology",
                 "techfundingnews", "rcr-wireless", "horizon3-ai-attack-research"):
         assert key not in BY_ID, key
-    for key in ("indian-express-tech", "tech-eu", "electronics-weekly", "the-bridge-jp", "finextra", "gizmochina",
-                "it-brief-australia", "it-brief-new-zealand"):
+    for key in ("electronics-weekly", "finextra", "gizmochina", "it-brief-australia", "it-brief-new-zealand"):
         assert BY_ID[key].enabled, key
+
+
+def test_feeds_refused_again_in_the_december_13_evening_sweep_are_removed():
+    """Healthy at 08:00 IST, then refused on the 14:00 light check and again in the 20:00 full sweep (run #477)."""
+    for key in ("indian-express-tech", "tech-eu", "the-bridge-jp"):
+        assert key not in BY_ID, key
+    assert BY_ID["theprint-tech"].enabled, "refused once at 20:00 after working that afternoon; watched"

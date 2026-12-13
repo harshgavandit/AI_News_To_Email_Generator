@@ -2247,6 +2247,35 @@ ROUND_SEVENTEEN_SEEDS = (
 )
 CURATED_CURIOSITY = CURATED_CURIOSITY + ROUND_SEVENTEEN_SEEDS
 
+# Four requested AI papers (2026-12-14). Each arXiv page was opened in a browser; descriptions are hand-written.
+REQUESTED_AI_PAPER_SEEDS = (
+    _seed("sparsely-gated-moe-paper", "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+          "https://arxiv.org/abs/1701.06538", "arXiv", "Google", 2017,
+          "A learned gate sends each input to a few of thousands of expert subnetworks, so model capacity grows enormously while the compute per example stays small. The authors test it on language modelling and translation.",
+          ("Mixture of experts", "Scaling", "Language models"), 20, None, kind="research",
+          authors="Noam Shazeer and co-authors", publisher_detail="ICLR research paper · arXiv version",
+          why="The idea behind Switch Transformers and many of today’s largest models."),
+    _seed("subword-units-bpe-paper", "Neural Machine Translation of Rare Words with Subword Units",
+          "https://arxiv.org/abs/1508.07909", "arXiv", "University of Edinburgh", 2015,
+          "The authors split words into smaller pieces learned with byte-pair encoding, so a translation model can handle rare and unseen words with a fixed vocabulary. It improved translation of rare words without a word dictionary.",
+          ("Tokenization", "Byte-pair encoding", "Machine translation"), 15, None, kind="research",
+          authors="Rico Sennrich · Barry Haddow · Alexandra Birch", publisher_detail="ACL research paper · arXiv version",
+          why="Byte-pair encoding became the way most language models split text into tokens."),
+    _seed("knowledge-distillation-paper", "Distilling the Knowledge in a Neural Network",
+          "https://arxiv.org/abs/1503.02531", "arXiv", "Google", 2015,
+          "A small model is trained to match the softened output probabilities of a large model or an ensemble, keeping much of its accuracy at a fraction of the cost. The authors show it on speech recognition and image tasks.",
+          ("Knowledge distillation", "Model compression", "Deep learning"), 12, None, kind="research",
+          authors="Geoffrey Hinton · Oriol Vinyals · Jeff Dean", publisher_detail="NIPS workshop paper · arXiv version",
+          why="Distillation is how many small, fast models today learn from much larger ones."),
+    _seed("faiss-billion-scale-search-paper", "Billion-scale similarity search with GPUs",
+          "https://arxiv.org/abs/1702.08734", "arXiv", "Facebook AI Research", 2017,
+          "The authors show how to run nearest-neighbour search over billions of vectors on GPUs, with a fast k-selection algorithm and compressed vectors. The work became the open-source FAISS library.",
+          ("Vector search", "GPUs", "Nearest neighbours"), 18, None, kind="research",
+          authors="Jeff Johnson · Matthijs Douze · Hervé Jégou", publisher_detail="IEEE Transactions on Big Data · arXiv version",
+          why="The engine behind much of the vector search used in retrieval-augmented AI systems."),
+)
+CURATED_CURIOSITY = CURATED_CURIOSITY + REQUESTED_AI_PAPER_SEEDS
+
 # Reviewed themes where keyword evidence alone would mislabel a classic.
 for _ident, _themes in {
     "google-mapreduce": ("distributed-systems", "cloud"),
@@ -3409,9 +3438,11 @@ COLLECTIONS = (
       "flashattention-original-paper"), ()),
     ("ai-foundations-papers", "Deep learning foundations",
      "The papers that made deep learning work: the network that won ImageNet, word vectors, sequence models, "
-     "and the training methods (Adam, dropout, batch normalization) still used in every model.",
+     "the training methods (Adam, dropout, batch normalization) still used in every model, subword tokens and "
+     "distillation.",
      ("alexnet-imagenet-paper", "word2vec-paper", "seq2seq-paper", "dropout-paper", "adam-optimizer-paper",
-      "batch-normalization-paper", "generative-adversarial-networks-paper", "resnet-original-paper"), ()),
+      "batch-normalization-paper", "generative-adversarial-networks-paper", "resnet-original-paper",
+      "subword-units-bpe-paper", "knowledge-distillation-paper"), ()),
     ("language-model-papers", "How large language models got here",
      "From the Transformer to today's assistants: pretraining, scale, compute-optimal training, instruction "
      "tuning, step-by-step prompting, retrieval and cheap fine-tuning.",
@@ -3577,14 +3608,15 @@ COLLECTIONS = (
       "google-sre-postmortem-culture", "cap-twelve-years-later"), ("outages",)),
     ("data-and-ml-systems-papers", "Data and ML systems",
      "The systems that process data at scale: in-memory datasets that became Spark, columnar queries, graph "
-     "processing, photo storage, global authorization and the TensorFlow runtime, plus two fault-tolerance classics.",
+     "processing, photo storage, global authorization, the TensorFlow runtime and GPU vector search, plus two "
+     "fault-tolerance classics.",
      ("spark-rdd-paper", "google-dremel-paper", "google-pregel-paper", "facebook-haystack-paper",
       "google-zanzibar-paper", "tensorflow-osdi-paper", "chandy-lamport-snapshots-paper",
-      "byzantine-generals-paper"), ()),
+      "byzantine-generals-paper", "faiss-billion-scale-search-paper"), ()),
     ("modern-ai-papers", "Modern AI research",
      "The ideas behind today\u2019s models: diffusion, image\u2013text models, vision transformers, mixture of "
      "experts, agents that reason and use tools, preference tuning, AI feedback and faster decoding.",
-     ("ddpm-diffusion-paper", "clip-paper", "vision-transformer-paper", "switch-transformer-paper",
+     ("ddpm-diffusion-paper", "clip-paper", "vision-transformer-paper", "sparsely-gated-moe-paper", "switch-transformer-paper",
       "react-agents-paper", "toolformer-paper", "dpo-paper", "constitutional-ai-paper", "speculative-decoding-paper"), ()),
     ("ai-for-science-papers", "AI that changed a field",
      "Landmark results where learning systems beat experts or solved open problems: Atari, Go, protein folding, "

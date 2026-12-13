@@ -507,3 +507,7 @@ Round 16 showed why BBC Science, NPR Science, PRL, PRX and PRX Quantum returned 
 Validation run [49121543533](https://github.com/harshgavandit/AI_News_To_Email_Generator/actions/runs/49121543533) checked 20 feeds. Thirteen passed and were promoted (10 active and three quiet), including BBC Science & Environment, NPR Science, Physical Review Letters, Physical Review X and PRX Quantum. The approved IDs are in `docs/research/round17-promoted-ids.txt`. Futurity did not pass the English-language check, and six feeds were unavailable.
 
 Futurity (`futurity-r17`) passed the round 17 check (10 recent entries) but the language detector did not confirm it, so it was held back. A reviewer read the feed: it is an English university-research news service, so it was added on 14 December. Like every promoted article feed it sets `require_english`, so any non-English entry would still be dropped at ingestion.
+
+### Removed after the 13 December evening sweep
+
+The 20:00 IST full sweep (run #477) checked 2,139 feeds: 2,114 healthy, none left over, refresh step 14m 5s. Finextra, Gizmochina, IT Brief Australia, IT Brief New Zealand and Electronics Weekly were healthy again and stay. Indian Express Technology, Tech.eu and The Bridge were refused on the 14:00 light check and again in this full sweep, so they were removed. ThePrint Tech was refused once after working that afternoon and is watched.
