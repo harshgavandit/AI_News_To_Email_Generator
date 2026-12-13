@@ -3025,25 +3025,6 @@
     "collection": "AI engineering"
   },
   {
-    "id": "techfundingnews",
-    "group": "techfundingnews",
-    "label": "Tech Funding News",
-    "url": "https://techfundingnews.com/feed/",
-    "hosts": [
-      "techfundingnews.com"
-    ],
-    "region": "Europe",
-    "language": "en",
-    "kind": "news",
-    "coverage": "reporting",
-    "format": "news",
-    "topic": "startups",
-    "tech_only": false,
-    "refresh_minutes": 15,
-    "reviewed_at": "2026-11-17",
-    "collection": "Global technology"
-  },
-  {
     "id": "technext",
     "group": "technext",
     "label": "Technext",
@@ -5602,25 +5583,6 @@
     "language": "en",
     "refresh_minutes": 120,
     "collection": "Systems and software",
-    "reviewed_at": "2026-11-21",
-    "require_english": true
-  },
-  {
-    "id": "kdnuggets",
-    "group": "kdnuggets",
-    "label": "KDnuggets",
-    "url": "https://www.kdnuggets.com/feed",
-    "hosts": [
-      "kdnuggets.com"
-    ],
-    "kind": "news",
-    "topic": "ai",
-    "coverage": "reporting",
-    "format": "news",
-    "region": "Global",
-    "language": "en",
-    "refresh_minutes": 0,
-    "collection": "Global technology",
     "reviewed_at": "2026-11-21",
     "require_english": true
   },
@@ -9636,25 +9598,6 @@
     "url": "https://www.lightreading.com/rss.xml",
     "hosts": [
       "lightreading.com"
-    ],
-    "kind": "news",
-    "topic": "industry",
-    "coverage": "reporting",
-    "format": "news",
-    "region": "Global",
-    "language": "en",
-    "refresh_minutes": 0,
-    "collection": "Global technology",
-    "reviewed_at": "2026-11-21",
-    "require_english": true
-  },
-  {
-    "id": "rcr-wireless",
-    "group": "rcr-wireless",
-    "label": "RCR Wireless News",
-    "url": "https://www.rcrwireless.com/feed",
-    "hosts": [
-      "rcrwireless.com"
     ],
     "kind": "news",
     "topic": "industry",
@@ -16984,26 +16927,6 @@
     "require_english": true
   },
   {
-    "id": "arcticstartup",
-    "group": "arcticstartup",
-    "label": "ArcticStartup",
-    "url": "https://arcticstartup.com/feed/",
-    "hosts": [
-      "arcticstartup.com",
-      "www.arcticstartup.com"
-    ],
-    "kind": "news",
-    "topic": "startups",
-    "coverage": "reporting",
-    "format": "news",
-    "region": "Europe",
-    "language": "en",
-    "refresh_minutes": 60,
-    "collection": "Global technology",
-    "reviewed_at": "2026-11-23",
-    "require_english": true
-  },
-  {
     "id": "auth0-blog",
     "group": "auth0-blog",
     "label": "Auth0 Blog",
@@ -17571,26 +17494,6 @@
     "hosts": [
       "chainguard.dev",
       "www.chainguard.dev"
-    ],
-    "kind": "engineering",
-    "topic": "security",
-    "coverage": "publisher",
-    "format": "blog",
-    "region": "Global",
-    "language": "en",
-    "refresh_minutes": 360,
-    "collection": "Security",
-    "reviewed_at": "2026-11-23",
-    "require_english": true
-  },
-  {
-    "id": "horizon3-ai-attack-research",
-    "group": "horizon3-ai-attack-research",
-    "label": "Horizon3.ai Attack Research",
-    "url": "https://horizon3.ai/category/attack-research/feed/",
-    "hosts": [
-      "horizon3.ai",
-      "www.horizon3.ai"
     ],
     "kind": "engineering",
     "topic": "security",
@@ -19936,26 +19839,6 @@
     "require_english": true
   },
   {
-    "id": "dataquest-india",
-    "group": "dataquest-india",
-    "label": "Dataquest India",
-    "url": "https://www.dqindia.com/rss",
-    "hosts": [
-      "dqindia.com",
-      "www.dqindia.com"
-    ],
-    "kind": "news",
-    "topic": "industry",
-    "coverage": "reporting",
-    "format": "news",
-    "region": "India",
-    "language": "en",
-    "refresh_minutes": 60,
-    "collection": "Global technology",
-    "reviewed_at": "2026-11-23",
-    "require_english": true
-  },
-  {
     "id": "digitimes-asia",
     "group": "digitimes-asia",
     "label": "DIGITIMES Asia",
@@ -21924,25 +21807,6 @@
     "url": "https://blog.cloudflare.com/tag/post-mortem/rss/",
     "hosts": [
       "blog.cloudflare.com"
-    ],
-    "topic": "software",
-    "format": "blog",
-    "coverage": "publisher",
-    "kind": "engineering",
-    "refresh_minutes": 360,
-    "collection": "Real-world engineering",
-    "language": "en",
-    "region": "Global",
-    "reviewed_at": "2026-11-24",
-    "require_english": true
-  },
-  {
-    "id": "doordash-engineering",
-    "group": "doordash-engineering",
-    "label": "DoorDash Engineering",
-    "url": "https://careersatdoordash.com/blog/category/engineering/feed/",
-    "hosts": [
-      "careersatdoordash.com"
     ],
     "topic": "software",
     "format": "blog",

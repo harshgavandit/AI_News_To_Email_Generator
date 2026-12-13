@@ -139,3 +139,14 @@ def test_feeds_that_denied_the_december_11_full_sweep_are_removed():
     assert BY_ID["jack-clark"].enabled, "Import AI stays covered through Jack Clark's own site"
     for key in ("netflix-techblog", "razorpay-engineering", "dan-luu"):
         assert BY_ID[key].enabled, key
+
+
+def test_feeds_denied_for_days_are_removed_after_the_december_13_sweep():
+    """Production state on 13 December: five feeds never fetched and were paused, three were refused for 9-12 days.
+    Feeds refused only once, or only on a light check after a healthy sweep, are kept and watched."""
+    for key in ("kdnuggets", "arcticstartup", "dataquest-india", "doordash-engineering", "india-pib-technology",
+                "techfundingnews", "rcr-wireless", "horizon3-ai-attack-research"):
+        assert key not in BY_ID, key
+    for key in ("indian-express-tech", "tech-eu", "electronics-weekly", "the-bridge-jp", "finextra", "gizmochina",
+                "it-brief-australia", "it-brief-new-zealand"):
+        assert BY_ID[key].enabled, key

@@ -1279,7 +1279,7 @@ CURATED_CURIOSITY: tuple[dict, ...] = (
           "https://careersatdoordash.com/blog/building-a-gigascale-ml-feature-store-with-redis/", "DoorDash Engineering",
           "DoorDash", 2020,
           "DoorDash’s Redis feature store, holding billions of records for model inference, was close to running out of capacity. After benchmarking five key-value stores, the team kept Redis and changed how features are stored, with string hashing, protocol buffers and Snappy compression, tripling capacity and cutting Redis latency by 38%.",
-          ("Redis", "Feature store", "Machine learning", "Compression"), 14, "doordash-engineering", published="2020-11-19",
+          ("Redis", "Feature store", "Machine learning", "Compression"), 14, None, published="2020-11-19",
           authors="Arbaz Khan · Zohaib Sibte Hassan", publisher_detail="DoorDash engineering blog",
           why="A data-layout fix that beat a database migration.",
           question="How do you fit billions of ML features in Redis?", themes=("databases", "ai", "performance")),
