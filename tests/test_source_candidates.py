@@ -5,6 +5,12 @@ import pytest
 from app.sources import BY_ID, DEFAULT_SOURCES, Source, validate_source
 from scripts import promote_sources
 
+# Promoted once, then removed when production showed they refuse access (see docs/SOURCE-NETWORK.md).
+REMOVED_FOR_ACCESS_DENIED = frozenset({
+    "kdnuggets", "arcticstartup", "dataquest-india", "doordash-engineering", "techfundingnews", "rcr-wireless",
+    "horizon3-ai-attack-research",
+})
+
 PACK = "docs/research/source-candidates-2026-11-21.json"
 
 
@@ -167,7 +173,7 @@ def test_global_pack_2026_11_22_is_valid_and_its_checked_feeds_are_promoted():
     # DoorDash was removed on November 23: it denies automated access (HTTP 403) from production.
     assert "doordash-blog" not in promoted
     for row in pack:
-        assert (row["id"] in checked) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in checked - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == repaired.get(row["id"], row["url"])
 
@@ -180,7 +186,7 @@ def test_discovered_pack_2026_11_23_promotes_exactly_the_validated_feeds():
                  "zed-blog", "materialize-blog", "phonepe-engineering", "linear-now", "encore-blog", "netlify-blog",
                  "shreya-shankar"}
     for row in pack:
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
 
@@ -196,7 +202,7 @@ def test_round_one_pack_2026_11_23_promotes_exactly_the_validated_feeds():
     for row in pack:
         if row["id"] in retried:
             continue  # Judged by the round three check below.
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
 
@@ -212,7 +218,7 @@ def test_round_two_pack_2026_11_24_promotes_exactly_the_validated_feeds():
     for row in pack:
         if row["id"] in retried:
             continue  # Judged by the round three check below.
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
 
@@ -257,7 +263,7 @@ def test_round_three_pack_2026_11_24_promotes_exactly_the_validated_feeds():
     for row in pack:
         if row["id"] in retried:
             continue  # Judged by the round nine check below.
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
 
@@ -273,7 +279,7 @@ def test_round_four_pack_2026_11_24_promotes_exactly_the_validated_feeds():
     for row in pack:
         if row["id"] in retried:
             continue  # Judged by the round seven check below.
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
 
@@ -289,7 +295,7 @@ def test_round_five_pack_2026_11_24_promotes_exactly_the_validated_feeds():
     for row in pack:
         if row["id"] in retried:
             continue  # Judged by the round seven check below.
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
 
@@ -310,7 +316,7 @@ def test_round_six_pack_2026_11_24_promotes_exactly_the_validated_feeds():
     validated = set("""ben-kuhn,express-computer,asterisk,tahawultech,rakyll,yoshua-wuyts,construction-physics,techguide-australia,ciol,dataquest-india,digitimes-asia,deccan-chronicle-technology,dave-cheney,kalzumeus,materialized-view,nick-craver,writing-an-os-in-rust""".split(","))
     assert len(validated) == 17
     for row in pack:
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
 
@@ -344,7 +350,7 @@ def test_round_eight_pack_2026_11_24_promotes_exactly_the_validated_feeds():
     validated = set("""sebastian-lague,pycon-us,anthonywritescode,arjancodes,aws-developers,coldfusion,ippsec,jeff-geerling,langchain-on-youtube,servethehome-on-youtube,marques-brownlee,sam-witteveen,shoptalk-show,stanford-online,black-hat,cncf-on-youtube,ndc-conferences,unity-on-youtube,unreal-engine-on-youtube,def-con,digital-foundry-on-youtube,gamers-nexus,goto-conferences,hardware-unboxed,let-s-get-rusty,level1techs,techtechpotato,tsoding-daily,vercel-on-youtube,dreams-of-code,infoq-on-youtube,javidx9,no-boilerplate,cyberwire-daily,the-cloudcast,ai-engineering-podcast,john-hammond,matt-pocock,no-priors,techaltar,the-cherno,weights-biases-on-youtube,cs50,david-bombal,web-dev-simplified,a16z-on-youtube,cloudflare-on-youtube,linus-tech-tips,nahamsec,cppcon,liveoverflow,microsoft-developer,devoxx,docker-on-youtube,kevin-powell,supabase-on-youtube,beyond-fireship,codeaesthetic,jack-herrington,jon-gjengset,mcoding,signals-and-threads,strange-loop-conference,umar-jamil""".split(","))
     assert len(validated) == 64
     for row in pack:
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] == row["url"]
             assert row["kind"] in {"video", "podcast"}
@@ -363,7 +369,7 @@ def test_round_nine_real_world_pack_promotes_exactly_the_validated_feeds():
     for row in pack:
         if row["id"] in retried:
             continue  # Re-checked with a corrected feed URL in round ten.
-        assert (row["id"] in validated) == (row["id"] in promoted), row["id"]
+        assert (row["id"] in validated - REMOVED_FOR_ACCESS_DENIED) == (row["id"] in promoted), row["id"]
         if row["id"] in promoted:
             assert promoted[row["id"]] in (row["url"], moved_urls().get(row["id"]))
 

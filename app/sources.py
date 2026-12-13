@@ -681,9 +681,6 @@ DEFAULT_SOURCES += (
     Source("eu-technology-law", "eur-lex", "EUR-Lex Technology Policy", "news",
         "https://publications.europa.eu/webapi/rdf/sparql", ("eur-lex.europa.eu",),
         topic="industry", integration="eur-lex-api", collection="Official updates", region="Europe"),
-    Source("india-pib-technology", "india-pib", "India PIB Technology", "news",
-        "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1", ("pib.gov.in",),
-        topic="industry", collection="Official updates", region="Asia-Pacific", tech_only=True, require_english=True),
     *(Source(f"stack-{site}", "stack-exchange", label, "engineering",
         f"https://api.stackexchange.com/2.3/questions?site={site}", (host,),
         topic="software", integration="stack-exchange-api", collection="Engineering discussions", coverage="discussion", headline_only=True)

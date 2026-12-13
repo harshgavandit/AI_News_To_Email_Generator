@@ -476,3 +476,13 @@ Full sweep run 48803980242 checked 2,083 feeds (2,052 healthy) in 18m 38s. Four 
 In round 14, 20 Medium-hosted feeds were rate-limited (429) because the check reached Medium in a burst. That is not an access denial. The validator now takes `--host-pause` (workflow input `host_pause`): each host is checked one feed at a time, with that many seconds between requests. `source-candidates-2026-12-11-round14-medium-retry.json` holds those 20 feeds for a re-check with `host_pause` set to 20.
 
 Result (run 48838543823, `host_pause=20`, 6m 32s): no feed was rate-limited this time. 14 of 20 passed and were promoted (2 active, 12 quiet; ids in `docs/research/round14-medium-retry-promoted-ids.txt`). Six were left out: Duolingo, The Atlantic and Wealthfront (feed not found), and Flutter, Gusto and Klaviyo (no eligible entries).
+
+### Removed after the 13 December sweep
+
+The 08:00 IST full sweep (run #462, the first with the connection-pool fix) checked 2,039 feeds: 1,984 healthy, none left over, refresh step 8m 15s. Production then listed 16 feeds as refusing access. Eight were removed:
+- never fetched and already paused: KDnuggets, ArcticStartup, Dataquest India, DoorDash Engineering, India PIB Technology
+- refused in every check for 9 to 12 days: Tech Funding News, RCR Wireless, Horizon3.ai
+
+The other eight stay and are watched:
+- healthy in the full sweep, refused only on a later light check: Indian Express Tech, Tech.eu, Electronics Weekly, The Bridge
+- refused once after working the day before: Finextra, Gizmochina, IT Brief Australia, IT Brief New Zealand
