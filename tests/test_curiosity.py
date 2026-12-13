@@ -671,7 +671,7 @@ def test_research_papers_have_source_notes_and_an_ordered_reading_path():
     assert {item["id"] for item in index if item.get("kind") == "papers"} == {
         "landmark-papers", "transformers-reading-path", "ai-foundations-papers", "language-model-papers",
         "distributed-systems-papers", "database-papers", "systems-networking-papers", "software-engineering-papers",
-        "modern-ai-papers", "ai-for-science-papers", "data-and-ml-systems-papers",
+        "modern-ai-papers", "ai-for-science-papers", "data-and-ml-systems-papers", "discoveries-that-changed-science",
     }
     classics = client.get("/api/curiosity/collections/landmark-papers").json()["list"]["cards"]
     assert len(classics) == 10
@@ -1223,7 +1223,7 @@ def test_research_paper_fields_list_their_papers_and_link_to_official_records():
     papers = [item for item in index if item.get("kind") == "papers"]
     assert {item["field"] for item in papers} == {
         "Start here", "AI foundations", "Language models", "Distributed systems", "Databases & storage",
-        "Systems & networking", "Software engineering",
+        "Systems & networking", "Software engineering", "Science discoveries",
     }
     for item in papers:
         assert 1 <= len(item["papers"]) == item["card_count"] <= 10, item["id"]
@@ -1280,3 +1280,20 @@ def test_round_fifteen_postmortems_and_case_studies_are_reviewed_and_shelved():
     assert {seed["id"] for seed in seeds} - shelved == {
         "meta-instagram-explore-scaling", "tailscale-how-nat-traversal-works", "discord-billions-of-messages",
         "figma-livegraph", "netflix-graphql-federation"}
+
+
+def test_round_sixteen_science_papers_are_reviewed_and_shelved():
+    from urllib.parse import urlsplit
+    from app import curiosity
+
+    seeds = curiosity.ROUND_SIXTEEN_SEEDS
+    assert len(seeds) == 12 and len(curiosity.CURATED_CURIOSITY) >= 317
+    for seed in seeds:
+        card = curiosity._card(curiosity.SEEDS_BY_ID[seed["id"]], {})
+        assert card["format"] == "paper" and card["why_read"] and urlsplit(seed["url"]).scheme == "https", seed["id"]
+    lists = {ident: cards for ident, _, _, cards, _ in curiosity.COLLECTIONS}
+    science = lists["discoveries-that-changed-science"]
+    assert all(curiosity._card(curiosity.SEEDS_BY_ID[i], {})["theme"] == "science" for i in science if i != "bitcoin-whitepaper")
+    shelved = set(science) | set(lists["ai-for-science-papers"])
+    assert {seed["id"] for seed in seeds} <= shelved
+    assert "science" in curiosity.THEME_LABELS

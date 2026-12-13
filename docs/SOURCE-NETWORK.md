@@ -486,3 +486,16 @@ The 08:00 IST full sweep (run #462, the first with the connection-pool fix) chec
 The other eight stay and are watched:
 - healthy in the full sweep, refused only on a later light check: Indian Express Tech, Tech.eu, Electronics Weekly, The Bridge
 - refused once after working the day before: Finextra, Gizmochina, IT Brief Australia, IT Brief New Zealand
+
+### Round 16 (13 December): science, journals, universities and curated reading lists
+
+Three candidate packs, deduplicated by feed URL and host against the 2,150 reviewed sources:
+- `source-candidates-2026-12-13-round16-curated.json`: hand-picked feeds the catalog was missing: EurekAlert!, CERN, NASA JPL, Universe Today, BBC Science, NPR Science and other science newsrooms; Nature, Science Advances, PNAS, Cell, APS (PRL, PRX, PRX Quantum), PLOS, eLife, bioRxiv and medRxiv journal feeds; university newsrooms (Stanford, Berkeley, Harvard, CMU, Georgia Tech, ETH Zurich, EPFL, Imperial, UCL, NUS, Toronto, Max Planck, IISc, KAIST); research labs; engineering blogs; and regional tech news from Asia and Africa. Most well-known titles were already in the catalog.
+- `source-candidates-2026-12-13-round16-lists-1.json` and `-2.json`: English feeds from public, community-maintained lists on GitHub (kilimchoi/engineering-blogs, plenaryapp/awesome-rss-feeds, daveverwer/iOSDevDirectory company and newsletter sections, zer0yu/CyberSecurityRSS, rushter/data-science-blogs, tuan3w/awesome-tech-rss). Reddit, YouTube and podcast entries, and feeds for hosts that refused access in earlier sweeps, were left out.
+
+Feeds from the community lists are promoted only when the check finds recent entries ("active"); quiet ones from those lists are not added, since nobody reviewed them by hand. Curated feeds follow the usual rule (active or quiet).
+
+Result (run 49113177957, 3m 38s, 826 candidates): 96 promoted (2,150 → 2,246 sources; ids in `docs/research/round16-promoted-ids.txt`).
+- Curated pack, 30 added: Nature Physics, Nature Biotechnology, Nature Communications, Nature Photonics, Nature Nanotechnology, Nature Energy, Nature Astronomy, Nature Computational Science, npj Quantum Information, Science Advances, PNAS, Cell, PLOS Computational Biology and eLife; Universe Today, NASASpaceflight and Big Think; CMU, Harvard Gazette, UW, Georgia Tech, NUS, Princeton Engineering and MIT CSAIL newsrooms; three arXiv categories (q-bio.NC, astro-ph.EP, physics.optics); Jepsen, Julia and The Old New Thing.
+- Community lists, 66 added: only feeds with recent English entries, after removing tutorials, vendor marketing, hosting companies, exploit-database firehoses, small app dev logs and a duplicate Hacker News feed.
+- Not added: EurekAlert! (no RSS any more), CERN (no feed at the old address), bioRxiv/medRxiv subject feeds (not found), Stanford Report, NASA JPL, University of Toronto, The Scientist and The Batch (access denied), Imperial, UCL, ETH Zurich, Max Planck, IISc and KAIST (feed not found), BBC Science, NPR Science, PRL, PRX and PRX Quantum (no eligible entries), and 600-odd list feeds that were dead, redirected, quiet or not English.
