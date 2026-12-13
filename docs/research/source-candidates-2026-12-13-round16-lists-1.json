@@ -1,0 +1,7184 @@
+[
+ {
+  "id": "www-cyanogenmods-org",
+  "group": "www-cyanogenmods-org",
+  "label": "www.cyanogenmods.org",
+  "url": "https://www.cyanogenmods.org/feed",
+  "hosts": [
+   "www.cyanogenmods.org"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "android-community",
+  "group": "android-community",
+  "label": "Android Community",
+  "url": "https://androidcommunity.com/feed/",
+  "hosts": [
+   "androidcommunity.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "android-police-2",
+  "group": "android-police",
+  "label": "Android Police",
+  "url": "https://feeds.feedburner.com/AndroidPolice",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cult-of-android",
+  "group": "cult-of-android",
+  "label": "Cult of Android",
+  "url": "https://www.cultofandroid.com/feed",
+  "hosts": [
+   "www.cultofandroid.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "latest-from-android-central",
+  "group": "latest-from-android-central",
+  "label": "Latest from Android Central",
+  "url": "https://feeds.androidcentral.com/androidcentral",
+  "hosts": [
+   "feeds.androidcentral.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "phandroid",
+  "group": "phandroid",
+  "label": "Phandroid",
+  "url": "https://feeds2.feedburner.com/AndroidPhoneFans",
+  "hosts": [
+   "feeds2.feedburner.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "talkandroid",
+  "group": "talkandroid",
+  "label": "TalkAndroid",
+  "url": "https://feeds.feedburner.com/AndroidNewsGoogleAndroidForums",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "adroll",
+  "group": "adroll",
+  "label": "AdRoll",
+  "url": "https://tech.adroll.com/feed.xml",
+  "hosts": [
+   "tech.adroll.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "advanced-web-machinery",
+  "group": "advanced-web-machinery",
+  "label": "Advanced Web Machinery",
+  "url": "https://advancedweb.hu/atom.xml",
+  "hosts": [
+   "advancedweb.hu"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "algolia",
+  "group": "algolia",
+  "label": "Algolia",
+  "url": "https://blog.algolia.com/blog/rss.xml",
+  "hosts": [
+   "blog.algolia.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "asana",
+  "group": "asana",
+  "label": "Asana",
+  "url": "https://blog.asana.com/feed/",
+  "hosts": [
+   "blog.asana.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "babbel",
+  "group": "babbel",
+  "label": "Babbel",
+  "url": "https://cms.babbel.news/feed/?post_type=english_edition",
+  "hosts": [
+   "cms.babbel.news"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bigcommerce",
+  "group": "bigcommerce",
+  "label": "Bigcommerce",
+  "url": "https://www.bigeng.io/rss/",
+  "hosts": [
+   "www.bigeng.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "blender",
+  "group": "blender",
+  "label": "Blender",
+  "url": "https://code.blender.org/rss",
+  "hosts": [
+   "code.blender.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "brandwatch",
+  "group": "brandwatch",
+  "label": "Brandwatch",
+  "url": "https://engineering.brandwatch.com/rss",
+  "hosts": [
+   "engineering.brandwatch.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cloudera",
+  "group": "cloudera",
+  "label": "Cloudera",
+  "url": "https://blog.cloudera.com/feed/",
+  "hosts": [
+   "blog.cloudera.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "codelitt",
+  "group": "codelitt",
+  "label": "Codelitt",
+  "url": "https://blog.codelitt.com/rss/",
+  "hosts": [
+   "blog.codelitt.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "codename-one",
+  "group": "codename-one",
+  "label": "CodeName One",
+  "url": "https://www.codenameone.com/feed",
+  "hosts": [
+   "www.codenameone.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "codeship",
+  "group": "codeship",
+  "label": "Codeship",
+  "url": "https://blog.codeship.com/blog/feed/",
+  "hosts": [
+   "blog.codeship.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "commercetools",
+  "group": "commercetools",
+  "label": "Commercetools",
+  "url": "https://techblog.commercetools.com/feed",
+  "hosts": [
+   "techblog.commercetools.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "credit-karma",
+  "group": "credit-karma",
+  "label": "Credit Karma",
+  "url": "https://engineering.creditkarma.com/feed",
+  "hosts": [
+   "engineering.creditkarma.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "crowdfire",
+  "group": "crowdfire",
+  "label": "Crowdfire",
+  "url": "https://crowdfire.engineering/feed",
+  "hosts": [
+   "crowdfire.engineering"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "csc-it-center-for-science-cloud-team",
+  "group": "csc-it-center-for-science-cloud-team",
+  "label": "CSC - IT Center For Science - Cloud Team",
+  "url": "https://cloud.blog.csc.fi/feeds/posts/default",
+  "hosts": [
+   "cloud.blog.csc.fi"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "deezer",
+  "group": "deezer",
+  "label": "Deezer",
+  "url": "https://deezer.io/feed",
+  "hosts": [
+   "deezer.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "drivy",
+  "group": "drivy",
+  "label": "Drivy",
+  "url": "https://getaround.tech/feed.xml",
+  "hosts": [
+   "getaround.tech"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "engine-yard",
+  "group": "engine-yard",
+  "label": "Engine Yard",
+  "url": "https://blog.engineyard.com/rss",
+  "hosts": [
+   "blog.engineyard.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "entelo",
+  "group": "entelo",
+  "label": "Entelo",
+  "url": "https://sourcecode.entelo.com/feed.xml",
+  "hosts": [
+   "sourcecode.entelo.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "envato",
+  "group": "envato",
+  "label": "Envato",
+  "url": "https://webuild.envato.com/blog/rss.xml",
+  "hosts": [
+   "webuild.envato.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "envoy",
+  "group": "envoy",
+  "label": "Envoy",
+  "url": "https://envoy.engineering/feed",
+  "hosts": [
+   "envoy.engineering"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "eventbrite",
+  "group": "eventbrite",
+  "label": "Eventbrite",
+  "url": "https://www.eventbrite.com/engineering/feed/",
+  "hosts": [
+   "www.eventbrite.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "finn-no",
+  "group": "finn-no",
+  "label": "Finn.no",
+  "url": "https://tech.finn.no/atom.xml",
+  "hosts": [
+   "tech.finn.no"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "galois",
+  "group": "galois",
+  "label": "Galois",
+  "url": "https://galois.com/feed/",
+  "hosts": [
+   "galois.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "gamechanger",
+  "group": "gamechanger",
+  "label": "GameChanger",
+  "url": "https://tech.gc.com/atom.xml",
+  "hosts": [
+   "tech.gc.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "giphy",
+  "group": "giphy",
+  "label": "GIPHY",
+  "url": "https://engineering.giphy.com/rss",
+  "hosts": [
+   "engineering.giphy.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "github",
+  "group": "github",
+  "label": "GitHub",
+  "url": "https://github.blog/engineering.atom",
+  "hosts": [
+   "github.blog"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "github-old",
+  "group": "github-old",
+  "label": "GitHub Old",
+  "url": "https://github.blog/feed/",
+  "hosts": [
+   "github.blog"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "godaddy",
+  "group": "godaddy",
+  "label": "GoDaddy",
+  "url": "https://www.godaddy.com/engineering/feed.xml",
+  "hosts": [
+   "www.godaddy.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hashnode-2",
+  "group": "hashnode",
+  "label": "Hashnode",
+  "url": "https://engineering.hashnode.com/rss.xml",
+  "hosts": [
+   "engineering.hashnode.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "heroku",
+  "group": "heroku",
+  "label": "Heroku",
+  "url": "https://blog.heroku.com/engineering",
+  "hosts": [
+   "blog.heroku.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "honeybadger",
+  "group": "honeybadger",
+  "label": "Honeybadger",
+  "url": "https://blog.honeybadger.io/blog/feed.xml",
+  "hosts": [
+   "blog.honeybadger.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hostinger",
+  "group": "hostinger",
+  "label": "Hostinger",
+  "url": "https://www.hostinger.com/blog/feed",
+  "hosts": [
+   "www.hostinger.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "imvu",
+  "group": "imvu",
+  "label": "IMVU",
+  "url": "https://engineering.imvu.com/?feed=rss2",
+  "hosts": [
+   "engineering.imvu.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "instagram",
+  "group": "instagram",
+  "label": "Instagram",
+  "url": "https://instagram-engineering.com/feed",
+  "hosts": [
+   "instagram-engineering.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "jane-street",
+  "group": "jane-street",
+  "label": "Jane Street",
+  "url": "https://blogs.janestreet.com/feed.xml",
+  "hosts": [
+   "blogs.janestreet.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "jobandtalent",
+  "group": "jobandtalent",
+  "label": "Jobandtalent",
+  "url": "https://jobandtalent.engineering/feed",
+  "hosts": [
+   "jobandtalent.engineering"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "just-eat",
+  "group": "just-eat",
+  "label": "Just Eat",
+  "url": "https://tech.justeattakeaway.com/feed/",
+  "hosts": [
+   "tech.justeattakeaway.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "khan-academy",
+  "group": "khan-academy",
+  "label": "Khan Academy",
+  "url": "https://engineering.khanacademy.org/rss",
+  "hosts": [
+   "engineering.khanacademy.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kinvolk",
+  "group": "kinvolk",
+  "label": "Kinvolk",
+  "url": "https://kinvolk.io/blog/index.xml",
+  "hosts": [
+   "kinvolk.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kolosek",
+  "group": "kolosek",
+  "label": "Kolosek",
+  "url": "https://kolosek.com/blog/rss/",
+  "hosts": [
+   "kolosek.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "line",
+  "group": "line",
+  "label": "LINE",
+  "url": "https://engineering.linecorp.com/en/blog",
+  "hosts": [
+   "engineering.linecorp.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "liveramp",
+  "group": "liveramp",
+  "label": "LiveRamp",
+  "url": "https://liveramp.com/wp-json/wp/v2/pages/1041448",
+  "hosts": [
+   "liveramp.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "mesosphere",
+  "group": "mesosphere",
+  "label": "Mesosphere",
+  "url": "https://d2iq.com/feed",
+  "hosts": [
+   "d2iq.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "moove-it",
+  "group": "moove-it",
+  "label": "Moove-it",
+  "url": "https://blog.moove-it.com/rss",
+  "hosts": [
+   "blog.moove-it.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "mozilla-automation-team",
+  "group": "mozilla-automation-team",
+  "label": "Mozilla Automation Team",
+  "url": "https://planet.mozilla.org/automation/atom.xml",
+  "hosts": [
+   "planet.mozilla.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "mozilla-release-engineering",
+  "group": "mozilla-release-engineering",
+  "label": "Mozilla Release Engineering",
+  "url": "https://planet.mozilla.org/releng/atom.xml",
+  "hosts": [
+   "planet.mozilla.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "octo-technology",
+  "group": "octo-technology",
+  "label": "OCTO Technology",
+  "url": "https://blog.octo.com/feed",
+  "hosts": [
+   "blog.octo.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "oursky",
+  "group": "oursky",
+  "label": "Oursky",
+  "url": "https://code.oursky.com/feed/",
+  "hosts": [
+   "code.oursky.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "palantir",
+  "group": "palantir",
+  "label": "Palantir",
+  "url": "https://blog.palantir.com/feed",
+  "hosts": [
+   "blog.palantir.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "piccollage",
+  "group": "piccollage",
+  "label": "PicCollage",
+  "url": "https://tech.pic-collage.com/feed",
+  "hosts": [
+   "tech.pic-collage.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "prezi",
+  "group": "prezi",
+  "label": "Prezi",
+  "url": "https://engineering.prezi.com/feed",
+  "hosts": [
+   "engineering.prezi.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pullreview",
+  "group": "pullreview",
+  "label": "PullReview",
+  "url": "https://blog.8thcolor.com/atom.xml",
+  "hosts": [
+   "blog.8thcolor.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "retailmenot",
+  "group": "retailmenot",
+  "label": "RetailMeNot",
+  "url": "https://engineering.ziffmedia.com/feed",
+  "hosts": [
+   "engineering.ziffmedia.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "riot-games",
+  "group": "riot-games",
+  "label": "Riot Games",
+  "url": "https://technology.riotgames.com/rss.xml",
+  "hosts": [
+   "technology.riotgames.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rosehosting",
+  "group": "rosehosting",
+  "label": "RoseHosting",
+  "url": "https://www.rosehosting.com/blog/feed/",
+  "hosts": [
+   "www.rosehosting.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "schibsted-tech-polska",
+  "group": "schibsted-tech-polska",
+  "label": "Schibsted Tech Polska",
+  "url": "https://www.schibsted.pl/wp-json/wp/v2/pages/3339",
+  "hosts": [
+   "www.schibsted.pl"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "sensible",
+  "group": "sensible",
+  "label": "Sensible",
+  "url": "https://blog.sensible.io/rss",
+  "hosts": [
+   "blog.sensible.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "serverless",
+  "group": "serverless",
+  "label": "Serverless",
+  "url": "https://www.serverless.com/blog/rss.xml",
+  "hosts": [
+   "www.serverless.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "sharethis",
+  "group": "sharethis",
+  "label": "Sharethis",
+  "url": "https://www.sharethis.com/platform/social-feed/",
+  "hosts": [
+   "www.sharethis.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "sky-betting-gaming",
+  "group": "sky-betting-gaming",
+  "label": "Sky Betting & Gaming",
+  "url": "https://sbg.technology/feed.xml",
+  "hosts": [
+   "sbg.technology"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "soshace",
+  "group": "soshace",
+  "label": "Soshace",
+  "url": "https://soshace.com/feed/",
+  "hosts": [
+   "soshace.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "speedledger",
+  "group": "speedledger",
+  "label": "Speedledger",
+  "url": "https://engineering.speedledger.com/feed/",
+  "hosts": [
+   "engineering.speedledger.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "square",
+  "group": "square",
+  "label": "Square",
+  "url": "https://corner.squareup.com/blog/rss.xml",
+  "hosts": [
+   "corner.squareup.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "stackshare",
+  "group": "stackshare",
+  "label": "Stackshare",
+  "url": "https://stackshare.io/featured-posts.atom",
+  "hosts": [
+   "stackshare.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "takipi",
+  "group": "takipi",
+  "label": "Takipi",
+  "url": "https://blog.takipi.com/rss",
+  "hosts": [
+   "blog.takipi.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "thoughtbot",
+  "group": "thoughtbot",
+  "label": "Thoughtbot",
+  "url": "https://feeds.feedburner.com/GiantRobotsSmashingIntoOtherGiantRobots",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "timescale",
+  "group": "timescale",
+  "label": "Timescale",
+  "url": "https://www.timescale.com/blog/rss/",
+  "hosts": [
+   "www.timescale.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "toptal",
+  "group": "toptal",
+  "label": "Toptal",
+  "url": "https://www.toptal.com/blog.rss",
+  "hosts": [
+   "www.toptal.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "tumblr",
+  "group": "tumblr",
+  "label": "Tumblr",
+  "url": "https://engineering.tumblr.com/rss",
+  "hosts": [
+   "engineering.tumblr.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "universe",
+  "group": "universe",
+  "label": "Universe",
+  "url": "https://engineering.universe.com/feed",
+  "hosts": [
+   "engineering.universe.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "upgrad",
+  "group": "upgrad",
+  "label": "UpGrad",
+  "url": "https://engineering.upgrad.com/feed",
+  "hosts": [
+   "engineering.upgrad.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "vena-solutions",
+  "group": "vena-solutions",
+  "label": "Vena Solutions",
+  "url": "https://engineering.vena.io/feed/",
+  "hosts": [
+   "engineering.vena.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "versioneye",
+  "group": "versioneye",
+  "label": "VersionEye",
+  "url": "https://blog.versioneye.com/feed/",
+  "hosts": [
+   "blog.versioneye.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "vts",
+  "group": "vts",
+  "label": "VTS",
+  "url": "https://buildingvts.com/feed",
+  "hosts": [
+   "buildingvts.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "wemake-services",
+  "group": "wemake-services",
+  "label": "Wemake.services",
+  "url": "https://medium.com/feed/wemake-services",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "wyeworks",
+  "group": "wyeworks",
+  "label": "WyeWorks",
+  "url": "https://wyeworks.com/rss.xml",
+  "hosts": [
+   "wyeworks.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "yahoo",
+  "group": "yahoo",
+  "label": "Yahoo",
+  "url": "https://yahooeng.tumblr.com/rss",
+  "hosts": [
+   "yahooeng.tumblr.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "zendesk-old",
+  "group": "zendesk-old",
+  "label": "Zendesk(old)",
+  "url": "https://developerblog.zendesk.com/feed",
+  "hosts": [
+   "developerblog.zendesk.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "anders-aarvik",
+  "group": "anders-aarvik",
+  "label": "Anders Aarvik",
+  "url": "https://aarvik.dk/rss/index.html",
+  "hosts": [
+   "aarvik.dk"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "ariejan-de-vroom",
+  "group": "ariejan-de-vroom",
+  "label": "Ariejan de Vroom",
+  "url": "https://www.devroom.io/index.xml",
+  "hosts": [
+   "www.devroom.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "axel-rauschmayer",
+  "group": "axel-rauschmayer",
+  "label": "Axel Rauschmayer",
+  "url": "https://2ality.com/feeds/posts.atom",
+  "hosts": [
+   "2ality.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bill-the-lizard",
+  "group": "bill-the-lizard",
+  "label": "Bill the Lizard",
+  "url": "https://www.billthelizard.com/feed/",
+  "hosts": [
+   "www.billthelizard.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bj-rn-johansen",
+  "group": "bj-rn-johansen",
+  "label": "Bj\u00f8rn Johansen",
+  "url": "https://www.bjornjohansen.com/feed",
+  "hosts": [
+   "www.bjornjohansen.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "blake-erickson",
+  "group": "blake-erickson",
+  "label": "Blake Erickson",
+  "url": "https://blog.blakeerickson.com/feed.xml",
+  "hosts": [
+   "blog.blakeerickson.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "brujo-benavides",
+  "group": "brujo-benavides",
+  "label": "Brujo Benavides",
+  "url": "https://medium.com/feed/@elbrujohalcon",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bryan-cantrill",
+  "group": "bryan-cantrill",
+  "label": "Bryan Cantrill",
+  "url": "https://bcantrill.dtrace.org/feed/",
+  "hosts": [
+   "bcantrill.dtrace.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chen-hui-jing",
+  "group": "chen-hui-jing",
+  "label": "Chen Hui Jing",
+  "url": "https://www.chenhuijing.com/feed.xml",
+  "hosts": [
+   "www.chenhuijing.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chien-tran",
+  "group": "chien-tran",
+  "label": "Chien Tran",
+  "url": "https://thelazylog.com/rss/",
+  "hosts": [
+   "thelazylog.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "code-with-style",
+  "group": "code-with-style",
+  "label": "Code with style!",
+  "url": "https://codewithstyle.info/atom.xml",
+  "hosts": [
+   "codewithstyle.info"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "daily-tech-video",
+  "group": "daily-tech-video",
+  "label": "Daily Tech Video",
+  "url": "https://dailytechvideo.com/feed/",
+  "hosts": [
+   "dailytechvideo.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dennis-felsing",
+  "group": "dennis-felsing",
+  "label": "Dennis Felsing",
+  "url": "https://hookrace.net/blog/feed/",
+  "hosts": [
+   "hookrace.net"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dot-dev-dev",
+  "group": "dot-dev-dev",
+  "label": "Dot Dev (.dev)",
+  "url": "https://dotdev.co/feed/",
+  "hosts": [
+   "dotdev.co"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dragan-gaic",
+  "group": "dragan-gaic",
+  "label": "Dragan Gaic",
+  "url": "https://www.gajotres.net/feed/",
+  "hosts": [
+   "www.gajotres.net"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "elegant-code",
+  "group": "elegant-code",
+  "label": "Elegant Code",
+  "url": "https://elegantcode.com/feed/",
+  "hosts": [
+   "elegantcode.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "eric-elliot",
+  "group": "eric-elliot",
+  "label": "Eric Elliot",
+  "url": "https://medium.com/feed/javascript-scene",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "evan-hahn",
+  "group": "evan-hahn",
+  "label": "Evan Hahn",
+  "url": "https://evanhahn.com/blog/index.xml",
+  "hosts": [
+   "evanhahn.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "evan-jones",
+  "group": "evan-jones",
+  "label": "Evan Jones",
+  "url": "https://www.evanjones.ca/index.rss",
+  "hosts": [
+   "www.evanjones.ca"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "federico-tomassetti",
+  "group": "federico-tomassetti",
+  "label": "Federico Tomassetti",
+  "url": "https://tomassetti.me/wp-json/wp/v2/pages/6218",
+  "hosts": [
+   "tomassetti.me"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "guilherme-rodrigues",
+  "group": "guilherme-rodrigues",
+  "label": "Guilherme Rodrigues",
+  "url": "https://firstdoit.com/feed",
+  "hosts": [
+   "firstdoit.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hayden-james",
+  "group": "hayden-james",
+  "label": "Hayden James",
+  "url": "https://haydenjames.io/feed",
+  "hosts": [
+   "haydenjames.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "ian-hummel",
+  "group": "ian-hummel",
+  "label": "Ian Hummel",
+  "url": "https://themodernlife.github.io/feed.xml",
+  "hosts": [
+   "themodernlife.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "ievgen-kuzminov",
+  "group": "ievgen-kuzminov",
+  "label": "Ievgen Kuzminov",
+  "url": "https://stdout.in/en/cat/all.rss",
+  "hosts": [
+   "stdout.in"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "jamis-buck",
+  "group": "jamis-buck",
+  "label": "Jamis Buck",
+  "url": "https://feeds.feedburner.com/buckblog",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "jay-fields",
+  "group": "jay-fields",
+  "label": "Jay Fields",
+  "url": "https://blog.jayfields.com/feeds/posts/default",
+  "hosts": [
+   "blog.jayfields.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "johannes-brodwall",
+  "group": "johannes-brodwall",
+  "label": "Johannes Brodwall",
+  "url": "https://johannesbrodwall.com/index.xml",
+  "hosts": [
+   "johannesbrodwall.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "john-resig",
+  "group": "john-resig",
+  "label": "John Resig",
+  "url": "https://feeds.feedburner.com/JohnResig",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "john-wittenauer",
+  "group": "john-wittenauer",
+  "label": "John Wittenauer",
+  "url": "https://www.johnwittenauer.net/rss/",
+  "hosts": [
+   "www.johnwittenauer.net"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "jonathan-dekhtiar",
+  "group": "jonathan-dekhtiar",
+  "label": "Jonathan Dekhtiar",
+  "url": "https://www.born2data.com/feed_atom.xml",
+  "hosts": [
+   "www.born2data.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "k-harrison",
+  "group": "k-harrison",
+  "label": "K. Harrison",
+  "url": "https://useyourloaf.com/blog/rss.xml",
+  "hosts": [
+   "useyourloaf.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kirill-shevchenko",
+  "group": "kirill-shevchenko",
+  "label": "Kirill Shevchenko",
+  "url": "https://medium.com/feed/@kirill_shevch",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "lambda-the-ultimate",
+  "group": "lambda-the-ultimate",
+  "label": "Lambda the Ultimate",
+  "url": "https://lambda-the-ultimate.org/rss.xml",
+  "hosts": [
+   "lambda-the-ultimate.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "lerner-consulting-blog",
+  "group": "lerner-consulting-blog",
+  "label": "Lerner Consulting Blog",
+  "url": "https://blog.lerner.co.il/feed",
+  "hosts": [
+   "blog.lerner.co.il"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "marc-plano-lesay",
+  "group": "marc-plano-lesay",
+  "label": "Marc Plano-Lesay",
+  "url": "https://enoent.fr/index.xml",
+  "hosts": [
+   "enoent.fr"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "matt-cutts",
+  "group": "matt-cutts",
+  "label": "Matt Cutts",
+  "url": "https://www.mattcutts.com/blog/feed/",
+  "hosts": [
+   "www.mattcutts.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "mike-fogus",
+  "group": "mike-fogus",
+  "label": "Mike Fogus",
+  "url": "https://blog.fogus.me/feed/",
+  "hosts": [
+   "blog.fogus.me"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "monstermuffin",
+  "group": "monstermuffin",
+  "label": "Monstermuffin",
+  "url": "https://blog.monstermuffin.org/index.xml",
+  "hosts": [
+   "blog.monstermuffin.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nicolas-liochon",
+  "group": "nicolas-liochon",
+  "label": "Nicolas Liochon",
+  "url": "https://blog.thislongrun.com/feeds/posts/default",
+  "hosts": [
+   "blog.thislongrun.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nicolai-parlog-codefx",
+  "group": "nicolai-parlog-codefx",
+  "label": "Nicolai Parlog (CodeFX)",
+  "url": "https://codefx.org/feed.xml",
+  "hosts": [
+   "codefx.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nshipster",
+  "group": "nshipster",
+  "label": "NSHipster",
+  "url": "https://nshipster.com/feed.xml",
+  "hosts": [
+   "nshipster.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pat-shaughnessy",
+  "group": "pat-shaughnessy",
+  "label": "Pat Shaughnessy",
+  "url": "https://feeds2.feedburner.com/patshaughnessy",
+  "hosts": [
+   "feeds2.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "peter-steinberger",
+  "group": "peter-steinberger",
+  "label": "Peter Steinberger",
+  "url": "https://petersteinberger.com/atom.xml",
+  "hosts": [
+   "petersteinberger.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "petr-mitrichev",
+  "group": "petr-mitrichev",
+  "label": "Petr Mitrichev",
+  "url": "https://blog.mitrichev.ch/feeds/posts/default",
+  "hosts": [
+   "blog.mitrichev.ch"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "philip-walton",
+  "group": "philip-walton",
+  "label": "Philip Walton",
+  "url": "https://feeds.feedburner.com/philipwalton",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "piotr-pasich",
+  "group": "piotr-pasich",
+  "label": "Piotr Pasich",
+  "url": "https://piotrpasich.com/feed/",
+  "hosts": [
+   "piotrpasich.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "radim-eh-ek",
+  "group": "radim-eh-ek",
+  "label": "Radim \u0158eh\u016f\u0159ek",
+  "url": "https://radimrehurek.com/feed/",
+  "hosts": [
+   "radimrehurek.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "ray-wenderlich",
+  "group": "ray-wenderlich",
+  "label": "Ray Wenderlich",
+  "url": "https://www.raywenderlich.com/feed",
+  "hosts": [
+   "www.raywenderlich.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "reactjs-news",
+  "group": "reactjs-news",
+  "label": "ReactJS News",
+  "url": "https://reactjsnews.com/feed.xml",
+  "hosts": [
+   "reactjsnews.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "reginald-braithwaite",
+  "group": "reginald-braithwaite",
+  "label": "Reginald Braithwaite",
+  "url": "https://raganwald.com/atom.xml",
+  "hosts": [
+   "raganwald.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "srinivas-tamada",
+  "group": "srinivas-tamada",
+  "label": "Srinivas Tamada",
+  "url": "https://www.9lessons.info/feeds/posts/default",
+  "hosts": [
+   "www.9lessons.info"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "stefan-parker",
+  "group": "stefan-parker",
+  "label": "Stefan Parker",
+  "url": "https://codebeforethehorse.tumblr.com/rss",
+  "hosts": [
+   "codebeforethehorse.tumblr.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "stephen-colebourne",
+  "group": "stephen-colebourne",
+  "label": "Stephen Colebourne",
+  "url": "https://blog.joda.org/feeds/posts/default",
+  "hosts": [
+   "blog.joda.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "steve-yegge",
+  "group": "steve-yegge",
+  "label": "Steve Yegge",
+  "url": "https://steve-yegge.blogspot.com/feeds/posts/default",
+  "hosts": [
+   "steve-yegge.blogspot.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "tania-rascia",
+  "group": "tania-rascia",
+  "label": "Tania Rascia",
+  "url": "https://tania.dev/rss.xml",
+  "hosts": [
+   "tania.dev"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-daily-wtf",
+  "group": "the-daily-wtf",
+  "label": "The Daily WTF",
+  "url": "https://syndication.thedailywtf.com/TheDailyWtf",
+  "hosts": [
+   "syndication.thedailywtf.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "thomas-young",
+  "group": "thomas-young",
+  "label": "Thomas Young",
+  "url": "https://upcoder.com/feed",
+  "hosts": [
+   "upcoder.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "tikhon-jelvis",
+  "group": "tikhon-jelvis",
+  "label": "Tikhon Jelvis",
+  "url": "https://jelv.is/blog/rss.xml",
+  "hosts": [
+   "jelv.is"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "undocumented-matlab",
+  "group": "undocumented-matlab",
+  "label": "Undocumented Matlab",
+  "url": "https://undocumentedmatlab.com/feed",
+  "hosts": [
+   "undocumentedmatlab.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "william-kennedy",
+  "group": "william-kennedy",
+  "label": "William Kennedy",
+  "url": "https://www.goinggo.net/blog/index.xml",
+  "hosts": [
+   "www.goinggo.net"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "wojtek-gawro-ski",
+  "group": "wojtek-gawro-ski",
+  "label": "Wojtek Gawro\u0144ski",
+  "url": "https://www.afronski.pl/feed.xml",
+  "hosts": [
+   "www.afronski.pl"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "yegor-bugayenko",
+  "group": "yegor-bugayenko",
+  "label": "Yegor Bugayenko",
+  "url": "https://www.yegor256.com/rss.xml",
+  "hosts": [
+   "www.yegor256.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "zolmeister",
+  "group": "zolmeister",
+  "label": "Zolmeister",
+  "url": "https://zolmeister.com/feeds/posts/default",
+  "hosts": [
+   "zolmeister.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bootstrap-com",
+  "group": "bootstrap-com",
+  "label": "Bootstrap.com",
+  "url": "https://blog.getbootstrap.com/feed.xml",
+  "hosts": [
+   "blog.getbootstrap.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "go",
+  "group": "go",
+  "label": "Go",
+  "url": "https://blog.golang.org/blog/feed.atom",
+  "hosts": [
+   "blog.golang.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "microsoft-edge",
+  "group": "microsoft-edge",
+  "label": "Microsoft Edge",
+  "url": "https://blogs.windows.com/msedgedev/wp-json/wp/v2/pages/24431",
+  "hosts": [
+   "blogs.windows.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "react-native",
+  "group": "react-native",
+  "label": "React Native",
+  "url": "https://facebook.github.io/blog/rss.xml",
+  "hosts": [
+   "facebook.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "sketch",
+  "group": "sketch",
+  "label": "Sketch",
+  "url": "https://blog.sketchapp.com/blog/feed.xml",
+  "hosts": [
+   "blog.sketchapp.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "sukka-s-blog",
+  "group": "sukka-s-blog",
+  "label": "Sukka's Blog",
+  "url": "https://blog.skk.moe/atom.xml",
+  "hosts": [
+   "blog.skk.moe"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "no-headback",
+  "group": "no-headback",
+  "label": "No Headback",
+  "url": "https://xargin.com/rss/",
+  "hosts": [
+   "xargin.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "mohuishou",
+  "group": "mohuishou",
+  "label": "Mohuishou",
+  "url": "https://lailin.xyz/atom.xml",
+  "hosts": [
+   "lailin.xyz"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "random-ascii-tech-blog-of-bruce-dawson",
+  "group": "random-ascii-tech-blog-of-bruce-dawson",
+  "label": "Random ASCII \u2013 tech blog of Bruce Dawson",
+  "url": "https://randomascii.wordpress.com/feed/",
+  "hosts": [
+   "randomascii.wordpress.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cloud-world",
+  "group": "cloud-world",
+  "label": "cloud world",
+  "url": "https://cloudsjhan.github.io/atom.xml",
+  "hosts": [
+   "cloudsjhan.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "arthurchiao-s-blog",
+  "group": "arthurchiao-s-blog",
+  "label": "ArthurChiao's Blog",
+  "url": "https://arthurchiao.art/feed.xml",
+  "hosts": [
+   "arthurchiao.art"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rob-zolkos",
+  "group": "rob-zolkos",
+  "label": "Rob Zolkos",
+  "url": "https://www.zolkos.com/feed.xml",
+  "hosts": [
+   "www.zolkos.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bunnie-s-blog",
+  "group": "bunnie-s-blog",
+  "label": "bunnie's blog",
+  "url": "https://www.bunniestudios.com/blog/?feed=rss2",
+  "hosts": [
+   "www.bunniestudios.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "attify-blog-iot-security-pentesting-and-exploitation",
+  "group": "attify-blog-iot-security-pentesting-and-exploitation",
+  "label": "Attify Blog - IoT Security, Pentesting and Exploitation",
+  "url": "https://blog.attify.com/rss/",
+  "hosts": [
+   "blog.attify.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pen-test-partners",
+  "group": "pen-test-partners",
+  "label": "Pen Test Partners",
+  "url": "https://www.pentestpartners.com/feed/",
+  "hosts": [
+   "www.pentestpartners.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "andrea-cardaci",
+  "group": "andrea-cardaci",
+  "label": "Andrea Cardaci",
+  "url": "https://cardaci.xyz/feed.xml",
+  "hosts": [
+   "cardaci.xyz"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "2019-s-blog",
+  "group": "2019-s-blog",
+  "label": "2019's blog",
+  "url": "https://mem2019.github.io/feed.xml",
+  "hosts": [
+   "mem2019.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "noncombatant",
+  "group": "noncombatant",
+  "label": "Noncombatant",
+  "url": "https://noncombatant.org/feed/",
+  "hosts": [
+   "noncombatant.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "128-nops-and-counting",
+  "group": "128-nops-and-counting",
+  "label": "128 nops and counting",
+  "url": "https://carstein.github.io/feed.xml",
+  "hosts": [
+   "carstein.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "lcamtuf-s-old-blog",
+  "group": "lcamtuf-s-old-blog",
+  "label": "lcamtuf's old blog",
+  "url": "https://lcamtuf.blogspot.com/feeds/posts/default?alt=rss",
+  "hosts": [
+   "lcamtuf.blogspot.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "fuzzing-labs",
+  "group": "fuzzing-labs",
+  "label": "Fuzzing Labs",
+  "url": "https://webassembly-security.com/feed/",
+  "hosts": [
+   "webassembly-security.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rutk1t0r-s-blog",
+  "group": "rutk1t0r-s-blog",
+  "label": "rutk1t0r's blog",
+  "url": "https://www.rutk1t0r.org/atom.xml",
+  "hosts": [
+   "www.rutk1t0r.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "gynvael-coldwind-vx-log-en",
+  "group": "gynvael-coldwind-vx-log-en",
+  "label": "gynvael.coldwind//vx.log (en)",
+  "url": "https://feeds.feedburner.com/GynvaelColdwindEN",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "maskray",
+  "group": "maskray",
+  "label": "MaskRay",
+  "url": "https://maskray.me/blog/atom.xml",
+  "hosts": [
+   "maskray.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "posts-on-bananamafia",
+  "group": "posts-on-bananamafia",
+  "label": "Posts on BananaMafia",
+  "url": "https://bananamafia.dev/post/index.xml",
+  "hosts": [
+   "bananamafia.dev"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "darknet-hacking-tools-hacker-news-cyber-security",
+  "group": "darknet-hacking-tools-hacker-news-cyber-security",
+  "label": "Darknet \u2013 Hacking Tools, Hacker News & Cyber Security",
+  "url": "https://www.darknet.org.uk/feed/",
+  "hosts": [
+   "www.darknet.org.uk"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pentest-blog",
+  "group": "pentest-blog",
+  "label": "Pentest Blog",
+  "url": "https://pentest.blog/feed/",
+  "hosts": [
+   "pentest.blog"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "source-incite",
+  "group": "source-incite",
+  "label": "Source Incite",
+  "url": "https://srcincite.io/feed.xml",
+  "hosts": [
+   "srcincite.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "breakdev",
+  "group": "breakdev",
+  "label": "BREAKDEV",
+  "url": "https://breakdev.org/rss/",
+  "hosts": [
+   "breakdev.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hacking-dream",
+  "group": "hacking-dream",
+  "label": "Hacking Dream",
+  "url": "https://www.hackingdream.net/feeds/posts/default?alt=rss",
+  "hosts": [
+   "www.hackingdream.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "light-blue-touchpaper",
+  "group": "light-blue-touchpaper",
+  "label": "Light Blue Touchpaper",
+  "url": "https://www.lightbluetouchpaper.org/feed/",
+  "hosts": [
+   "www.lightbluetouchpaper.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "spylogic-net",
+  "group": "spylogic-net",
+  "label": "SpyLogic.net",
+  "url": "https://feeds.feedburner.com/spylogic",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hackndo",
+  "group": "hackndo",
+  "label": "hackndo",
+  "url": "https://beta.hackndo.com/feed.xml",
+  "hosts": [
+   "beta.hackndo.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "doomsday-vault-articles",
+  "group": "doomsday-vault-articles",
+  "label": "DoomsDay Vault - Articles",
+  "url": "https://x-c3ll.github.io/rss.xml",
+  "hosts": [
+   "x-c3ll.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "attack-and-defense-labs",
+  "group": "attack-and-defense-labs",
+  "label": "Attack and Defense Labs",
+  "url": "https://feeds.feedburner.com/AttackAndDefenseLabs?format=xml",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "christophe-tafani-dereeper",
+  "group": "christophe-tafani-dereeper",
+  "label": "Christophe Tafani-Dereeper",
+  "url": "https://blog.christophetd.fr/feed/",
+  "hosts": [
+   "blog.christophetd.fr"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "xpn-infosec-blog",
+  "group": "xpn-infosec-blog",
+  "label": "XPN InfoSec Blog",
+  "url": "https://blog.xpnsec.com/rss/",
+  "hosts": [
+   "blog.xpnsec.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "xpn-infosec-blog-2",
+  "group": "xpn-infosec-blog",
+  "label": "XPN InfoSec Blog",
+  "url": "https://blog.xpnsec.com/rss.xml",
+  "hosts": [
+   "blog.xpnsec.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "guidepoint-security",
+  "group": "guidepoint-security",
+  "label": "GuidePoint Security",
+  "url": "https://www.guidepointsecurity.com/feed/",
+  "hosts": [
+   "www.guidepointsecurity.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bernardo-dag",
+  "group": "bernardo-dag",
+  "label": "Bernardo Dag",
+  "url": "https://feeds2.feedburner.com/BernardoDamele",
+  "hosts": [
+   "feeds2.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "zgao-s-blog",
+  "group": "zgao-s-blog",
+  "label": "Zgao's blog",
+  "url": "https://zgao.top/feed/",
+  "hosts": [
+   "zgao.top"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "legacyy",
+  "group": "legacyy",
+  "label": "Legacyy",
+  "url": "https://legacyy.xyz/feed.xml",
+  "hosts": [
+   "legacyy.xyz"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hoang-nguyen",
+  "group": "hoang-nguyen",
+  "label": "Hoang Nguyen",
+  "url": "https://hngnh.com/feed.xml",
+  "hosts": [
+   "hngnh.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nuclear-atk-lcx-cc",
+  "group": "nuclear-atk-lcx-cc",
+  "label": "Nuclear Atk(lcx.cc)",
+  "url": "https://lcx.cc/index.xml",
+  "hosts": [
+   "lcx.cc"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "e99p1ant",
+  "group": "e99p1ant",
+  "label": "E99p1ant",
+  "url": "https://github.red/feed",
+  "hosts": [
+   "github.red"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kali-linux",
+  "group": "kali-linux",
+  "label": "Kali Linux",
+  "url": "https://www.kali.org/rss.xml",
+  "hosts": [
+   "www.kali.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "blackploit-pentest",
+  "group": "blackploit-pentest",
+  "label": "Blackploit [PenTest]",
+  "url": "https://www.blackploit.com/feeds/posts/default",
+  "hosts": [
+   "www.blackploit.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "podalirius",
+  "group": "podalirius",
+  "label": "Podalirius",
+  "url": "https://podalirius.net/en/index.xml",
+  "hosts": [
+   "podalirius.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "ethical-hacking-and-penetration-testing",
+  "group": "ethical-hacking-and-penetration-testing",
+  "label": "Ethical hacking and penetration testing",
+  "url": "https://miloserdov.org/?feed=rss2",
+  "hosts": [
+   "miloserdov.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pwndefend",
+  "group": "pwndefend",
+  "label": "PwnDefend",
+  "url": "https://www.pwndefend.com/feed/",
+  "hosts": [
+   "www.pwndefend.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "s3cur3th1ssh1t",
+  "group": "s3cur3th1ssh1t",
+  "label": "S3cur3Th1sSh1t",
+  "url": "https://s3cur3th1ssh1t.github.io/feed.xml",
+  "hosts": [
+   "s3cur3th1ssh1t.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "zsecurity",
+  "group": "zsecurity",
+  "label": "zSecurity",
+  "url": "https://zsecurity.org/feed/",
+  "hosts": [
+   "zsecurity.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bad-sector-labs-blog",
+  "group": "bad-sector-labs-blog",
+  "label": "Bad Sector Labs Blog",
+  "url": "https://blog.badsectorlabs.com/feeds/all.atom.xml",
+  "hosts": [
+   "blog.badsectorlabs.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "threatninja-net",
+  "group": "threatninja-net",
+  "label": "Threatninja.net",
+  "url": "https://threatninja.net/feed/",
+  "hosts": [
+   "threatninja.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hacking-tutorials",
+  "group": "hacking-tutorials",
+  "label": "Hacking Tutorials",
+  "url": "https://www.hackingtutorials.org/feed/",
+  "hosts": [
+   "www.hackingtutorials.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pentester-academy-blog-medium",
+  "group": "pentester-academy-blog-medium",
+  "label": "Pentester Academy Blog - Medium",
+  "url": "https://blog.pentesteracademy.com/feed",
+  "hosts": [
+   "blog.pentesteracademy.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kali-linux-tutorials",
+  "group": "kali-linux-tutorials",
+  "label": "Kali Linux Tutorials",
+  "url": "https://kalilinuxtutorials.com/feed/",
+  "hosts": [
+   "kalilinuxtutorials.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "toooold",
+  "group": "toooold",
+  "label": "Toooold",
+  "url": "https://toooold.com/feed.xml",
+  "hosts": [
+   "toooold.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "add-xor-rol",
+  "group": "add-xor-rol",
+  "label": "ADD / XOR / ROL",
+  "url": "https://addxorrol.blogspot.com/feeds/posts/default",
+  "hosts": [
+   "addxorrol.blogspot.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "suyoung-lee",
+  "group": "suyoung-lee",
+  "label": "Suyoung Lee",
+  "url": "https://leeswimming.com/feed.xml",
+  "hosts": [
+   "leeswimming.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "0xacb",
+  "group": "0xacb",
+  "label": "0xacb",
+  "url": "https://0xacb.com/feed.xml",
+  "hosts": [
+   "0xacb.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "adam-doup",
+  "group": "adam-doup",
+  "label": "Adam Doup\u00e9",
+  "url": "https://adamdoupe.com/atom.xml",
+  "hosts": [
+   "adamdoupe.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nviso-labs",
+  "group": "nviso-labs",
+  "label": "NVISO Labs",
+  "url": "https://blog.nviso.eu/feed/",
+  "hosts": [
+   "blog.nviso.eu"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-recurity-lablog",
+  "group": "the-recurity-lablog",
+  "label": "The Recurity Lablog",
+  "url": "https://blog.recurity-labs.com/atom.xml",
+  "hosts": [
+   "blog.recurity-labs.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cxsecurity-world-laboratory-of-bugtraq-2",
+  "group": "cxsecurity-world-laboratory-of-bugtraq-2",
+  "label": "CXSecurity: World Laboratory of Bugtraq 2",
+  "url": "https://cxsecurity.com/wlb/rss/all/",
+  "hosts": [
+   "cxsecurity.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "defend-network",
+  "group": "defend-network",
+  "label": "defend.network",
+  "url": "https://defend.network/feed.xml",
+  "hosts": [
+   "defend.network"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-dfir-report",
+  "group": "the-dfir-report",
+  "label": "The DFIR Report",
+  "url": "https://thedfirreport.com/feed/",
+  "hosts": [
+   "thedfirreport.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "gobysec",
+  "group": "gobysec",
+  "label": "GobySec",
+  "url": "https://wechat2rss.xlab.app/feed/84fdb53acad07ab607128a9f387cefdee53809dd.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "n1nty",
+  "group": "n1nty",
+  "label": "n1nty",
+  "url": "https://wechat2rss.xlab.app/feed/48215981e3bd81ce5f1739196cddf14b59835193.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "404notf0und",
+  "group": "404notf0und",
+  "label": "404NotF0und",
+  "url": "https://wechat2rss.xlab.app/feed/56ccecd04a64c0459442d07f30325218f8b4f210.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "debugeeker",
+  "group": "debugeeker",
+  "label": "debugeeker",
+  "url": "https://wechat2rss.xlab.app/feed/7772ec79ac327394596861ae412fc25a823e09d0.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rapiddns",
+  "group": "rapiddns",
+  "label": "RapidDNS",
+  "url": "https://wechat2rss.xlab.app/feed/2b62c59e45bd71ff9f475c93626cd4871c99f185.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kernsec",
+  "group": "kernsec",
+  "label": "kernsec",
+  "url": "https://wechat2rss.xlab.app/feed/4767e1bec36c42a1c1cf1c991a3a1a027d1b49a5.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "leveryd",
+  "group": "leveryd",
+  "label": "leveryd",
+  "url": "https://wechat2rss.xlab.app/feed/742b34be22c0c323804fa9b541aa717571cd8147.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "m01nteam",
+  "group": "m01nteam",
+  "label": "M01NTeam",
+  "url": "https://wechat2rss.xlab.app/feed/059ae07ca76f11c6e9f9fad7698ab205b3b039c8.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "novasec",
+  "group": "novasec",
+  "label": "NOVASEC",
+  "url": "https://wechat2rss.xlab.app/feed/74ce3507f54a7a5145a4ddd6e4e3407fd76705b5.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chabug",
+  "group": "chabug",
+  "label": "ChaBug",
+  "url": "https://wechat2rss.xlab.app/feed/b801577ef970fa6a877911dfd37a7c9ca681d66a.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "yak-project",
+  "group": "yak-project",
+  "label": "Yak Project",
+  "url": "https://wechat2rss.xlab.app/feed/1800f529b600474a4cd0434c65654c483739e192.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "beacon-tower-lab",
+  "group": "beacon-tower-lab",
+  "label": "Beacon Tower Lab",
+  "url": "https://wechat2rss.xlab.app/feed/63453a813df919bb2cf5419e6aed91bf0fea5fa7.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rainsec",
+  "group": "rainsec",
+  "label": "RainSec",
+  "url": "https://wechat2rss.xlab.app/feed/086e8d1d0035fb4418b3c2608f7166353e0628dc.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "blue0x00",
+  "group": "blue0x00",
+  "label": "bluE0x00",
+  "url": "https://wechat2rss.xlab.app/feed/9767c848d0a4d5858d8bb565bc762dde94eeeee1.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "fuzzwiki",
+  "group": "fuzzwiki",
+  "label": "FuzzWiki",
+  "url": "https://wechat2rss.xlab.app/feed/1ec2c6e96e3acea1281658383ee23f212a4f22a4.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "darknavy",
+  "group": "darknavy",
+  "label": "DarkNavy",
+  "url": "https://wechat2rss.xlab.app/feed/0d4ffa4a2127cb603c2da49daa678b0e780fd66b.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "desync-infosec",
+  "group": "desync-infosec",
+  "label": "Desync InfoSec",
+  "url": "https://wechat2rss.xlab.app/feed/9e1ec91d1a8cb22871f812bbe62fb7fe6c7b3e28.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "huasec",
+  "group": "huasec",
+  "label": "huasec",
+  "url": "https://wechat2rss.xlab.app/feed/f193cadd8ff8418e027af5e22609abbe04a66687.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "4ra1n",
+  "group": "4ra1n",
+  "label": "4ra1n",
+  "url": "https://wechat2rss.xlab.app/feed/30d26f1caaba15501cc713e10995ccb55e6c3fad.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "redteam",
+  "group": "redteam",
+  "label": "RedTeam",
+  "url": "https://wechat2rss.xlab.app/feed/5ca1e75ce245541f45d8c3aa00b81ea11e3177c2.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "onionsec",
+  "group": "onionsec",
+  "label": "OnionSec",
+  "url": "https://wechat2rss.xlab.app/feed/71d830505c0eb2d4e2627dbf1dfc2b2971bc240b.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "41group",
+  "group": "41group",
+  "label": "41group",
+  "url": "https://wechat2rss.xlab.app/feed/d840d8b21d5635eb5b332a61f472de54579c8a30.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nop-team",
+  "group": "nop-team",
+  "label": "NOP Team",
+  "url": "https://wechat2rss.xlab.app/feed/3f56e6d80d7e3e5f73983bfa6c06045ff62f1530.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "codewisdom",
+  "group": "codewisdom",
+  "label": "CodeWisdom",
+  "url": "https://wechat2rss.xlab.app/feed/4e361ed9f2258098a35e02a6b738d6e53107f8bb.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chainreactor",
+  "group": "chainreactor",
+  "label": "ChainReactor",
+  "url": "https://wechat2rss.xlab.app/feed/3f75ff947e69e405fc675d0f698988fc56876fc2.xml",
+  "hosts": [
+   "wechat2rss.xlab.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hackernews",
+  "group": "hackernews",
+  "label": "HackerNews",
+  "url": "https://hackernews.cc/feed",
+  "hosts": [
+   "hackernews.cc"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cybersecurity-news",
+  "group": "cybersecurity-news",
+  "label": "Cybersecurity News",
+  "url": "https://securityonline.info/feed/",
+  "hosts": [
+   "securityonline.info"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "google-online-security-blog",
+  "group": "google-online-security-blog",
+  "label": "Google Online Security Blog",
+  "url": "https://feeds.feedburner.com/GoogleOnlineSecurityBlog?format=xml",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "alexander-v-leonov",
+  "group": "alexander-v-leonov",
+  "label": "Alexander V. Leonov",
+  "url": "https://avleonov.com/feed/",
+  "hosts": [
+   "avleonov.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "fidelis-security",
+  "group": "fidelis-security",
+  "label": "Fidelis Security",
+  "url": "https://fidelissecurity.com/feed/",
+  "hosts": [
+   "fidelissecurity.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "redpacket-security",
+  "group": "redpacket-security",
+  "label": "RedPacket Security",
+  "url": "https://www.redpacketsecurity.com/feed/",
+  "hosts": [
+   "www.redpacketsecurity.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "stories-by-kevin-beaumont-on-medium",
+  "group": "stories-by-kevin-beaumont-on-medium",
+  "label": "Stories by Kevin Beaumont on Medium",
+  "url": "https://medium.com/feed/@networksecurity",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cyber-kendra",
+  "group": "cyber-kendra",
+  "label": "Cyber Kendra",
+  "url": "https://www.cyberkendra.com/feeds/posts/default",
+  "hosts": [
+   "www.cyberkendra.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "sploitus-com-exploits-rss-feed",
+  "group": "sploitus-com-exploits-rss-feed",
+  "label": "Sploitus.com Exploits RSS Feed",
+  "url": "https://sploitus.com/rss",
+  "hosts": [
+   "sploitus.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "phpmyadmin-security-announcements",
+  "group": "phpmyadmin-security-announcements",
+  "label": "phpMyAdmin security announcements",
+  "url": "https://www.phpmyadmin.net/home_page/security/index.xml",
+  "hosts": [
+   "www.phpmyadmin.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "vulners-com-rss-feed",
+  "group": "vulners-com-rss-feed",
+  "label": "Vulners.com RSS Feed",
+  "url": "https://vulners.com/rss.xml",
+  "hosts": [
+   "vulners.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "vuldb-recent-entries",
+  "group": "vuldb-recent-entries",
+  "label": "VulDB Recent Entries",
+  "url": "https://vuldb.com/en/?rss.recent",
+  "hosts": [
+   "vuldb.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "threatcluster",
+  "group": "threatcluster",
+  "label": "ThreatCluster",
+  "url": "https://threatcluster.io/feed.xml",
+  "hosts": [
+   "threatcluster.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "threatcluster-ransomware",
+  "group": "threatcluster-ransomware",
+  "label": "ThreatCluster Ransomware",
+  "url": "https://threatcluster.io/dark-web/feed.xml",
+  "hosts": [
+   "threatcluster.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "zero-hunt-research",
+  "group": "zero-hunt-research",
+  "label": "Zero Hunt Research",
+  "url": "https://zerohunt.ai/feed.xml",
+  "hosts": [
+   "zerohunt.ai"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "intezer-research",
+  "group": "intezer-research",
+  "label": "Intezer Research",
+  "url": "https://research.intezer.com/blog/index.xml",
+  "hosts": [
+   "research.intezer.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "tom0li",
+  "group": "tom0li",
+  "label": "Tom0li",
+  "url": "https://tom0li.github.io/feed.xml",
+  "hosts": [
+   "tom0li.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chybeta",
+  "group": "chybeta",
+  "label": "Chybeta",
+  "url": "https://chybeta.github.io/atom.xml",
+  "hosts": [
+   "chybeta.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "offensive-osint",
+  "group": "offensive-osint",
+  "label": "Offensive OSINT",
+  "url": "https://www.offensiveosint.io/rss/",
+  "hosts": [
+   "www.offensiveosint.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cyber-wardog-lab",
+  "group": "cyber-wardog-lab",
+  "label": "Cyber Wardog Lab",
+  "url": "https://cyberwardog.blogspot.com/feeds/posts/default",
+  "hosts": [
+   "cyberwardog.blogspot.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "adam-shostack-friends",
+  "group": "adam-shostack-friends",
+  "label": "Adam Shostack & friends",
+  "url": "https://adam.shostack.org/blog/feed/",
+  "hosts": [
+   "adam.shostack.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hahwul",
+  "group": "hahwul",
+  "label": "HAHWUL",
+  "url": "https://feeds.feedburner.com/hahwul",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hackerman-s-hacking-tutorials",
+  "group": "hackerman-s-hacking-tutorials",
+  "label": "Hackerman's Hacking Tutorials",
+  "url": "https://parsiya.net/index.xml",
+  "hosts": [
+   "parsiya.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "happy-hacking",
+  "group": "happy-hacking",
+  "label": "Happy Hacking!",
+  "url": "https://xavibel.com/feed/",
+  "hosts": [
+   "xavibel.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "virusdefender-s-blog-v",
+  "group": "virusdefender-s-blog-v",
+  "label": "virusdefender\u2019s blog (\uff3e\uff0d\uff3e)V",
+  "url": "https://strcpy.me/feed/",
+  "hosts": [
+   "strcpy.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "shubham-shah",
+  "group": "shubham-shah",
+  "label": "Shubham Shah",
+  "url": "https://shubs.io/rss/",
+  "hosts": [
+   "shubs.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "driver-tom-s-blog",
+  "group": "driver-tom-s-blog",
+  "label": "Driver Tom's Blog",
+  "url": "https://drivertom.blogspot.com/feeds/posts/default?alt=rss",
+  "hosts": [
+   "drivertom.blogspot.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "glzjin",
+  "group": "glzjin",
+  "label": "glzjin",
+  "url": "https://www.zhaoj.in/feed",
+  "hosts": [
+   "www.zhaoj.in"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "sirdarckcat",
+  "group": "sirdarckcat",
+  "label": "sirdarckcat",
+  "url": "https://feeds.feedburner.com/sirdarckcat",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "intigriti-2",
+  "group": "intigriti",
+  "label": "Intigriti",
+  "url": "https://blog.intigriti.com/feed/",
+  "hosts": [
+   "blog.intigriti.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dragon-sector",
+  "group": "dragon-sector",
+  "label": "Dragon Sector",
+  "url": "https://blog.dragonsector.pl/feeds/posts/default?alt=rss",
+  "hosts": [
+   "blog.dragonsector.pl"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hahwul-2",
+  "group": "hahwul",
+  "label": "HAHWUL",
+  "url": "https://www.hahwul.com/rss.xml",
+  "hosts": [
+   "www.hahwul.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "muuu-nya-s-blog",
+  "group": "muuu-nya-s-blog",
+  "label": "Muuu Nya's Blog",
+  "url": "https://lvm.me/index.xml",
+  "hosts": [
+   "lvm.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "m0d9-s-blog",
+  "group": "m0d9-s-blog",
+  "label": "m0d9's blog",
+  "url": "https://m0d9.me/atom.xml",
+  "hosts": [
+   "m0d9.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "yassine-aboukir",
+  "group": "yassine-aboukir",
+  "label": "Yassine Aboukir",
+  "url": "https://www.yassineaboukir.com/feed.xml",
+  "hosts": [
+   "www.yassineaboukir.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "yang-hao-s-blog",
+  "group": "yang-hao-s-blog",
+  "label": "Yang Hao's blog",
+  "url": "https://yanghaoi.github.io/atom.xml",
+  "hosts": [
+   "yanghaoi.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "joseph-thacker",
+  "group": "joseph-thacker",
+  "label": "Joseph Thacker",
+  "url": "https://rez0.blog/feed.xml",
+  "hosts": [
+   "rez0.blog"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "think-love-share",
+  "group": "think-love-share",
+  "label": "Think Love Share",
+  "url": "https://thinkloveshare.com/index.xml",
+  "hosts": [
+   "thinkloveshare.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "text-plain",
+  "group": "text-plain",
+  "label": "text/plain",
+  "url": "https://textslashplain.com/feed/",
+  "hosts": [
+   "textslashplain.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hc1m1",
+  "group": "hc1m1",
+  "label": "Hc1m1",
+  "url": "https://nobb.site/rss.xml",
+  "hosts": [
+   "nobb.site"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "jonluca-s-blog",
+  "group": "jonluca-s-blog",
+  "label": "JonLuca\u2019s Blog",
+  "url": "https://blog.jonlu.ca/feed.xml",
+  "hosts": [
+   "blog.jonlu.ca"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "blog-praetorian",
+  "group": "blog-praetorian",
+  "label": "Blog | Praetorian",
+  "url": "https://www.praetorian.com/blog/feed",
+  "hosts": [
+   "www.praetorian.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "stories-by-harsh-bothra-on-medium",
+  "group": "stories-by-harsh-bothra-on-medium",
+  "label": "Stories by Harsh Bothra on Medium",
+  "url": "https://medium.com/feed/@hbothra22",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "patrik-hudak",
+  "group": "patrik-hudak",
+  "label": "Patrik Hudak",
+  "url": "https://0xpatrik.com/rss/",
+  "hosts": [
+   "0xpatrik.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bug-bounty-in-infosec-write-ups-on-medium",
+  "group": "bug-bounty-in-infosec-write-ups-on-medium",
+  "label": "Bug Bounty in InfoSec Write-ups on Medium",
+  "url": "https://medium.com/feed/bugbountywriteup/tagged/bug-bounty",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "k4yt3x",
+  "group": "k4yt3x",
+  "label": "K4YT3X",
+  "url": "https://k4yt3x.com/index.xml",
+  "hosts": [
+   "k4yt3x.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-world-according-to-koto",
+  "group": "the-world-according-to-koto",
+  "label": "the world. according to koto",
+  "url": "https://feeds.feedburner.com/TheWorldAccordingToKoto",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "360-netlab-blog-network-security-research-lab-at-360",
+  "group": "360-netlab-blog-network-security-research-lab-at-360",
+  "label": "360 Netlab Blog - Network Security Research Lab at 360",
+  "url": "https://blog.netlab.360.com/rss/",
+  "hosts": [
+   "blog.netlab.360.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dragon-sector-2",
+  "group": "dragon-sector",
+  "label": "Dragon Sector",
+  "url": "https://blog.dragonsector.pl/feeds/posts/default",
+  "hosts": [
+   "blog.dragonsector.pl"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nikic-s-blog",
+  "group": "nikic-s-blog",
+  "label": "nikic's blog",
+  "url": "https://nikic.github.io/rss.xml",
+  "hosts": [
+   "nikic.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rmb122-s-notebook",
+  "group": "rmb122-s-notebook",
+  "label": "rmb122's notebook",
+  "url": "https://rmb122.com/index.xml",
+  "hosts": [
+   "rmb122.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hexlab-feed",
+  "group": "hexlab-feed",
+  "label": "hexlab Feed",
+  "url": "https://hexlab.xyz/feed.xml",
+  "hosts": [
+   "hexlab.xyz"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "telekom-security",
+  "group": "telekom-security",
+  "label": "Telekom Security",
+  "url": "https://github.security.telekom.com/atom.xml",
+  "hosts": [
+   "github.security.telekom.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "vaadata-ethical-hacking-services",
+  "group": "vaadata-ethical-hacking-services",
+  "label": "VAADATA \u2013 Ethical Hacking Services",
+  "url": "https://www.vaadata.com/blog/feed/",
+  "hosts": [
+   "www.vaadata.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dumkiy-s-blog",
+  "group": "dumkiy-s-blog",
+  "label": "DumKiy\u2019s blog",
+  "url": "https://dummykitty.github.io/feed.xml",
+  "hosts": [
+   "dummykitty.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "geek-girl",
+  "group": "geek-girl",
+  "label": "Geek Girl",
+  "url": "https://shreyapohekar.com/blogs/feed/",
+  "hosts": [
+   "shreyapohekar.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "slonser-notes",
+  "group": "slonser-notes",
+  "label": "Slonser Notes",
+  "url": "https://blog.slonser.info/index.xml",
+  "hosts": [
+   "blog.slonser.info"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "security-engineering-blog",
+  "group": "security-engineering-blog",
+  "label": "Security Engineering Blog",
+  "url": "https://bughunters.google.com/feed/en",
+  "hosts": [
+   "bughunters.google.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "youssef-sammouda-sam0-personal-blog",
+  "group": "youssef-sammouda-sam0-personal-blog",
+  "label": "Youssef Sammouda (sam0) personal blog",
+  "url": "https://ysamm.com/feed.xml",
+  "hosts": [
+   "ysamm.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "gorgias",
+  "group": "gorgias",
+  "label": "Gorgias",
+  "url": "https://gorgias.me/atom.xml",
+  "hosts": [
+   "gorgias.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kingx",
+  "group": "kingx",
+  "label": "KINGX",
+  "url": "https://kingx.me/feed.xml",
+  "hosts": [
+   "kingx.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "thunderjie",
+  "group": "thunderjie",
+  "label": "ThunderJie",
+  "url": "https://thunderjie.github.io/atom.xml",
+  "hosts": [
+   "thunderjie.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "trustlook",
+  "group": "trustlook",
+  "label": "Trustlook",
+  "url": "https://blog.trustlook.com/rss",
+  "hosts": [
+   "blog.trustlook.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "green-m-s-blog",
+  "group": "green-m-s-blog",
+  "label": "Green_m's blog",
+  "url": "https://green-m.me/feed.xml",
+  "hosts": [
+   "green-m.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "holmesian-blog",
+  "group": "holmesian-blog",
+  "label": "Holmesian Blog",
+  "url": "https://holmesian.org/feed",
+  "hosts": [
+   "holmesian.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "lfysec",
+  "group": "lfysec",
+  "label": "LFYSEC",
+  "url": "https://lfysec.top/atom.xml",
+  "hosts": [
+   "lfysec.top"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "tr0y-s-blog",
+  "group": "tr0y-s-blog",
+  "label": "Tr0y's Blog",
+  "url": "https://www.tr0y.wang/atom.xml",
+  "hosts": [
+   "www.tr0y.wang"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "huli-s-blog",
+  "group": "huli-s-blog",
+  "label": "Huli's blog",
+  "url": "https://blog.huli.tw/atom-ch.xml",
+  "hosts": [
+   "blog.huli.tw"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "x1r0z-blog",
+  "group": "x1r0z-blog",
+  "label": "X1r0z Blog",
+  "url": "https://exp10it.io/index.xml",
+  "hosts": [
+   "exp10it.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rasta-mouse",
+  "group": "rasta-mouse",
+  "label": "Rasta Mouse",
+  "url": "https://rastamouse.me/feed/",
+  "hosts": [
+   "rastamouse.me"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "appsecco-medium",
+  "group": "appsecco-medium",
+  "label": "Appsecco - Medium",
+  "url": "https://blog.appsecco.com/feed",
+  "hosts": [
+   "blog.appsecco.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "infosec-write-ups-medium",
+  "group": "infosec-write-ups-medium",
+  "label": "InfoSec Write-ups - Medium",
+  "url": "https://infosecwriteups.com/feed",
+  "hosts": [
+   "infosecwriteups.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "maurycyz-com",
+  "group": "maurycyz-com",
+  "label": "maurycyz.com",
+  "url": "https://maurycyz.com/index.xml",
+  "hosts": [
+   "maurycyz.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pluralistic-net",
+  "group": "pluralistic-net",
+  "label": "pluralistic.net",
+  "url": "https://pluralistic.net/feed/",
+  "hosts": [
+   "pluralistic.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "garymarcus-substack-com",
+  "group": "garymarcus-substack-com",
+  "label": "garymarcus.substack.com",
+  "url": "https://garymarcus.substack.com/feed",
+  "hosts": [
+   "garymarcus.substack.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "timsh-org",
+  "group": "timsh-org",
+  "label": "timsh.org",
+  "url": "https://timsh.org/rss/",
+  "hosts": [
+   "timsh.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "gilesthomas-com",
+  "group": "gilesthomas-com",
+  "label": "gilesthomas.com",
+  "url": "https://gilesthomas.com/feed/rss.xml",
+  "hosts": [
+   "gilesthomas.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "terriblesoftware-org",
+  "group": "terriblesoftware-org",
+  "label": "terriblesoftware.org",
+  "url": "https://terriblesoftware.org/feed/",
+  "hosts": [
+   "terriblesoftware.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "xania-org",
+  "group": "xania-org",
+  "label": "xania.org",
+  "url": "https://xania.org/feed",
+  "hosts": [
+   "xania.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "micahflee-com",
+  "group": "micahflee-com",
+  "label": "micahflee.com",
+  "url": "https://micahflee.com/feed/",
+  "hosts": [
+   "micahflee.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "susam-net",
+  "group": "susam-net",
+  "label": "susam.net",
+  "url": "https://susam.net/feed.xml",
+  "hosts": [
+   "susam.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "geoffreylitt-com",
+  "group": "geoffreylitt-com",
+  "label": "geoffreylitt.com",
+  "url": "https://www.geoffreylitt.com/feed.xml",
+  "hosts": [
+   "www.geoffreylitt.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "brutecat-com",
+  "group": "brutecat-com",
+  "label": "brutecat.com",
+  "url": "https://brutecat.com/rss.xml",
+  "hosts": [
+   "brutecat.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bogdanthegeek-github-io",
+  "group": "bogdanthegeek-github-io",
+  "label": "bogdanthegeek.github.io",
+  "url": "https://bogdanthegeek.github.io/blog/index.xml",
+  "hosts": [
+   "bogdanthegeek.github.io"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "berthub-eu",
+  "group": "berthub-eu",
+  "label": "berthub.eu",
+  "url": "https://berthub.eu/articles/index.xml",
+  "hosts": [
+   "berthub.eu"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "it-notes-dragas-net",
+  "group": "it-notes-dragas-net",
+  "label": "it-notes.dragas.net",
+  "url": "https://it-notes.dragas.net/feed/",
+  "hosts": [
+   "it-notes.dragas.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "beej-us",
+  "group": "beej-us",
+  "label": "beej.us",
+  "url": "https://beej.us/blog/rss.xml",
+  "hosts": [
+   "beej.us"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "worksonmymachine-substack-com",
+  "group": "worksonmymachine-substack-com",
+  "label": "worksonmymachine.substack.com",
+  "url": "https://worksonmymachine.substack.com/feed",
+  "hosts": [
+   "worksonmymachine.substack.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "philiplaine-com",
+  "group": "philiplaine-com",
+  "label": "philiplaine.com",
+  "url": "https://philiplaine.com/index.xml",
+  "hosts": [
+   "philiplaine.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "blog-pixelmelt-dev",
+  "group": "blog-pixelmelt-dev",
+  "label": "blog.pixelmelt.dev",
+  "url": "https://blog.pixelmelt.dev/rss/",
+  "hosts": [
+   "blog.pixelmelt.dev"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "martinalderson-com",
+  "group": "martinalderson-com",
+  "label": "martinalderson.com",
+  "url": "https://martinalderson.com/feed.xml",
+  "hosts": [
+   "martinalderson.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "danielchasehooper-com",
+  "group": "danielchasehooper-com",
+  "label": "danielchasehooper.com",
+  "url": "https://danielchasehooper.com/feed.xml",
+  "hosts": [
+   "danielchasehooper.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chiark-greenend-org-uk-sgtatham",
+  "group": "chiark-greenend-org-uk-sgtatham",
+  "label": "chiark.greenend.org.uk/~sgtatham",
+  "url": "https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/feed.xml",
+  "hosts": [
+   "www.chiark.greenend.org.uk"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "michael-stapelberg-ch",
+  "group": "michael-stapelberg-ch",
+  "label": "michael.stapelberg.ch",
+  "url": "https://michael.stapelberg.ch/feed.xml",
+  "hosts": [
+   "michael.stapelberg.ch"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "miguelgrinberg-com",
+  "group": "miguelgrinberg-com",
+  "label": "miguelgrinberg.com",
+  "url": "https://blog.miguelgrinberg.com/feed",
+  "hosts": [
+   "blog.miguelgrinberg.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "computer-rip",
+  "group": "computer-rip",
+  "label": "computer.rip",
+  "url": "https://computer.rip/rss.xml",
+  "hosts": [
+   "computer.rip"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "promptlayer",
+  "group": "promptlayer",
+  "label": "PromptLayer",
+  "url": "https://blog.promptlayer.com/rss/",
+  "hosts": [
+   "blog.promptlayer.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "emergent-minds-paddo-dev",
+  "group": "emergent-minds-paddo-dev",
+  "label": "Emergent Minds | paddo.dev",
+  "url": "https://paddo.dev/rss.xml",
+  "hosts": [
+   "paddo.dev"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "engineering",
+  "group": "engineering",
+  "label": "Engineering",
+  "url": "https://rss.app/feeds/E5pQ7SXRZQVEiFuh.xml",
+  "hosts": [
+   "rss.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "openai-newsroom-engineering",
+  "group": "openai-newsroom-engineering",
+  "label": "OpenAI Newsroom | Engineering",
+  "url": "https://rss.app/feeds/75Fpp0Mbx9x4TbDs.xml",
+  "hosts": [
+   "rss.app"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "gwern",
+  "group": "gwern",
+  "label": "Gwern",
+  "url": "https://gwern.substack.com/feed",
+  "hosts": [
+   "gwern.substack.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dwarkesh-patel",
+  "group": "dwarkesh-patel",
+  "label": "Dwarkesh Patel",
+  "url": "https://www.dwarkeshpatel.com/feed",
+  "hosts": [
+   "www.dwarkeshpatel.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "minimaxir-max-woolf",
+  "group": "minimaxir-max-woolf",
+  "label": "minimaxir (Max Woolf)",
+  "url": "https://minimaxir.com/index.xml",
+  "hosts": [
+   "minimaxir.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hacker-news-frontpage",
+  "group": "hacker-news-frontpage",
+  "label": "Hacker News Frontpage",
+  "url": "https://hnrss.org/frontpage",
+  "hosts": [
+   "hnrss.org"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "ai-snake-oil-2",
+  "group": "ai-snake-oil",
+  "label": "AI Snake Oil",
+  "url": "https://aisnakeoil.substack.com/feed",
+  "hosts": [
+   "aisnakeoil.substack.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "lcamtuf-michal-zalewski",
+  "group": "lcamtuf-michal-zalewski",
+  "label": "lcamtuf (Michal Zalewski)",
+  "url": "https://lcamtuf.substack.com/feed",
+  "hosts": [
+   "lcamtuf.substack.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "dynomight",
+  "group": "dynomight",
+  "label": "Dynomight",
+  "url": "https://dynomight.net/feed.xml",
+  "hosts": [
+   "dynomight.net"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chain-of-thought",
+  "group": "chain-of-thought",
+  "label": "Chain Of Thought",
+  "url": "https://vrungta.substack.com/feed",
+  "hosts": [
+   "vrungta.substack.com"
+  ],
+  "kind": "engineering",
+  "topic": "security",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Security",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "analog-ue",
+  "group": "analog-ue",
+  "label": "Analog(ue)",
+  "url": "https://www.relay.fm/analogue/feed",
+  "hosts": [
+   "www.relay.fm"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "clockwise",
+  "group": "clockwise",
+  "label": "Clockwise",
+  "url": "https://www.relay.fm/clockwise/feed",
+  "hosts": [
+   "www.relay.fm"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "crunch-hype",
+  "group": "crunch-hype",
+  "label": "Crunch Hype",
+  "url": "https://feeds.feedburner.com/TechCrunch",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hacker-news-2",
+  "group": "hacker-news",
+  "label": "Hacker News",
+  "url": "https://news.ycombinator.com/rss",
+  "hosts": [
+   "news.ycombinator.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "lifehacker",
+  "group": "lifehacker",
+  "label": "Lifehacker",
+  "url": "https://lifehacker.com/rss",
+  "hosts": [
+   "lifehacker.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "mashable",
+  "group": "mashable",
+  "label": "Mashable",
+  "url": "https://feeds.mashable.com/Mashable",
+  "hosts": [
+   "feeds.mashable.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rocket",
+  "group": "rocket",
+  "label": "Rocket",
+  "url": "https://www.relay.fm/rocket/feed",
+  "hosts": [
+   "www.relay.fm"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "www-theregister-com-articles",
+  "group": "www-theregister-com-articles",
+  "label": "www.theregister.com - Articles",
+  "url": "https://www.theregister.com/headlines.rss",
+  "hosts": [
+   "www.theregister.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "boxes-and-arrows",
+  "group": "boxes-and-arrows",
+  "label": "Boxes and Arrows",
+  "url": "https://boxesandarrows.com/rss/",
+  "hosts": [
+   "boxesandarrows.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "just-creative",
+  "group": "just-creative",
+  "label": "JUST\u2122 Creative",
+  "url": "https://feeds.feedburner.com/JustCreativeDesignBlog",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "macstories",
+  "group": "macstories",
+  "label": "MacStories",
+  "url": "https://www.macstories.net/feed",
+  "hosts": [
+   "www.macstories.net"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "marco-org",
+  "group": "marco-org",
+  "label": "Marco.org",
+  "url": "https://marco.org/rss",
+  "hosts": [
+   "marco.org"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "os-x-daily",
+  "group": "os-x-daily",
+  "label": "OS X Daily",
+  "url": "https://feeds.feedburner.com/osxdaily",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-loop",
+  "group": "the-loop",
+  "label": "The Loop",
+  "url": "https://www.loopinsight.com/feed",
+  "hosts": [
+   "www.loopinsight.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "imore-the-1-iphone-ipad-and-ipod-touch-blog",
+  "group": "imore-the-1-iphone-ipad-and-ipod-touch-blog",
+  "label": "iMore - The #1 iPhone, iPad, and iPod touch blog",
+  "url": "https://feeds.feedburner.com/TheiPhoneBlog",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "better-programming-medium",
+  "group": "better-programming-medium",
+  "label": "Better Programming - Medium",
+  "url": "https://medium.com/feed/better-programming",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "coding-horror-2",
+  "group": "coding-horror",
+  "label": "Coding Horror",
+  "url": "https://feeds.feedburner.com/codinghorror",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "etsy-engineering-code-as-craft",
+  "group": "etsy-engineering-code-as-craft",
+  "label": "Etsy Engineering | Code as Craft",
+  "url": "https://codeascraft.com/feed/atom/",
+  "hosts": [
+   "codeascraft.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "google-developers-blog",
+  "group": "google-developers-blog",
+  "label": "Google Developers Blog",
+  "url": "https://feeds.feedburner.com/GDBcode",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "hackernoon-com-medium",
+  "group": "hackernoon-com-medium",
+  "label": "HackerNoon.com - Medium",
+  "url": "https://medium.com/feed/hackernoon",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "overflow-buffer-resources",
+  "group": "overflow-buffer-resources",
+  "label": "Overflow - Buffer Resources",
+  "url": "https://buffer.com/resources/overflow/rss/",
+  "hosts": [
+   "buffer.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "programming-archives-the-crazy-programmer",
+  "group": "programming-archives-the-crazy-programmer",
+  "label": "Programming Archives - The Crazy Programmer",
+  "url": "https://www.thecrazyprogrammer.com/category/programming/feed",
+  "hosts": [
+   "www.thecrazyprogrammer.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "programming-throwdown",
+  "group": "programming-throwdown",
+  "label": "Programming Throwdown",
+  "url": "https://feeds.feedburner.com/ProgrammingThrowdown",
+  "hosts": [
+   "feeds.feedburner.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "scripting-news",
+  "group": "scripting-news",
+  "label": "Scripting News",
+  "url": "https://scripting.com/rss.xml",
+  "hosts": [
+   "scripting.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "software-defined-talk",
+  "group": "software-defined-talk",
+  "label": "Software Defined Talk",
+  "url": "https://feeds.fireside.fm/sdt/rss",
+  "hosts": [
+   "feeds.fireside.fm"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "spotify-engineering-2",
+  "group": "spotify-engineering",
+  "label": "Spotify Engineering",
+  "url": "https://labs.spotify.com/feed/",
+  "hosts": [
+   "labs.spotify.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-6-figure-developer",
+  "group": "the-6-figure-developer",
+  "label": "The 6 Figure Developer",
+  "url": "https://6figuredev.com/feed/rss/",
+  "hosts": [
+   "6figuredev.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "radiolab",
+  "group": "radiolab",
+  "label": "Radiolab",
+  "url": "https://feeds.wnyc.org/radiolab",
+  "hosts": [
+   "feeds.wnyc.org"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ }
+]

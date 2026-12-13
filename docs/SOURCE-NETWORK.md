@@ -486,3 +486,11 @@ The 08:00 IST full sweep (run #462, the first with the connection-pool fix) chec
 The other eight stay and are watched:
 - healthy in the full sweep, refused only on a later light check: Indian Express Tech, Tech.eu, Electronics Weekly, The Bridge
 - refused once after working the day before: Finextra, Gizmochina, IT Brief Australia, IT Brief New Zealand
+
+### Round 16 (13 December): science, journals, universities and curated reading lists
+
+Three candidate packs, deduplicated by feed URL and host against the 2,150 reviewed sources:
+- `source-candidates-2026-12-13-round16-curated.json`: hand-picked feeds the catalog was missing: EurekAlert!, CERN, NASA JPL, Universe Today, BBC Science, NPR Science and other science newsrooms; Nature, Science Advances, PNAS, Cell, APS (PRL, PRX, PRX Quantum), PLOS, eLife, bioRxiv and medRxiv journal feeds; university newsrooms (Stanford, Berkeley, Harvard, CMU, Georgia Tech, ETH Zurich, EPFL, Imperial, UCL, NUS, Toronto, Max Planck, IISc, KAIST); research labs; engineering blogs; and regional tech news from Asia and Africa. Most well-known titles were already in the catalog.
+- `source-candidates-2026-12-13-round16-lists-1.json` and `-2.json`: English feeds from public, community-maintained lists on GitHub (kilimchoi/engineering-blogs, plenaryapp/awesome-rss-feeds, daveverwer/iOSDevDirectory company and newsletter sections, zer0yu/CyberSecurityRSS, rushter/data-science-blogs, tuan3w/awesome-tech-rss). Reddit, YouTube and podcast entries, and feeds for hosts that refused access in earlier sweeps, were left out.
+
+Feeds from the community lists are promoted only when the check finds recent entries ("active"); quiet ones from those lists are not added, since nobody reviewed them by hand. Curated feeds follow the usual rule (active or quiet).

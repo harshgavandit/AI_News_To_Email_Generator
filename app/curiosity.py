@@ -2131,6 +2131,85 @@ ROUND_FIFTEEN_SEEDS = (
 )
 CURATED_CURIOSITY = CURATED_CURIOSITY + ROUND_FIFTEEN_SEEDS
 
+
+# Round sixteen: landmark scientific discoveries and AI-for-science results, linked to the papers.
+ROUND_SIXTEEN_SEEDS = (
+    _seed("ligo-gravitational-waves-paper", "Observation of Gravitational Waves from a Binary Black Hole Merger",
+          "https://arxiv.org/abs/1602.03837", "arXiv", "LIGO Scientific Collaboration and Virgo Collaboration", 2016,
+          "On 14 September 2015 both LIGO detectors recorded the same brief signal: two black holes of roughly 36 and 29 solar masses merging more than a billion light-years away. It was the first direct detection of gravitational waves.",
+          ("Physics", "Astronomy", "Gravitational waves", "Instrumentation"), 20, None, kind="research", themes=('science',),
+          authors="LIGO Scientific Collaboration · Virgo Collaboration", publisher_detail="Physical Review Letters paper · arXiv version",
+          why="Confirmed a prediction Einstein made a century earlier and opened a new way to observe the universe."),
+    _seed("atlas-higgs-discovery-paper", "Observation of a New Particle in the Search for the Standard Model Higgs Boson with the ATLAS Detector at the LHC",
+          "https://arxiv.org/abs/1207.7214", "arXiv", "CERN", 2012,
+          "The ATLAS experiment at CERN's Large Hadron Collider reports a new particle with a mass of about 126 GeV, consistent with the Higgs boson, seen with a significance of about five standard deviations.",
+          ("Physics", "Particle physics", "Large-scale experiments"), 25, None, kind="research", themes=('science',),
+          authors="ATLAS Collaboration", publisher_detail="Physics Letters B paper · arXiv version",
+          why="Completed the Standard Model and shows how thousands of people and petabytes of data produce one result."),
+    _seed("eht-m87-black-hole-paper", "First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole",
+          "https://arxiv.org/abs/1906.11238", "arXiv", "Event Horizon Telescope Collaboration", 2019,
+          "Radio telescopes around the world were linked into one Earth-sized instrument to image the ring of light around the black hole at the centre of the galaxy M87.",
+          ("Astronomy", "Black holes", "Imaging", "Instrumentation"), 20, None, kind="research", themes=('science',),
+          authors="Event Horizon Telescope Collaboration", publisher_detail="Astrophysical Journal Letters paper · arXiv version",
+          why="The first image of a black hole, and a lesson in combining data from many sites into one measurement."),
+    _seed("crispr-cas9-jinek-paper", "A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity",
+          "https://pubmed.ncbi.nlm.nih.gov/22745249/", "PubMed", "UC Berkeley and Umeå University", 2012,
+          "The authors show that the Cas9 protein, guided by two RNA molecules, cuts DNA at a site chosen by the RNA sequence, and that the two RNAs can be joined into one programmable guide.",
+          ("Biology", "Gene editing", "CRISPR"), 20, None, kind="research", themes=('science',),
+          authors="Martin Jinek · Krzysztof Chylinski · Ines Fonfara · Michael Hauer · Jennifer A. Doudna · Emmanuelle Charpentier",
+          publisher_detail="Science research paper · PubMed record",
+          why="The paper behind CRISPR gene editing, recognised with the 2020 Nobel Prize in Chemistry."),
+    _seed("google-quantum-supremacy-paper", "Quantum Supremacy Using a Programmable Superconducting Processor",
+          "https://www.nature.com/articles/s41586-019-1666-5", "Nature", "Google", 2019,
+          "Google's 53-qubit Sycamore processor sampled the output of random quantum circuits in about 200 seconds, a task the authors estimated would take a classical supercomputer about 10,000 years.",
+          ("Quantum computing", "Physics", "Benchmarks"), 20, None, kind="research", themes=('science', 'performance'),
+          authors="Frank Arute · John M. Martinis · and colleagues", publisher_detail="Nature research paper",
+          why="The first claimed demonstration of a quantum computer beating classical machines, and a debate about benchmarks that followed."),
+    _seed("google-willow-error-correction-paper", "Quantum Error Correction Below the Surface Code Threshold",
+          "https://www.nature.com/articles/s41586-024-08449-y", "Nature", "Google", 2024,
+          "On the Willow processor, logical qubits encoded with larger surface codes had lower error rates: the logical error rate roughly halved each time the code distance grew from 3 to 5 to 7.",
+          ("Quantum computing", "Error correction", "Physics"), 20, None, kind="research", themes=('science', 'reliability'),
+          authors="Google Quantum AI and collaborators", publisher_detail="Nature research paper",
+          why="Error correction that improves as it scales is the condition for building useful quantum computers."),
+    _seed("alphafold3-nature-paper", "Accurate Structure Prediction of Biomolecular Interactions with AlphaFold 3",
+          "https://www.nature.com/articles/s41586-024-07487-w", "Nature", "Google DeepMind and Isomorphic Labs", 2024,
+          "AlphaFold 3 predicts the joint structure of proteins together with DNA, RNA, small molecules and ions, using a diffusion-based model in place of AlphaFold 2's structure module.",
+          ("Biology", "Protein structure", "Deep learning", "Diffusion models"), 20, None, kind="research", themes=('science', 'ai'),
+          authors="Josh Abramson · John Jumper · and colleagues", publisher_detail="Nature research paper",
+          why="Extends protein structure prediction to the interactions that matter most for drug design."),
+    _seed("gnome-materials-discovery-paper", "Scaling Deep Learning for Materials Discovery",
+          "https://www.nature.com/articles/s41586-023-06735-9", "Nature", "Google DeepMind", 2023,
+          "Graph neural networks trained in an active-learning loop with physics calculations found about 2.2 million new crystal structures, of which roughly 380,000 are predicted to be stable.",
+          ("Materials science", "Graph neural networks", "Active learning"), 20, None, kind="research", themes=('science', 'ai'),
+          authors="Amil Merchant · Ekin Dogus Cubuk · and colleagues", publisher_detail="Nature research paper",
+          why="Shows how a model plus cheap verification can search a scientific space far faster than experiments alone."),
+    _seed("alphadev-faster-sorting-paper", "Faster Sorting Algorithms Discovered Using Deep Reinforcement Learning",
+          "https://www.nature.com/articles/s41586-023-06004-9", "Nature", "Google DeepMind", 2023,
+          "AlphaDev treats writing assembly as a game and found shorter routines for sorting small sequences. The routines were added to the LLVM libc++ standard library.",
+          ("Algorithms", "Reinforcement learning", "Compilers", "Performance"), 18, None, kind="research", themes=('performance', 'ai'),
+          authors="Daniel J. Mankowitz · and colleagues", publisher_detail="Nature research paper",
+          why="A rare case of machine-discovered code shipping in a library used by millions of programs."),
+    _seed("funsearch-nature-paper", "Mathematical Discoveries from Program Search with Large Language Models",
+          "https://www.nature.com/articles/s41586-023-06924-6", "Nature", "Google DeepMind", 2023,
+          "FunSearch pairs a language model that proposes programs with an evaluator that scores them, and keeps the best. It found larger cap sets than previously known and better bin-packing heuristics.",
+          ("Mathematics", "Language models", "Program search"), 18, None, kind="research", themes=('ai', 'science'),
+          authors="Bernardino Romera-Paredes · and colleagues", publisher_detail="Nature research paper",
+          why="Shows a way to get verifiable new results from a model that can also be wrong: check every answer."),
+    _seed("alphageometry-nature-paper", "Solving Olympiad Geometry without Human Demonstrations",
+          "https://www.nature.com/articles/s41586-023-06747-5", "Nature", "Google DeepMind and New York University", 2024,
+          "AlphaGeometry combines a language model, trained on synthetic proofs, with a symbolic deduction engine, and solved 25 of 30 olympiad geometry problems in a benchmark set.",
+          ("Mathematics", "Theorem proving", "Neuro-symbolic AI"), 18, None, kind="research", themes=('ai', 'science'),
+          authors="Trieu H. Trinh · Yuhuai Wu · Quoc V. Le · He He · Thang Luong", publisher_detail="Nature research paper",
+          why="An example of training on generated data where human examples are scarce."),
+    _seed("bitcoin-whitepaper", "Bitcoin: A Peer-to-Peer Electronic Cash System",
+          "https://bitcoin.org/bitcoin.pdf", "bitcoin.org", "Satoshi Nakamoto", 2008,
+          "A nine-page proposal for electronic payments without a trusted third party: transactions are ordered in a chain of blocks secured by proof-of-work, and the longest chain is accepted.",
+          ("Distributed systems", "Cryptography", "Consensus"), 15, None, kind="research", themes=('distributed-systems', 'security'),
+          authors="Satoshi Nakamoto", publisher_detail="Self-published white paper",
+          why="Introduced a way to reach agreement among strangers on the open internet, whatever you think of its uses."),
+)
+CURATED_CURIOSITY = CURATED_CURIOSITY + ROUND_SIXTEEN_SEEDS
+
 # Reviewed themes where keyword evidence alone would mislabel a classic.
 for _ident, _themes in {
     "google-mapreduce": ("distributed-systems", "cloud"),
@@ -2668,6 +2747,10 @@ THEMES = (
     ("reliability", "Reliability & postmortems", re.compile(
         r"\b(?:postmortem|post-mortem|outages?|incidents?|incident report|reliab\w*|resilien\w*|sre|"
         r"availability|failover|on-?call|disaster recovery|chaos engineering|return to service|downtime)\b", re.I)),
+    ("science", "Science discoveries", re.compile(
+        r"\b(?:physics|particle physics|gravitational waves?|black holes?|astronom\w*|telescopes?|quantum (?:computing|computers?|error correction|physics)|"
+        r"qubits?|biology|gene editing|crispr|proteins?|protein structure|materials science|crystal structures?|"
+        r"mathematics|theorem proving|nobel prize)\b", re.I)),
     ("engineering-practice", "Engineering practice", re.compile(
         r"\b(?:monorepos?|build systems?|code review|developer productivity|ci/cd|merge queue|testing|"
         r"migrations?|rewrit\w*|refactor\w*|monolith|engineering culture|source control|version control|"
@@ -3467,9 +3550,17 @@ COLLECTIONS = (
      ("ddpm-diffusion-paper", "clip-paper", "vision-transformer-paper", "switch-transformer-paper",
       "react-agents-paper", "toolformer-paper", "dpo-paper", "constitutional-ai-paper", "speculative-decoding-paper"), ()),
     ("ai-for-science-papers", "AI that changed a field",
-     "Landmark results where learning systems beat experts or solved open problems: Atari, Go, protein folding "
-     "and medical image segmentation.",
-     ("dqn-atari-nature-paper", "alphago-nature-paper", "alphafold2-nature-paper", "unet-paper"), ()),
+     "Landmark results where learning systems beat experts or solved open problems: Atari, Go, protein folding, "
+     "medical image segmentation, new materials, faster sorting and olympiad geometry.",
+     ("dqn-atari-nature-paper", "alphago-nature-paper", "alphafold2-nature-paper", "unet-paper",
+      "alphafold3-nature-paper", "gnome-materials-discovery-paper", "alphadev-faster-sorting-paper",
+      "funsearch-nature-paper", "alphageometry-nature-paper"), ()),
+    ("discoveries-that-changed-science", "Discoveries that changed science",
+     "The papers behind gravitational waves, the Higgs boson, the first black hole image, CRISPR gene editing, "
+     "quantum computers beating classical ones, and the white paper that started Bitcoin.",
+     ("ligo-gravitational-waves-paper", "atlas-higgs-discovery-paper", "eht-m87-black-hole-paper",
+      "crispr-cas9-jinek-paper", "google-quantum-supremacy-paper", "google-willow-error-correction-paper",
+      "bitcoin-whitepaper"), ()),
 )
 
 
@@ -3482,6 +3573,7 @@ PAPER_FIELDS = {
     "language-model-papers": "Language models",
     "modern-ai-papers": "Language models",
     "ai-for-science-papers": "AI foundations",
+    "discoveries-that-changed-science": "Science discoveries",
     "distributed-systems-papers": "Distributed systems",
     "data-and-ml-systems-papers": "Distributed systems",
     "database-papers": "Databases & storage",

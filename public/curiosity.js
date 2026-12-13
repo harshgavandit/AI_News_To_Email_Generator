@@ -29,6 +29,7 @@ export const CURIOSITY_THEMES = {
   security: "Security",
   performance: "Performance",
   reliability: "Reliability & postmortems",
+  science: "Science discoveries",
   "engineering-practice": "Engineering practice",
 };
 export const CURIOSITY_FORMATS = {

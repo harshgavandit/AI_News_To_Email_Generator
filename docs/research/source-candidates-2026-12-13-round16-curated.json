@@ -1,0 +1,1351 @@
+[
+ {
+  "id": "eurekalert-technology-engineering",
+  "group": "eurekalert-technology-engineering",
+  "label": "EurekAlert! Technology & Engineering",
+  "url": "https://www.eurekalert.org/rss/technology_engineering.xml",
+  "hosts": [
+   "www.eurekalert.org"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "eurekalert-space-planetary",
+  "group": "eurekalert-space-planetary",
+  "label": "EurekAlert! Space & Planetary",
+  "url": "https://www.eurekalert.org/rss/space_planetary.xml",
+  "hosts": [
+   "www.eurekalert.org"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "eurekalert-physics",
+  "group": "eurekalert-physics",
+  "label": "EurekAlert! Physics",
+  "url": "https://www.eurekalert.org/rss/physics.xml",
+  "hosts": [
+   "www.eurekalert.org"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cern-news",
+  "group": "cern-news",
+  "label": "CERN News",
+  "url": "https://home.cern/api/news/news/feed.rss",
+  "hosts": [
+   "home.cern"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "universe-today",
+  "group": "universe-today",
+  "label": "Universe Today",
+  "url": "https://www.universetoday.com/feed/",
+  "hosts": [
+   "www.universetoday.com"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "bbc-science-environment",
+  "group": "bbc-science-environment",
+  "label": "BBC Science & Environment",
+  "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+  "hosts": [
+   "feeds.bbci.co.uk"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Europe",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "npr-science",
+  "group": "npr-science",
+  "label": "NPR Science",
+  "url": "https://feeds.npr.org/1007/rss.xml",
+  "hosts": [
+   "feeds.npr.org"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-scientist",
+  "group": "the-scientist",
+  "label": "The Scientist",
+  "url": "https://www.the-scientist.com/rss",
+  "hosts": [
+   "www.the-scientist.com"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nasaspaceflight",
+  "group": "nasaspaceflight",
+  "label": "NASASpaceflight",
+  "url": "https://www.nasaspaceflight.com/feed/",
+  "hosts": [
+   "www.nasaspaceflight.com"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nasa-jpl-news",
+  "group": "nasa-jpl-news",
+  "label": "NASA JPL News",
+  "url": "https://www.jpl.nasa.gov/feeds/news/",
+  "hosts": [
+   "www.jpl.nasa.gov"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "chemistry-world",
+  "group": "chemistry-world",
+  "label": "Chemistry World",
+  "url": "https://www.chemistryworld.com/rss",
+  "hosts": [
+   "www.chemistryworld.com"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "big-think",
+  "group": "big-think",
+  "label": "Big Think",
+  "url": "https://bigthink.com/feed/",
+  "hosts": [
+   "bigthink.com"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "stanford-report",
+  "group": "stanford-report",
+  "label": "Stanford Report",
+  "url": "https://news.stanford.edu/feed/",
+  "hosts": [
+   "news.stanford.edu"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "harvard-gazette-science-technology",
+  "group": "harvard-gazette-science-technology",
+  "label": "Harvard Gazette Science & Technology",
+  "url": "https://news.harvard.edu/gazette/section/science-technology/feed/",
+  "hosts": [
+   "news.harvard.edu"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "uw-news",
+  "group": "uw-news",
+  "label": "UW News",
+  "url": "https://www.washington.edu/news/feed/",
+  "hosts": [
+   "www.washington.edu"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "princeton-engineering-news",
+  "group": "princeton-engineering-news",
+  "label": "Princeton Engineering News",
+  "url": "https://engineering.princeton.edu/news/feed",
+  "hosts": [
+   "engineering.princeton.edu"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "georgia-tech-news",
+  "group": "georgia-tech-news",
+  "label": "Georgia Tech News",
+  "url": "https://news.gatech.edu/rss.xml",
+  "hosts": [
+   "news.gatech.edu"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cmu-news",
+  "group": "cmu-news",
+  "label": "CMU News",
+  "url": "https://www.cmu.edu/news/rss/news.xml",
+  "hosts": [
+   "www.cmu.edu"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "imperial-college-news",
+  "group": "imperial-college-news",
+  "label": "Imperial College News",
+  "url": "https://www.imperial.ac.uk/news/rss/",
+  "hosts": [
+   "www.imperial.ac.uk"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "Europe",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "ucl-news",
+  "group": "ucl-news",
+  "label": "UCL News",
+  "url": "https://www.ucl.ac.uk/news/rss.xml",
+  "hosts": [
+   "www.ucl.ac.uk"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "Europe",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nus-news",
+  "group": "nus-news",
+  "label": "NUS News",
+  "url": "https://news.nus.edu.sg/feed/",
+  "hosts": [
+   "news.nus.edu.sg"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "Asia",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "university-of-toronto-news",
+  "group": "university-of-toronto-news",
+  "label": "University of Toronto News",
+  "url": "https://www.utoronto.ca/news/rss.xml",
+  "hosts": [
+   "www.utoronto.ca"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "North America",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "eth-zurich-news",
+  "group": "eth-zurich-news",
+  "label": "ETH Zurich News",
+  "url": "https://ethz.ch/en/news-and-events/eth-news/news.rss",
+  "hosts": [
+   "ethz.ch"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "Europe",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "max-planck-society-research-news",
+  "group": "max-planck-society-research-news",
+  "label": "Max Planck Society Research News",
+  "url": "https://www.mpg.de/en/rss",
+  "hosts": [
+   "www.mpg.de"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "Europe",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "iisc-news",
+  "group": "iisc-news",
+  "label": "IISc News",
+  "url": "https://iisc.ac.in/feed/",
+  "hosts": [
+   "iisc.ac.in"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "India",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "kaist-news",
+  "group": "kaist-news",
+  "label": "KAIST News",
+  "url": "https://news.kaist.ac.kr/newsen/rss",
+  "hosts": [
+   "news.kaist.ac.kr"
+  ],
+  "kind": "news",
+  "topic": "research",
+  "coverage": "publisher",
+  "format": "news",
+  "region": "Asia",
+  "language": "en",
+  "refresh_minutes": 120,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-physics",
+  "group": "nature-physics",
+  "label": "Nature Physics",
+  "url": "https://www.nature.com/nphys.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-biotechnology",
+  "group": "nature-biotechnology",
+  "label": "Nature Biotechnology",
+  "url": "https://www.nature.com/nbt.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-communications",
+  "group": "nature-communications",
+  "label": "Nature Communications",
+  "url": "https://www.nature.com/ncomms.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-photonics",
+  "group": "nature-photonics",
+  "label": "Nature Photonics",
+  "url": "https://www.nature.com/nphoton.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-nanotechnology",
+  "group": "nature-nanotechnology",
+  "label": "Nature Nanotechnology",
+  "url": "https://www.nature.com/nnano.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-energy",
+  "group": "nature-energy",
+  "label": "Nature Energy",
+  "url": "https://www.nature.com/nenergy.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-astronomy",
+  "group": "nature-astronomy",
+  "label": "Nature Astronomy",
+  "url": "https://www.nature.com/natastron.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-computational-science",
+  "group": "nature-computational-science",
+  "label": "Nature Computational Science",
+  "url": "https://www.nature.com/natcomputsci.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "npj-quantum-information",
+  "group": "npj-quantum-information",
+  "label": "npj Quantum Information",
+  "url": "https://www.nature.com/npjqi.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "nature-reviews-physics",
+  "group": "nature-reviews-physics",
+  "label": "Nature Reviews Physics",
+  "url": "https://www.nature.com/natrevphys.rss",
+  "hosts": [
+   "www.nature.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "science-advances",
+  "group": "science-advances",
+  "label": "Science Advances",
+  "url": "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=sciadv",
+  "hosts": [
+   "www.science.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "pnas",
+  "group": "pnas",
+  "label": "PNAS",
+  "url": "https://www.pnas.org/action/showFeed?type=etoc&feed=rss&jc=pnas",
+  "hosts": [
+   "www.pnas.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cell",
+  "group": "cell",
+  "label": "Cell",
+  "url": "https://www.cell.com/cell/current.rss",
+  "hosts": [
+   "www.cell.com"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "physical-review-letters",
+  "group": "physical-review-letters",
+  "label": "Physical Review Letters",
+  "url": "https://feeds.aps.org/rss/recent/prl.xml",
+  "hosts": [
+   "feeds.aps.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "physical-review-x",
+  "group": "physical-review-x",
+  "label": "Physical Review X",
+  "url": "https://feeds.aps.org/rss/recent/prx.xml",
+  "hosts": [
+   "feeds.aps.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "prx-quantum",
+  "group": "prx-quantum",
+  "label": "PRX Quantum",
+  "url": "https://feeds.aps.org/rss/recent/prxquantum.xml",
+  "hosts": [
+   "feeds.aps.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "plos-computational-biology",
+  "group": "plos-computational-biology",
+  "label": "PLOS Computational Biology",
+  "url": "https://journals.plos.org/ploscompbiol/feed/atom",
+  "hosts": [
+   "journals.plos.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "elife",
+  "group": "elife",
+  "label": "eLife",
+  "url": "https://elifesciences.org/rss/recent.xml",
+  "hosts": [
+   "elifesciences.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "journal",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "biorxiv-bioinformatics",
+  "group": "biorxiv",
+  "label": "bioRxiv Bioinformatics",
+  "url": "https://connect.biorxiv.org/biorxiv_xml/bioinformatics",
+  "hosts": [
+   "biorxiv.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "preprint",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research Radar",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "biorxiv-synthetic-biology",
+  "group": "biorxiv",
+  "label": "bioRxiv Synthetic Biology",
+  "url": "https://connect.biorxiv.org/biorxiv_xml/synthetic_biology",
+  "hosts": [
+   "biorxiv.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "preprint",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research Radar",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "biorxiv-neuroscience",
+  "group": "biorxiv",
+  "label": "bioRxiv Neuroscience",
+  "url": "https://connect.biorxiv.org/biorxiv_xml/neuroscience",
+  "hosts": [
+   "biorxiv.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "preprint",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research Radar",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "medrxiv-health-informatics",
+  "group": "medrxiv",
+  "label": "medRxiv Health Informatics",
+  "url": "https://connect.medrxiv.org/medrxiv_xml/health_informatics",
+  "hosts": [
+   "medrxiv.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "preprint",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research Radar",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "arxiv-neurons-and-cognition",
+  "group": "arxiv",
+  "label": "arXiv Neurons and Cognition",
+  "url": "https://rss.arxiv.org/rss/q-bio.NC",
+  "hosts": [
+   "arxiv.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "preprint",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research Radar",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "arxiv-earth-and-planetary-astrophysics",
+  "group": "arxiv",
+  "label": "arXiv Earth and Planetary Astrophysics",
+  "url": "https://rss.arxiv.org/rss/astro-ph.EP",
+  "hosts": [
+   "arxiv.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "preprint",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research Radar",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "arxiv-optics",
+  "group": "arxiv",
+  "label": "arXiv Optics",
+  "url": "https://rss.arxiv.org/rss/physics.optics",
+  "hosts": [
+   "arxiv.org"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "preprint",
+  "format": "paper",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Research Radar",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "eleutherai-blog",
+  "group": "eleutherai-blog",
+  "label": "EleutherAI Blog",
+  "url": "https://blog.eleuther.ai/index.xml",
+  "hosts": [
+   "blog.eleuther.ai"
+  ],
+  "kind": "research",
+  "topic": "ai",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "AI engineering",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "mit-csail-news",
+  "group": "mit-csail-news",
+  "label": "MIT CSAIL News",
+  "url": "https://www.csail.mit.edu/rss.xml",
+  "hosts": [
+   "www.csail.mit.edu"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "AI engineering",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-batch-deeplearning-ai",
+  "group": "the-batch-deeplearning-ai",
+  "label": "The Batch (DeepLearning.AI)",
+  "url": "https://www.deeplearning.ai/the-batch/feed/",
+  "hosts": [
+   "www.deeplearning.ai"
+  ],
+  "kind": "research",
+  "topic": "ai",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "AI engineering",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "google-quantum-ai",
+  "group": "google-quantum-ai",
+  "label": "Google Quantum AI",
+  "url": "https://quantumai.google/static/site-assets/rss.xml",
+  "hosts": [
+   "quantumai.google"
+  ],
+  "kind": "research",
+  "topic": "research",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "AI engineering",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "github-engineering-2",
+  "group": "github-engineering",
+  "label": "GitHub Engineering",
+  "url": "https://github.blog/engineering/feed/",
+  "hosts": [
+   "github.blog"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "swiggy-bytes-2",
+  "group": "swiggy-bytes",
+  "label": "Swiggy Bytes",
+  "url": "https://bytes.swiggy.com/feed",
+  "hosts": [
+   "bytes.swiggy.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rakuten-engineering",
+  "group": "rakuten-engineering",
+  "label": "Rakuten Engineering",
+  "url": "https://engineering.rakuten.today/feed/",
+  "hosts": [
+   "engineering.rakuten.today"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "coupang-engineering",
+  "group": "coupang-engineering",
+  "label": "Coupang Engineering",
+  "url": "https://medium.com/feed/coupang-engineering",
+  "hosts": [
+   "medium.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "delivery-hero-tech",
+  "group": "delivery-hero-tech",
+  "label": "Delivery Hero Tech",
+  "url": "https://tech.deliveryhero.com/feed/",
+  "hosts": [
+   "tech.deliveryhero.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "julia-blog",
+  "group": "julia-blog",
+  "label": "Julia Blog",
+  "url": "https://julialang.org/feed.xml",
+  "hosts": [
+   "julialang.org"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "android-developers-blog",
+  "group": "android-developers-blog",
+  "label": "Android Developers Blog",
+  "url": "https://android-developers.googleblog.com/feeds/posts/default",
+  "hosts": [
+   "android-developers.googleblog.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "cockroach-labs-blog",
+  "group": "cockroach-labs-blog",
+  "label": "Cockroach Labs Blog",
+  "url": "https://www.cockroachlabs.com/blog/index.xml",
+  "hosts": [
+   "www.cockroachlabs.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "neon-blog-2",
+  "group": "neon-blog",
+  "label": "Neon Blog",
+  "url": "https://neon.tech/blog/rss.xml",
+  "hosts": [
+   "neon.tech"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "rachelbythebay",
+  "group": "rachelbythebay",
+  "label": "rachelbythebay",
+  "url": "https://rachelbythebay.com/w/atom.xml",
+  "hosts": [
+   "rachelbythebay.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "the-old-new-thing",
+  "group": "the-old-new-thing",
+  "label": "The Old New Thing",
+  "url": "https://devblogs.microsoft.com/oldnewthing/feed",
+  "hosts": [
+   "devblogs.microsoft.com"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "jepsen",
+  "group": "jepsen",
+  "label": "Jepsen",
+  "url": "https://jepsen.io/blog.rss",
+  "hosts": [
+   "jepsen.io"
+  ],
+  "kind": "engineering",
+  "topic": "software",
+  "coverage": "article",
+  "format": "blog",
+  "region": "Global",
+  "language": "en",
+  "refresh_minutes": 360,
+  "collection": "Systems and software",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "technode",
+  "group": "technode",
+  "label": "TechNode",
+  "url": "https://technode.com/feed/",
+  "hosts": [
+   "technode.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Asia",
+  "language": "en",
+  "refresh_minutes": 60,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "krasia",
+  "group": "krasia",
+  "label": "KrASIA",
+  "url": "https://kr-asia.com/feed",
+  "hosts": [
+   "kr-asia.com"
+  ],
+  "kind": "news",
+  "topic": "industry",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Asia",
+  "language": "en",
+  "refresh_minutes": 60,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "techpoint-africa",
+  "group": "techpoint-africa",
+  "label": "Techpoint Africa",
+  "url": "https://techpoint.africa/feed/",
+  "hosts": [
+   "techpoint.africa"
+  ],
+  "kind": "news",
+  "topic": "startups",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Africa",
+  "language": "en",
+  "refresh_minutes": 60,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ },
+ {
+  "id": "disrupt-africa-2",
+  "group": "disrupt-africa",
+  "label": "Disrupt Africa",
+  "url": "https://disrupt-africa.com/feed/",
+  "hosts": [
+   "disrupt-africa.com"
+  ],
+  "kind": "news",
+  "topic": "startups",
+  "coverage": "reporting",
+  "format": "news",
+  "region": "Africa",
+  "language": "en",
+  "refresh_minutes": 60,
+  "collection": "Global technology",
+  "reviewed_at": "2026-12-13",
+  "require_english": true
+ }
+]
