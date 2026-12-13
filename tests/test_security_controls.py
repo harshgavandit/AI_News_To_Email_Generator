@@ -96,3 +96,24 @@ def test_every_static_html_route_has_an_edge_content_security_policy():
         assert any(route == path or (
             path.startswith("/:page(") and re.fullmatch(path.removeprefix("/:page"), route.removeprefix("/"))
         ) for path in paths), route
+
+
+def test_crawlers_are_sent_away_from_server_only_paths_at_the_edge():
+    """Bots ignore robots.txt on /mcp and per-request APIs; Vercel redirects them before any function runs."""
+    root = Path(__file__).resolve().parents[1]
+    redirects = json.loads((root / "vercel.json").read_text(encoding="utf-8"))["redirects"]
+    rules = {entry["source"]: entry for entry in redirects if entry.get("has", [{}])[0].get("key") == "user-agent"}
+    assert set(rules) == {"/mcp", "/.well-known/:path*", "/api/:path*"}
+    assert all(rule["destination"] == "/robots.txt" and rule["permanent"] is False for rule in rules.values())
+    everywhere, api = rules["/mcp"]["has"][0]["value"], rules["/api/:path*"]["has"][0]["value"]
+    perplexity = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)"
+    googlebot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+    for ua in (perplexity, "GPTBot/1.1", "Mozilla/5.0 (compatible; ClaudeBot/1.0)", "CCBot/2.0"):
+        assert re.fullmatch(everywhere, ua) and re.fullmatch(api, ua), ua
+    # Search engines render pages with the APIs, so only /mcp and discovery paths turn them away.
+    assert re.fullmatch(everywhere, googlebot) and not re.fullmatch(api, googlebot)
+    # People, assistants acting for a person, MCP clients and payment webhooks always reach the app.
+    for ua in ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36", "Claude-User/1.0",
+               "Mozilla/5.0 AppleWebKit/537.36; compatible; ChatGPT-User/1.0", "openai-mcp/1.0.0",
+               "PayPal IPN ( https://www.paypal.com/ipn )", "Razorpay-Webhook/v1"):
+        assert not re.fullmatch(everywhere, ua) and not re.fullmatch(api, ua), ua

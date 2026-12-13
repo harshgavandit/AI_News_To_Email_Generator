@@ -5,6 +5,24 @@
   "buildCommand": "npm ci && npm run build",
   "redirects": [
     {
+      "source": "/mcp",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*([Pp][Ee][Rr][Pp][Ll][Ee][Xx][Ii][Tt][Yy][Bb][Oo][Tt]|[Pp][Ee][Rr][Pp][Ll][Ee][Xx][Ii][Tt][Yy]\\-[Uu][Ss][Ee][Rr]|[Gg][Pp][Tt][Bb][Oo][Tt]|[Oo][Aa][Ii]\\-[Ss][Ee][Aa][Rr][Cc][Hh][Bb][Oo][Tt]|[Cc][Ll][Aa][Uu][Dd][Ee][Bb][Oo][Tt]|[Aa][Nn][Tt][Hh][Rr][Oo][Pp][Ii][Cc]\\-[Aa][Ii]|[Cc][Cc][Bb][Oo][Tt]|[Bb][Yy][Tt][Ee][Ss][Pp][Ii][Dd][Ee][Rr]|[Aa][Mm][Aa][Zz][Oo][Nn][Bb][Oo][Tt]|[Pp][Ee][Tt][Aa][Ll][Bb][Oo][Tt]|[Ee][Xx][Aa][Bb][Oo][Tt]|[Ee][Xx][Aa][Ss][Ee][Aa][Rr][Cc][Hh][Bb][Oo][Tt]|[Ss][Hh][Aa][Pp][Bb][Oo][Tt]|[Mm][Jj]12[Bb][Oo][Tt]|[Aa][Hh][Rr][Ee][Ff][Ss][Bb][Oo][Tt]|[Ss][Ee][Mm][Rr][Uu][Ss][Hh][Bb][Oo][Tt]|[Dd][Oo][Tt][Bb][Oo][Tt]|[Dd][Aa][Tt][Aa][Ff][Oo][Rr][Ss][Ee][Oo][Bb][Oo][Tt]|[Mm][Ee][Tt][Aa]\\-[Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll][Aa][Gg][Ee][Nn][Tt]|[Aa][Pp][Pp][Ll][Ee][Bb][Oo][Tt]|[Gg][Oo][Oo][Gg][Ll][Ee][Bb][Oo][Tt]|[Gg][Oo][Oo][Gg][Ll][Ee]\\-[Ee][Xx][Tt][Ee][Nn][Dd][Ee][Dd]|[Bb][Ii][Nn][Gg][Bb][Oo][Tt]|[Dd][Uu][Cc][Kk][Dd][Uu][Cc][Kk][Bb][Oo][Tt]|[Yy][Aa][Nn][Dd][Ee][Xx][Bb][Oo][Tt]|[Bb][Aa][Ii][Dd][Uu][Ss][Pp][Ii][Dd][Ee][Rr]|[Ff][Aa][Cc][Ee][Bb][Oo][Oo][Kk][Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll][Hh][Ii][Tt]).*" }],
+      "destination": "/robots.txt",
+      "permanent": false
+    },
+    {
+      "source": "/.well-known/:path*",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*([Pp][Ee][Rr][Pp][Ll][Ee][Xx][Ii][Tt][Yy][Bb][Oo][Tt]|[Pp][Ee][Rr][Pp][Ll][Ee][Xx][Ii][Tt][Yy]\\-[Uu][Ss][Ee][Rr]|[Gg][Pp][Tt][Bb][Oo][Tt]|[Oo][Aa][Ii]\\-[Ss][Ee][Aa][Rr][Cc][Hh][Bb][Oo][Tt]|[Cc][Ll][Aa][Uu][Dd][Ee][Bb][Oo][Tt]|[Aa][Nn][Tt][Hh][Rr][Oo][Pp][Ii][Cc]\\-[Aa][Ii]|[Cc][Cc][Bb][Oo][Tt]|[Bb][Yy][Tt][Ee][Ss][Pp][Ii][Dd][Ee][Rr]|[Aa][Mm][Aa][Zz][Oo][Nn][Bb][Oo][Tt]|[Pp][Ee][Tt][Aa][Ll][Bb][Oo][Tt]|[Ee][Xx][Aa][Bb][Oo][Tt]|[Ee][Xx][Aa][Ss][Ee][Aa][Rr][Cc][Hh][Bb][Oo][Tt]|[Ss][Hh][Aa][Pp][Bb][Oo][Tt]|[Mm][Jj]12[Bb][Oo][Tt]|[Aa][Hh][Rr][Ee][Ff][Ss][Bb][Oo][Tt]|[Ss][Ee][Mm][Rr][Uu][Ss][Hh][Bb][Oo][Tt]|[Dd][Oo][Tt][Bb][Oo][Tt]|[Dd][Aa][Tt][Aa][Ff][Oo][Rr][Ss][Ee][Oo][Bb][Oo][Tt]|[Mm][Ee][Tt][Aa]\\-[Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll][Aa][Gg][Ee][Nn][Tt]|[Aa][Pp][Pp][Ll][Ee][Bb][Oo][Tt]|[Gg][Oo][Oo][Gg][Ll][Ee][Bb][Oo][Tt]|[Gg][Oo][Oo][Gg][Ll][Ee]\\-[Ee][Xx][Tt][Ee][Nn][Dd][Ee][Dd]|[Bb][Ii][Nn][Gg][Bb][Oo][Tt]|[Dd][Uu][Cc][Kk][Dd][Uu][Cc][Kk][Bb][Oo][Tt]|[Yy][Aa][Nn][Dd][Ee][Xx][Bb][Oo][Tt]|[Bb][Aa][Ii][Dd][Uu][Ss][Pp][Ii][Dd][Ee][Rr]|[Ff][Aa][Cc][Ee][Bb][Oo][Oo][Kk][Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll][Hh][Ii][Tt]).*" }],
+      "destination": "/robots.txt",
+      "permanent": false
+    },
+    {
+      "source": "/api/:path*",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*([Pp][Ee][Rr][Pp][Ll][Ee][Xx][Ii][Tt][Yy][Bb][Oo][Tt]|[Pp][Ee][Rr][Pp][Ll][Ee][Xx][Ii][Tt][Yy]\\-[Uu][Ss][Ee][Rr]|[Gg][Pp][Tt][Bb][Oo][Tt]|[Oo][Aa][Ii]\\-[Ss][Ee][Aa][Rr][Cc][Hh][Bb][Oo][Tt]|[Cc][Ll][Aa][Uu][Dd][Ee][Bb][Oo][Tt]|[Aa][Nn][Tt][Hh][Rr][Oo][Pp][Ii][Cc]\\-[Aa][Ii]|[Cc][Cc][Bb][Oo][Tt]|[Bb][Yy][Tt][Ee][Ss][Pp][Ii][Dd][Ee][Rr]|[Aa][Mm][Aa][Zz][Oo][Nn][Bb][Oo][Tt]|[Pp][Ee][Tt][Aa][Ll][Bb][Oo][Tt]|[Ee][Xx][Aa][Bb][Oo][Tt]|[Ee][Xx][Aa][Ss][Ee][Aa][Rr][Cc][Hh][Bb][Oo][Tt]|[Ss][Hh][Aa][Pp][Bb][Oo][Tt]|[Mm][Jj]12[Bb][Oo][Tt]|[Aa][Hh][Rr][Ee][Ff][Ss][Bb][Oo][Tt]|[Ss][Ee][Mm][Rr][Uu][Ss][Hh][Bb][Oo][Tt]|[Dd][Oo][Tt][Bb][Oo][Tt]|[Dd][Aa][Tt][Aa][Ff][Oo][Rr][Ss][Ee][Oo][Bb][Oo][Tt]|[Mm][Ee][Tt][Aa]\\-[Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll][Aa][Gg][Ee][Nn][Tt]).*" }],
+      "destination": "/robots.txt",
+      "permanent": false
+    },
+    {
       "source": "/technologies/:path*",
       "has": [{ "type": "host", "value": "ai-news-to-email-generator\\.vercel\\.app" }],
       "destination": "https://getinformdaily.com/technologies/:path*",
