@@ -547,5 +547,5 @@ def test_round_seventeen_promotes_the_science_feeds_with_article_hosts():
         assert source.url == pack[ident]["url"] and set(source.hosts) == set(pack[ident]["hosts"]), ident
         assert source.require_english, ident
     assert {"bbc.co.uk", "bbc.com"} <= set(by_id["bbc-science-environment-r17"].hosts)
-    assert "journals.aps.org" in by_id["physical-review-letters-r17"].hosts
+    assert {"journals.aps.org"} <= set(by_id["physical-review-letters-r17"].hosts)
     assert not {"astrobites-r17", "the-daily-wtf-r17", "krasia-r17"} & by_id.keys()
