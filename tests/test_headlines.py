@@ -21,8 +21,8 @@ def test_headlines_prioritize_material_changes_without_static_featured_stories()
     stories = [article("lead", "cbs-tech", "Nvidia CEO transition adds a new chapter", 36, now),
                article("policy", "itnews-au", "Australia enacts new export controls for semiconductors", 12, now),
                article("breach", "itweb", "Ransomware attack exposes customer data", 4, now),
-               article("minor", "tech-eu", "An interview with a local founder", 1, now),
-               article("stale", "indian-express-tech", "A CEO resigns after an investigation", 85, now),
+               article("minor", "sifted", "An interview with a local founder", 1, now),
+               article("stale", "mint-technology", "A CEO resigns after an investigation", 85, now),
                article("opinion", "hacker-news", "CEO resigns following deal", 1, now),
                article("shopping", "tecnoblog", "Black Friday best deals for phones", 1, now)]
     result = build_headlines(stories, now=now, limit=3)
@@ -34,7 +34,7 @@ def test_headlines_endpoint_uses_enabled_archive_sources(tmp_path, monkeypatch):
     store = Store(f"sqlite:///{tmp_path / 'headlines.db'}")
     monkeypatch.setattr(server, "get_store", lambda: store)
     now = datetime.now(UTC)
-    store.ingest("tech-eu", [article("capital", "tech-eu", "An enterprise startup raises a new round", 1, now)], True)
+    store.ingest("sifted", [article("capital", "sifted", "An enterprise startup raises a new round", 1, now)], True)
     store.ingest("itweb", [article("net", "itweb", "A telecom operator discloses a breach", 1, now)], True)
     store.enable("itweb", False)
     response = TestClient(server.app).get("/api/headlines")
@@ -71,7 +71,7 @@ def test_headlines_leave_room_for_other_regions_during_an_apac_news_spike():
     rows = [article("asia", "scmp-tech", "Chipmaker CEO resigns", 1, now),
             article("india", "inc42", "Indian software group appoints new CEO", 2, now),
             article("australia", "itnews-au", "Australian provider searches for a CEO successor", 3, now),
-            article("europe", "tech-eu", "A European startup secures a customer", 10, now),
+            article("europe", "sifted", "A European startup secures a customer", 10, now),
             article("africa", "itweb", "South African telecom operator expands network", 16, now)]
     assert {a["id"] for a in build_headlines(rows, now=now, limit=3)["articles"]} == {"asia", "europe", "africa"}
 
@@ -82,7 +82,7 @@ def test_developing_story_exposes_comparison_metadata_and_sampled_source_count(t
     now = datetime.now(UTC)
     title = "MongoDB acquires Firebolt to expand real time analytics"
     providers = ("microsoft-source", "microsoft-official-blog", "bbc-tech", "the-verge", "ars-technica",
-                 "wired", "tech-eu", "9to5google")
+                 "wired", "sifted", "9to5google")
     rows = [article(f"report-{i}", provider, title, i + 1, now) for i, provider in enumerate(providers)]
     rows[2]["description"] = "<p>A short publisher-supplied excerpt.</p>"
     for row in rows:
