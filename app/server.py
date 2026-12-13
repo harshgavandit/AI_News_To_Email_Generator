@@ -886,7 +886,34 @@ def compute_trending(store):
 HOME_OVERVIEW_SNAPSHOT = "home-overview-v1"
 
 
-def home_overview_payload(headlines_data, trending_data, news_data):
+DISCOVERY_LIMIT = 6
+
+
+def discovery_filters(limit=24):
+    """Science and research reporting from the last week, newest first (papers stay in the Research Desk)."""
+    return dict(hours=TimeWindow.week, source="all", query="", kind="news", publisher="", limit=limit, cursor=None,
+                topic="research", region="", sort="latest", coverage="", language="", subject="")
+
+
+def compute_discoveries(store, limit=DISCOVERY_LIMIT):
+    """Newest science stories for the homepage shelf, at most two per publisher. No model call."""
+    if not store:
+        return {"articles": []}
+    fields = ("title", "url", "publisher", "published_at", "publication_date_precision", "language", "region")
+    picked, per_publisher = [], {}
+    for article in store.page(**discovery_filters())["articles"]:
+        article = public_article(article)
+        publisher = article.get("publisher") or article.get("sourceName") or ""
+        if not article.get("title") or not article.get("url") or per_publisher.get(publisher, 0) >= 2:
+            continue
+        per_publisher[publisher] = per_publisher.get(publisher, 0) + 1
+        picked.append({key: article[key] for key in fields if article.get(key)})
+        if len(picked) == limit:
+            break
+    return {"articles": picked}
+
+
+def home_overview_payload(headlines_data, trending_data, news_data, discoveries_data=None):
     # The ticker uses only titles, links, attribution, and age. Avoid sending full story cards twice.
     wire_fields = ("title", "url", "publisher", "sourceName", "published_at", "coverage")
     return {
@@ -900,6 +927,7 @@ def home_overview_payload(headlines_data, trending_data, news_data):
             "total": news_data.get("total", 0),
             "publishers": sum(source != "all" for source in (news_data.get("source_counts") or {})),
         },
+        "discoveries": (discoveries_data or {}).get("articles", []),
     }
 
 
@@ -909,6 +937,7 @@ def compute_home_overview(store):
         snapshots.read(store, "headlines") or compute_headlines(store),
         snapshots.read(store, "trending") or compute_trending(store),
         snapshots.read(store, latest_key) or (build_home_news(store, 50) if store else {}),
+        compute_discoveries(store),
     )
 
 

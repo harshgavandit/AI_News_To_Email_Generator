@@ -40,11 +40,11 @@
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Built from scripts/web-bundles.json by `npm run build:bundles`; edit the source files, not the bundle. -->
-    <link rel="stylesheet" href="/bundles/home.css?v=c24278d13d68" />
+    <link rel="stylesheet" href="/bundles/home.css?v=1754aa02b4e9" />
     <!-- The first data requests start here, in parallel with the script (docs/VERCEL-CPU-BUDGET.md). -->
     <link rel="preload" href="/api/home/overview" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="/api/news?hours=24&amp;source=all&amp;topic=all&amp;region=&amp;publisher=&amp;q=&amp;kind=all&amp;sort=latest&amp;limit=12&amp;catalog=0" as="fetch" crossorigin="anonymous" />
-    <script type="module" src="/bundles/home.js?v=531c82050398"></script>
+    <script type="module" src="/bundles/home.js?v=5e51ac79556c"></script>
   <script defer src="/system.js"></script>
   <script defer src="/ambient.js"></script>
 </head>
@@ -765,6 +765,13 @@
       </section>
       <p id="rail-update-status" class="muted" role="status">Loading current coverage…</p>
       </div>
+      <section id="discoveries" class="discoveries" aria-labelledby="discoveries-title" hidden>
+        <div class="headline-header">
+          <h2 id="discoveries-title">Science &amp; discoveries</h2>
+        </div>
+        <ul id="discoveries-list" class="headline-list"></ul>
+        <a class="discoveries-more" href="/?view=feed&amp;topic=research&amp;window=7d#reading-room">More science and research</a>
+      </section>
       <section id="curiosity-spotlight" class="curiosity-section" aria-labelledby="curiosity-title" tabindex="-1">
         <div class="curiosity-section-heading">
           <div><span class="curiosity-label">Engineering deep dives</span><h2 id="curiosity-title">Curiosity Cards</h2></div>
