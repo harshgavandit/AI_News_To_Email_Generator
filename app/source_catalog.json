@@ -38158,5 +38158,256 @@
     "collection": "Systems and software",
     "reviewed_at": "2026-12-13",
     "require_english": true
+  },
+  {
+    "id": "bbc-science-environment-r17",
+    "group": "bbc-science-environment",
+    "label": "BBC Science & Environment",
+    "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "hosts": [
+      "bbc.co.uk",
+      "bbc.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 120,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "npr-science-r17",
+    "group": "npr-science",
+    "label": "NPR Science",
+    "url": "https://feeds.npr.org/1007/rss.xml",
+    "hosts": [
+      "npr.org"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 120,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "physical-review-letters-r17",
+    "group": "physical-review-letters",
+    "label": "Physical Review Letters",
+    "url": "https://feeds.aps.org/rss/recent/prl.xml",
+    "hosts": [
+      "link.aps.org",
+      "journals.aps.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "physical-review-x-r17",
+    "group": "physical-review-x",
+    "label": "Physical Review X",
+    "url": "https://feeds.aps.org/rss/recent/prx.xml",
+    "hosts": [
+      "link.aps.org",
+      "journals.aps.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "prx-quantum-r17",
+    "group": "prx-quantum",
+    "label": "PRX Quantum",
+    "url": "https://feeds.aps.org/rss/recent/prxquantum.xml",
+    "hosts": [
+      "link.aps.org",
+      "journals.aps.org"
+    ],
+    "kind": "research",
+    "topic": "research",
+    "coverage": "journal",
+    "format": "paper",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "scienceblog",
+    "group": "scienceblog",
+    "label": "ScienceBlog",
+    "url": "https://scienceblog.com/feed/",
+    "hosts": [
+      "scienceblog.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 120,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "scitechdaily",
+    "group": "scitechdaily",
+    "label": "SciTechDaily",
+    "url": "https://scitechdaily.com/feed/",
+    "hosts": [
+      "scitechdaily.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 120,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "smithsonian-science-nature",
+    "group": "smithsonian-science-nature",
+    "label": "Smithsonian Science & Nature",
+    "url": "https://www.smithsonianmag.com/rss/science-nature/",
+    "hosts": [
+      "www.smithsonianmag.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 120,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "nanowerk",
+    "group": "nanowerk",
+    "label": "Nanowerk",
+    "url": "https://www.nanowerk.com/nwfeedcomplete.xml",
+    "hosts": [
+      "www.nanowerk.com"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 120,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "thoughtbot-r17",
+    "group": "thoughtbot",
+    "label": "thoughtbot",
+    "url": "https://thoughtbot.com/blog/feed",
+    "hosts": [
+      "thoughtbot.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Systems and software",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "probably-overthinking-it-allen-downey",
+    "group": "probably-overthinking-it-allen-downey",
+    "label": "Probably Overthinking It (Allen Downey)",
+    "url": "https://www.allendowney.com/blog/feed/",
+    "hosts": [
+      "www.allendowney.com"
+    ],
+    "kind": "engineering",
+    "topic": "research",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Systems and software",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "peter-steinberger-r17",
+    "group": "peter-steinberger",
+    "label": "Peter Steinberger",
+    "url": "https://steipete.me/rss.xml",
+    "hosts": [
+      "steipete.me"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Systems and software",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
+  },
+  {
+    "id": "nikita-popov",
+    "group": "nikita-popov",
+    "label": "Nikita Popov",
+    "url": "https://www.npopov.com/rss.xml",
+    "hosts": [
+      "www.npopov.com"
+    ],
+    "kind": "engineering",
+    "topic": "software",
+    "coverage": "article",
+    "format": "blog",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 360,
+    "collection": "Systems and software",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
   }
 ]
