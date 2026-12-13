@@ -407,3 +407,22 @@ def test_filtered_news_pages_are_not_served_from_the_home_copy():
     assert server.news_snapshot_key({**server.home_news_filters(12), "topic": "ai"}) is None
     assert server.news_snapshot_key({**server.home_news_filters(12), "hours": server.TimeWindow.week}) is None
     assert server.news_snapshot_key(server.home_news_filters(7)) is None
+
+
+def test_home_overview_carries_a_science_shelf_without_another_request(tmp_path, monkeypatch):
+    from app.sources import DEFAULT_SOURCES
+
+    store = archive(tmp_path, monkeypatch)
+    science = [source for source in DEFAULT_SOURCES if source.kind == "news" and source.topic == "research"][:2]
+    for source in science:
+        store.ingest(source.id, [story(f"{source.id}-{n}", source.id, f"Researchers report finding number {n}", n + 1)
+                                 for n in range(3)], True)
+    snapshots.build_all(store)
+    shelf = snapshots.read(store, server.HOME_OVERVIEW_SNAPSHOT)["discoveries"]
+    assert shelf and len(shelf) <= server.DISCOVERY_LIMIT
+    publishers = [item["publisher"] for item in shelf]
+    assert all(publishers.count(name) <= 2 for name in publishers)
+    assert {item["publisher"] for item in shelf} <= {source.label for source in science}
+    assert all(set(item) <= {"title", "url", "publisher", "published_at", "publication_date_precision", "language", "region"}
+               for item in shelf)
+    assert "Cloud provider outage" not in str(shelf), "general news stays out of the science shelf"

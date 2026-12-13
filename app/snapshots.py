@@ -120,7 +120,7 @@ def builders(edition):
         latest = home_news(store, 50)
         if not latest["articles"] and not headlines(store)["articles"]:
             return None
-        return server.home_overview_payload(headlines(store), trending(store), latest)
+        return server.home_overview_payload(headlines(store), trending(store), latest, server.compute_discoveries(store))
 
     def briefing(store, hours, limit):
         data = edition(hours, limit)

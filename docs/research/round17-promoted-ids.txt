@@ -1,0 +1,13 @@
+bbc-science-environment-r17
+nanowerk
+nikita-popov
+npr-science-r17
+peter-steinberger-r17
+physical-review-letters-r17
+physical-review-x-r17
+probably-overthinking-it-allen-downey
+prx-quantum-r17
+scienceblog
+scitechdaily
+smithsonian-science-nature
+thoughtbot-r17

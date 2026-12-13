@@ -2210,6 +2210,43 @@ ROUND_SIXTEEN_SEEDS = (
 )
 CURATED_CURIOSITY = CURATED_CURIOSITY + ROUND_SIXTEEN_SEEDS
 
+
+# Round seventeen: engineering for India-scale traffic spikes, from the teams that ran them.
+ROUND_SEVENTEEN_SEEDS = (
+    _seed("zomato-nye-2023-scale", "A Tale of Scale: Behind the Scenes at Zomato Tech for NYE 2023",
+          "https://www.zomato.com/blog/a-tale-of-scale-behind-the-scenes-at-zomato-tech-for-nye-2023/",
+          "Zomato Blog", "Zomato", 2024,
+          "How Zomato prepared more than 300 microservices for New Year's Eve: kill switches and degraded modes, chaos tests that inject slow upstreams and cache misses, and an in-house platform that benchmarked over 100 services at up to 50 million requests a minute. On the night, Kafka carried more than 450 million messages a minute.",
+          ("Scaling", "Load testing", "Chaos engineering", "Kafka"), 8, None,
+          publisher_detail="Zomato engineering blog", published="2024-02-29",
+          themes=("reliability", "performance"), problems=('scaling-traffic', 'outages'),
+          why="A concrete checklist for preparing a whole company's services for one predictable peak."),
+    _seed("cred-ipl-2021-scale", "How We Scaled for IPL 2021",
+          "https://engineering.cred.club/how-we-scaled-for-ipl-2021-21b8e64b73f6", "CRED Engineering", "CRED", 2022,
+          "CRED planned for 3–5x sustained load and 10–15x bursts during IPL campaigns. Trigger-based autoscaling lagged by two to five minutes, so the team added time-based scaling ahead of matches, profiled JVM and Go services, and replaced some service fan-outs with event-sourced views.",
+          ("Scaling", "Autoscaling", "Load testing", "Observability"), 6, "cred-engineering",
+          authors="Srinivas Iyengar", publisher_detail="CRED engineering blog", published="2022-03-24",
+          themes=("performance", "cloud"), problems=('scaling-traffic', 'performance'),
+          why="Shows why autoscaling alone is too slow for traffic that arrives with a TV advert."),
+    _seed("jiohotstar-ipl-32m-concurrent", "Live Streaming Sports to 32M Concurrent Viewers: Engineering Lessons Learned",
+          "https://www.scylladb.com/2026/11/11/live-streaming-ipl-jiohotstar/", "ScyllaDB Blog", "JioHotstar", 2026,
+          "JioCinema (now JioHotstar) streamed the 2023 IPL final to 32 million concurrent viewers after preparing for 50–75 million. The team treated video delivery as the one path that could not fail, audited systems with a 200-point checklist, and planned fallbacks such as letting viewers in without OTP login if SMS partners failed.",
+          ("Live streaming", "Scaling", "Load testing", "Graceful degradation"), 10, "scylladb-blog",
+          authors="Tim Koopmans · Cynthia Dunlop (from a P99 CONF talk by Ashutosh Agrawal)",
+          publisher_detail="ScyllaDB write-up of a P99 CONF talk", published="2026-11-11",
+          themes=("reliability", "performance"), problems=('scaling-traffic', 'outages'),
+          why="The peak wasn't the final: it was the first match, when millions of logged-out users tried to sign in at once."),
+    _seed("juspay-elasticache-cqrs", "Scaling Transaction Peaks: Juspay's Approach Using Amazon ElastiCache",
+          "https://aws.amazon.com/blogs/database/scaling-transaction-peaks-juspays-approach-using-amazon-elasticache/",
+          "AWS Database Blog", "Juspay", 2025,
+          "Juspay's payment traffic jumps up to 20 times within seconds during IPL, peaking at 7.6 million transactions an hour. The team moved writes to an in-memory cache used as a write-back store, with MySQL as the read side (CQRS), and reports sub-millisecond latency and 80% lower infrastructure cost.",
+          ("Payments", "Caching", "CQRS", "Databases"), 12, "aws-database",
+          authors="Jobin Sukumaran · Boaz John · and AWS colleagues", publisher_detail="AWS Database Blog guest post",
+          published="2025-08-11", themes=("databases", "performance"), problems=('scaling-traffic', 'cost'),
+          why="A payments system that absorbs sudden spikes by writing to memory first, with the trade-offs that brings."),
+)
+CURATED_CURIOSITY = CURATED_CURIOSITY + ROUND_SEVENTEEN_SEEDS
+
 # Reviewed themes where keyword evidence alone would mislabel a classic.
 for _ident, _themes in {
     "google-mapreduce": ("distributed-systems", "cloud"),
@@ -3555,6 +3592,11 @@ COLLECTIONS = (
      ("dqn-atari-nature-paper", "alphago-nature-paper", "alphafold2-nature-paper", "unet-paper",
       "alphafold3-nature-paper", "gnome-materials-discovery-paper", "alphadev-faster-sorting-paper",
       "funsearch-nature-paper", "alphageometry-nature-paper"), ()),
+    ("built-for-india-scale", "Built for India's scale",
+     "How Indian teams prepared for traffic that arrives all at once: IPL finals, New Year's Eve orders, "
+     "UPI payment spikes and stock-market opens.",
+     ("jiohotstar-ipl-32m-concurrent", "hotstar-scaling-for-50m", "zomato-nye-2023-scale", "cred-ipl-2021-scale",
+      "juspay-elasticache-cqrs", "razorpay-kafka-upi", "zerodha-scaling-common-sense"), ()),
     ("discoveries-that-changed-science", "Discoveries that changed science",
      "The papers behind gravitational waves, the Higgs boson, the first black hole image, CRISPR gene editing, "
      "quantum computers beating classical ones, and the white paper that started Bitcoin.",

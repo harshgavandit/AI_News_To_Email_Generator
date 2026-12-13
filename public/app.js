@@ -383,6 +383,7 @@ async function loadHeadlines() {
     }
     $("headlines").hidden = !otherCoverage.length && !articles.length;
     updateRailStatus();
+    renderDiscoveries(withoutMuted(overview?.discoveries || [], mutes).shown);
   } catch {
     // Browsing and search still work when the optional headlines request fails.
     if (edition.isConnected) void loadSignals();
@@ -391,6 +392,24 @@ async function loadHeadlines() {
       showEditionFallback(edition);
     }
   }
+}
+
+function renderDiscoveries(articles) {
+  const list = $("discoveries-list");
+  list.replaceChildren();
+  for (const article of articles.slice(0, 6)) {
+    const item = node("li");
+    const heading = node("h3");
+    if (article.language) heading.lang = article.language;
+    heading.append(externalLink(article.url, article.title));
+    const date = node("time", "", relativeTime(article.published_at, article.publication_date_precision));
+    date.dateTime = article.published_at;
+    const attribution = node("p", "muted", `${article.publisher || "Original source"} · `);
+    attribution.append(date);
+    item.append(heading, attribution);
+    list.append(item);
+  }
+  $("discoveries").hidden = !list.childElementCount;
 }
 
 function updateRailStatus() {

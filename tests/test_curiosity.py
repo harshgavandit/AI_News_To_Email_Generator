@@ -1188,7 +1188,7 @@ def test_reading_list_index_is_small_and_list_ids_are_validated():
 
     client = TestClient(server.app)
     index = client.get("/api/curiosity/collections")
-    assert len(index.content) < 40_000, f"index is {len(index.content)} bytes; it must not carry the cards"
+    assert len(index.content) < 48_000, f"index is {len(index.content)} bytes; it must not carry the cards"
     full = sum(len(_json.dumps(client.get(f"/api/curiosity/collections/{item['id']}").json()))
                for group in index.json().values() for item in group)
     assert full > 4 * len(index.content)
@@ -1297,3 +1297,17 @@ def test_round_sixteen_science_papers_are_reviewed_and_shelved():
     shelved = set(science) | set(lists["ai-for-science-papers"])
     assert {seed["id"] for seed in seeds} <= shelved
     assert "science" in curiosity.THEME_LABELS
+
+
+def test_round_seventeen_india_scale_cards_are_reviewed_and_shelved():
+    from urllib.parse import urlsplit
+    from app import curiosity
+
+    seeds = curiosity.ROUND_SEVENTEEN_SEEDS
+    assert len(seeds) == 4 and len(curiosity.CURATED_CURIOSITY) >= 321
+    for seed in seeds:
+        card = curiosity._card(curiosity.SEEDS_BY_ID[seed["id"]], {})
+        assert card["why_read"] and "scaling-traffic" in card["problems"], seed["id"]
+        assert urlsplit(seed["url"]).scheme == "https" and seed["published_at"], seed["id"]
+    lists = {ident: cards for ident, _, _, cards, _ in curiosity.COLLECTIONS}
+    assert {seed["id"] for seed in seeds} <= set(lists["built-for-india-scale"])

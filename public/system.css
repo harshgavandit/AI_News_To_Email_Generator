@@ -756,3 +756,10 @@ body::after {
 .coffee-thanks-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 @keyframes coffee-thanks-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .coffee-thanks[open] { animation: none; } }
+/* Science & discoveries: a compact rail shelf fed by the cached homepage overview (no extra request). */
+.discoveries { padding: 18px 20px 6px; border: 1px solid var(--line); border-top: 3px solid var(--sys-signal, var(--green)); border-radius: 12px; background: var(--paper); }
+.discoveries .headline-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.discoveries h2 { margin: 0; font-size: 15px; }
+.discoveries .headline-list li:last-child { border-bottom: 0; }
+.discoveries .discoveries-more { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--green); font-size: 13px; font-weight: 650; text-decoration: none; }
+.discoveries .discoveries-more:hover { text-decoration: underline; }
