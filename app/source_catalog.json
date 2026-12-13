@@ -38409,5 +38409,24 @@
     "collection": "Systems and software",
     "reviewed_at": "2026-12-13",
     "require_english": true
+  },
+  {
+    "id": "futurity-r17",
+    "group": "futurity",
+    "label": "Futurity",
+    "url": "https://www.futurity.org/feed/",
+    "hosts": [
+      "www.futurity.org"
+    ],
+    "kind": "news",
+    "topic": "research",
+    "coverage": "reporting",
+    "format": "news",
+    "region": "Global",
+    "language": "en",
+    "refresh_minutes": 120,
+    "collection": "Research",
+    "reviewed_at": "2026-12-13",
+    "require_english": true
   }
 ]
