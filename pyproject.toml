@@ -24,7 +24,7 @@ dependencies = [
     "youtube-transcript-api>=1.2.3",
     "uvicorn>=0.34,<1",
     "mcp==1.30.0",
-    "langgraph==1.2.25",
+    "langgraph==1.3.2",
     # These versions replace the vulnerable orjson dependency with meteorjson.
     "langgraph-sdk>=0.4.16,<0.5",
     "langsmith>=0.16.12,<1",
