@@ -52,6 +52,11 @@ def test_medium_and_substack_custom_domains_share_one_publisher_lane():
     assert news.publisher_host("thezvi.substack.com") == "substack.com"
     assert news.publisher_host("www.latent.space") == "substack.com"
     assert news.publisher_host("www.theverge.com") == "theverge.com"
+    # Medium and Substack publications on their own domains share the platform's limit and backoff.
+    for host in ("levelup.gitconnected.com", "proandroiddev.com", "infosecwriteups.com", "tech.new-work.se"):
+        assert news.publisher_host(host) == "medium.com", host
+    for host in ("newsletter.posthog.com", "refactoring.fm", "www.computerenhance.com"):
+        assert news.publisher_host(host) == "substack.com", host
     lyft = next(source for source in ingestion.DEFAULT_SOURCES if source.id == "engineering-lyft")
     assert ingestion.feed_host(lyft) == "medium.com"
 
