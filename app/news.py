@@ -105,6 +105,9 @@ MEDIUM_HOSTS = frozenset({
     "engineering.cred.club", "engineering.gusto.com", "engineering.hellofresh.com",
     "engineering.razorpay.com", "itnext.io", "medium.engineering", "open.nytimes.com",
     "tech.instacart.com", "tech.olx.com", "uxdesign.cc", "zendesk.engineering",
+    # Medium publications on their own domains that were rate-limited together in the 13-14 December sweeps.
+    "benchling.engineering", "doublepulsar.com", "engineroom.teamwork.com", "infosecwriteups.com",
+    "lambda.blinkit.com", "levelup.gitconnected.com", "proandroiddev.com", "tech.new-work.se",
 })
 SUBSTACK_HOSTS = frozenset({
     "blog.bytebytego.com", "magazine.sebastianraschka.com", "newsletter.pragmaticengineer.com",
@@ -114,6 +117,12 @@ SUBSTACK_HOSTS = frozenset({
     "www.asianometry.com", "read.engineerscodex.com", "newsletter.techworld-with-milan.com",
     "newsletter.maartengrootendorst.com", "newsletter.systemdesign.one", "www.developing.dev",
     "www.construction-physics.com",
+    # More Substack newsletters on their own domains, so they share Substack's limit and backoff.
+    "blog.sshh.io", "lastweekin.ai", "materializedview.io", "newsletter.eng-leadership.com",
+    "newsletter.languagemodels.co", "newsletter.posthog.com", "newsletter.ruder.io", "press.airstreet.com",
+    "refactoring.fm", "registerspill.thorstenball.com", "thetshaped.dev", "ventureinsecurity.net",
+    "www.computerenhance.com", "www.dataengineeringweekly.com", "www.ignorance.ai", "www.newcomer.co",
+    "www.readmargins.com", "www.thealgorithmicbridge.com", "www.transformernews.ai",
 })
 
 
