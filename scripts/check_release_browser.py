@@ -163,7 +163,9 @@ def exercise_homepage_stability(browser: Browser, url: str) -> None:
                 route.fulfill(response=response, json=data)
             else:
                 route.continue_()
-        expect(page.locator("#edition-coverage")).to_contain_text("See how 2 outlets covered it")
+        expect(page.locator("#edition-coverage")).to_contain_text(
+            "See how 2 outlets covered it"
+        )
         expect(page.locator("#deck-wire a").first).to_be_visible()
         expect(page.locator("#priority-signals button").first).to_be_visible()
         assert paths.count(f"{url}/api/home/overview") == 1
