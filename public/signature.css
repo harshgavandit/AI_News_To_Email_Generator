@@ -200,6 +200,15 @@ body { font-feature-settings: "kern", "liga", "calt"; -webkit-font-smoothing: an
 ::view-transition-new(root) { animation: sig-in 320ms var(--sig-ease) both; }
 @keyframes sig-out { to { opacity: 0; transform: translateY(-4px); } }
 @keyframes sig-in { from { opacity: 0; transform: translateY(8px); } }
+/* Switching light and dark spreads the new theme in a circle from the theme switch (theme.js). */
+html[data-theme-switch]::view-transition-old(root), html[data-theme-switch]::view-transition-old(site-header) { animation: none; }
+html[data-theme-switch]::view-transition-new(root), html[data-theme-switch]::view-transition-new(site-header) {
+  animation: sig-theme-reveal 620ms cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes sig-theme-reveal {
+  from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0)); }
+  to { clip-path: circle(var(--theme-r, 150%) at var(--theme-x, 50%) var(--theme-y, 0)); }
+}
 
 /* ---------- Motion, contrast and print ---------- */
 @media (prefers-reduced-motion: reduce) {

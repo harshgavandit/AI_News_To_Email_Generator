@@ -44,7 +44,16 @@
           apply();
           return;
         }
+        // The new theme spreads in a circle from the theme switch.
+        const box = select.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        root.style.setProperty("--theme-x", `${x}px`);
+        root.style.setProperty("--theme-y", `${y}px`);
+        root.style.setProperty("--theme-r", `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+        root.dataset.themeSwitch = "";
         const transition = document.startViewTransition(apply);
+        transition.finished.finally(() => delete root.dataset.themeSwitch).catch(() => {});
         // A new theme change or navigation can cancel the animation while the change still applies.
         transition.ready.catch(() => {});
         transition.updateCallbackDone.catch(() => {});

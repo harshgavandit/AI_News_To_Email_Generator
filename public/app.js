@@ -295,6 +295,18 @@ const jsonPost = (url, data) =>
 const deliveryStatus = createDeliveryStatus(request, readableTime);
 const openCoverage = createCoverageDialog($("coverage-dialog"), { externalLink, readableTime });
 const readingVisit = openVisit({ storage: (() => { try { return window.localStorage; } catch { return undefined; } })() });
+// Stories published since the reader's last visit glow once, the first time they scroll into view.
+const glowedStories = new Set();
+const newStoryGlow = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    observer.unobserve(entry.target);
+    const id = entry.target.dataset.storyCardId;
+    if (glowedStories.has(id)) continue;
+    glowedStories.add(id);
+    entry.target.classList.add("story-glow");
+  }
+}, { threshold: 0.4 }) : null;
 function readerMilestone(action) {
   try { noteReaderMilestone(action, { storage: window.localStorage, sessionStartedAt: readingVisit.startedAt }); } catch {}
 }
@@ -985,6 +997,7 @@ function renderStories() {
   $("outage-links").hidden = state.topic !== "outages";
   const container = $("stories");
   container.replaceChildren();
+  newStoryGlow?.disconnect();
   if (state.view === "catchup") {
     for (const id of ["show-more", "hide-read", "mark-all-read", "export-saved-md", "pin-all-saved"]) $(id).hidden = true;
     return;
@@ -1073,6 +1086,12 @@ function renderStories() {
       top.append(dot);
     }
     const timestamp = article.publishedAt || article.published_at;
+    const sinceVisit = Date.parse(readingVisit.previousVisit || "");
+    const isNew = !isSaved && Number.isFinite(sinceVisit) && Date.parse(timestamp) > sinceVisit;
+    if (isNew) {
+      card.classList.add("story-new");
+      if (!glowedStories.has(String(article.id))) newStoryGlow?.observe(card);
+    }
     const topic = article.category || article.topic;
     const date = node("time", "", relativeTime(timestamp, article.publication_date_precision));
     date.title = article.publication_date_precision ? date.textContent : readableTime(timestamp);
@@ -1085,6 +1104,11 @@ function renderStories() {
     const readingTime = article.readingTimeMinutes || Math.max(1, Math.ceil(wordCount / 65));
 
     const badges = node("div", "story-meta-badges");
+    if (isNew) {
+      const tag = node("span", "story-new-tag", "New");
+      tag.title = "Published since your last visit";
+      badges.append(tag);
+    }
     if (article.news_signals?.length) badges.append(node("span", "news-signal", article.news_signals[0].label));
     if (state.view === "for-you" && article.recommendation_reasons?.length) {
       badges.append(node("span", "for-you-badge", article.recommendation_reasons[0]));
