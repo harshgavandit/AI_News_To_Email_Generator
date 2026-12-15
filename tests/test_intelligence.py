@@ -282,6 +282,9 @@ def test_cross_publisher_advisory_trend_and_preprint_deduplication():
     item = next(row for row in result["trending"] if row["tag"] == "CVE-2026-12345")
     assert (item["query"], item["category"], item["count"], item["source_count"], item["basis"]) == (
         "cve 2026 12345", "security", 2, 2, "shared_advisory")
+    # The rail says who reported it: the vendor advisory is official, the newsroom is independent reporting.
+    assert (item["official_source_count"], item["reporting_source_count"]) == (1, 1)
+    assert item["official_publishers"] and item["other_source_count"] == 0
 
 
 def test_rising_topics_require_broader_recent_publisher_coverage():
