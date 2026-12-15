@@ -50,15 +50,13 @@
         <h1 id="research-title">Research Desk</h1>
         <p>Explore what happened, compare coverage, and follow the evidence back to its source.</p>
       </section>
-      <nav class="research-section-nav" aria-label="Research Desk sections">
-        <a href="#research-form">Search &amp; analyze</a>
-        <a href="#developments-title">Developments</a>
-        <a href="#radar-title">Tech Radar</a>
-        <a href="#watch-title">Topic alerts</a>
-        <a href="#research-daily-title">Daily briefing</a>
+      <nav class="research-section-nav research-tabs" aria-label="Research Desk sections">
+        <a href="#search" data-research-tab="search" aria-current="page">Search &amp; briefings</a>
+        <a href="#follows" data-research-tab="follows">Follows &amp; alerts</a>
+        <a href="/inbox.html">Inbox</a>
       </nav>
-      <div class="research-layout">
-        <div class="research-workspace">
+      <div class="research-layout" data-research-tab="search">
+        <div class="research-workspace" data-research-panel="search">
           <form class="research-panel research-form" id="research-form">
             <label for="research-question">Search or ask about technology news</label>
             <textarea id="research-question" disabled required maxlength="320" rows="2" aria-describedby="research-mode-help"
@@ -103,12 +101,13 @@
           </section>
         </div>
         <aside class="research-rail" aria-label="News monitoring">
-          <section class="research-panel" aria-labelledby="radar-title">
+          <p class="research-panel research-tab-intro" data-research-panel="follows">What you follow and your alerts are saved in this browser. New matches appear in your <a href="/inbox.html">Inbox</a>, and in your morning email if you have one.</p>
+          <section class="research-panel" aria-labelledby="radar-title" data-research-panel="follows">
             <p class="research-label">Personal intelligence</p>
-            <h2 id="radar-title">Your tech radar</h2>
-            <p>Choose a perspective, then catch up on new and updated developments from the archive.</p>
+            <h2 id="radar-title">What you follow</h2>
+            <p>Add the interests, packages and cloud services you care about. “Catch me up” summarises what changed for them (uses AI).</p>
             <form id="radar-form">
-              <label for="radar-role">Reader perspective</label>
+              <label for="radar-role">Explain it for</label>
               <select id="radar-role"><option value="general">Technology reader</option><option value="engineer">Software engineer</option><option value="researcher">Researcher</option><option value="founder">Founder &amp; product leader</option><option value="security">Security practitioner</option></select>
               <label for="radar-interests">Interests or technologies</label>
               <input id="radar-interests" maxlength="360" placeholder="e.g. AI agents, Kubernetes, NVIDIA" />
@@ -125,7 +124,7 @@
                 <option value="personalized">Personalized brief</option>
                 <option value="material_updates">Only new or meaningful updates from my follows</option>
               </select>
-              <p class="research-meta">Applies to verified inboxes with morning delivery enabled. <a href="/#reading-room?view=briefing">Set up morning delivery</a> or <a href="/#personalization?view=for-you">manage followed companies and muted topics</a>.</p>
+              <p class="research-meta">Applies to verified inboxes with morning delivery enabled. <a href="/#composer">Set up the morning email</a> or <a href="/#personalization?view=for-you">manage followed companies and muted topics</a>.</p>
               <div class="radar-actions"><button class="button primary" type="submit">Catch me up ✦</button><button class="text-button" id="radar-save" type="button">Use these settings in my morning email</button></div>
             </form>
             <p id="radar-status" class="research-status" role="status" aria-live="polite"></p>
@@ -165,7 +164,7 @@
               <div id="package-check-results"></div>
             </details>
           </section>
-          <section class="research-panel" aria-labelledby="developments-title">
+          <section class="research-panel" aria-labelledby="developments-title" data-research-panel="search">
             <p class="research-label">Across publishers</p>
             <h2 id="developments-title">Developments</h2>
             <p>Related reporting is grouped by evidence and shown with a publication timeline.</p>
@@ -173,11 +172,11 @@
             <ol id="development-list" class="development-list" aria-label="Recent developments"></ol>
             <p id="development-status" class="research-status" role="status"></p>
           </section>
-          <section class="research-panel" aria-labelledby="watch-title">
+          <section class="research-panel" aria-labelledby="watch-title" data-research-panel="follows">
             <p class="research-label">Monitoring</p>
-            <h2 id="watch-title">Topic alerts</h2>
+            <h2 id="watch-title">Alerts</h2>
             <a href="/inbox.html">Open Inbox</a>
-            <p id="watch-description">Watch up to six keyword queries or technology rules in this browser.</p>
+            <p id="watch-description">Get alerts for up to six keywords or technology rules. They are saved in this browser.</p>
             <div class="monitor-consent" id="monitor-opt-in" hidden>
               <p>Background monitoring stores your watch terms and checks the archive when this page is closed. Terms stay for up to 30 days after your last visit.</p>
               <button id="monitor-enable" type="button" class="text-button">Enable background monitoring</button>
@@ -242,14 +241,14 @@
               <a class="monitor-settings" href="/privacy.html#background-monitoring">Manage stored watches</a>
             </div>
           </section>
-          <section class="research-panel daily-panel" aria-labelledby="research-daily-title">
+          <section class="research-panel daily-panel" aria-labelledby="research-daily-title" data-research-panel="search">
             <p class="research-label">Past 24 hours</p>
             <h2 id="research-daily-title">Intelligence briefing</h2>
             <p id="research-daily-status" role="status">Checking the latest edition…</p>
             <button type="button" class="button secondary" id="show-daily" hidden>Read the cited brief</button>
             <a id="daily-fallback" href="/#reading-room" hidden>Browse the latest stories</a>
           </section>
-          <section class="research-panel research-trends" aria-labelledby="research-trends-title" id="research-trends" hidden>
+          <section class="research-panel research-trends" aria-labelledby="research-trends-title" id="research-trends" data-research-panel="search" hidden>
             <p class="research-label">Across publishers</p>
             <h2 id="research-trends-title">Trending topics</h2>
             <ul id="research-trend-list"></ul>

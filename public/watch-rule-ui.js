@@ -129,7 +129,7 @@ export function initRuleBuilder(save) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     perform(event.submitter || form.querySelector('button[type="submit"]'), async () => {
-      status.textContent = await save(watch()) ? "Rule saved. Matching updates will appear with your watches." : "The rule was not saved. Check the watch status below.";
+      status.textContent = await save(watch()) ? "Alert saved. Matching updates will appear with your other alerts." : "The alert was not saved. Check the alert list below.";
     });
   });
   draftButton.disabled = true;
