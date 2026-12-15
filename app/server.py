@@ -66,7 +66,7 @@ from app.launch_store import get_store
 from app import snapshots
 from app.public_mail import router as mail_router
 from app.selection import select_candidates
-from app.sources import BY_ID, GROUPS, KINDS, LANGUAGES
+from app.sources import BY_ID, DEFAULT_LANGUAGE, GROUPS, KINDS, LANGUAGES, english_source
 from app.intelligence import SUBJECTS, recommend, related_articles, related_terms, story_identity, subjects_for
 from app.reader_signals import ReaderFeedback
 from app.syndication import router as syndication_router
@@ -647,7 +647,8 @@ def research_watch(body: WatchRequest, request: Request):
 
 
 def intelligence_candidates(store, hours=168, *, scope=None, query="", interests=None):
-    filters = scope.model_dump(exclude={"hours"}) if scope else {}
+    # Unscoped callers (trending, the daily briefing, snapshots) read English sources, like the front page.
+    filters = scope.model_dump(exclude={"hours"}) if scope else {"language": DEFAULT_LANGUAGE}
     if store:
         return store.world_candidates(hours, (), query=query, interests=interests, **filters)
     now = datetime.now(timezone.utc)
@@ -656,7 +657,7 @@ def intelligence_candidates(store, hours=168, *, scope=None, query="", interests
     for article in collect_news()["articles"]:
         try:
             if cutoff <= datetime.fromisoformat(article["published_at"]) <= now:
-                if not scope or recommendation_scope_matches(article, scope):
+                if scope and recommendation_scope_matches(article, scope) or not scope and english_source(article):
                     result.append(article)
         except (KeyError, TypeError, ValueError):
             continue
@@ -845,6 +846,7 @@ def shared_payload(cache, key, snapshot_key, compute, *, has_content, ttl):
 
 def compute_headlines(store):
     rows = store.headline_candidates(HEADLINE_HOURS, include_primary=True) if store else collect_news()["articles"]
+    rows = [row for row in rows if english_source(row)]
     data = build_headlines(rows)
     data["signals"] = frontpage_signals(rows, data)
     return data
@@ -865,7 +867,7 @@ def headlines(response: Response):
 def compute_signals(store):
     from app.signals import priority_signals
     rows = store.headline_candidates(24, include_primary=True, per_source=40) if store else collect_news()["articles"]
-    return priority_signals(rows)
+    return priority_signals([row for row in rows if english_source(row)])
 
 
 @app.get("/api/signals")
@@ -892,7 +894,7 @@ DISCOVERY_LIMIT = 6
 def discovery_filters(limit=24):
     """Science and research reporting from the last week, newest first (papers stay in the Research Desk)."""
     return dict(hours=TimeWindow.week, source="all", query="", kind="news", publisher="", limit=limit, cursor=None,
-                topic="research", region="", sort="latest", coverage="", language="", subject="")
+                topic="research", region="", sort="latest", coverage="", language=DEFAULT_LANGUAGE, subject="")
 
 
 def compute_discoveries(store, limit=DISCOVERY_LIMIT):
@@ -1193,7 +1195,7 @@ def run_morning_delivery():
     def daily_brief():
         if not feed_freshness(source_catalog(store, include_archive=False))["counts"]["fresh"]:
             raise HTTPException(503, "Sources are stale. Refresh the archive before processing morning briefs.")
-        candidates = store.world_candidates(24, GROUPS)
+        candidates = store.world_candidates(24, GROUPS, language=DEFAULT_LANGUAGE)
         # The email leads with the same stories, in the same order and with the same checked
         # "Why it matters" notes, as the Brief page its "Listen" link opens.
         selected = [morning_story(article) for article in cached_briefing(store, 24, 10)["articles"][:5]]
@@ -1419,7 +1421,8 @@ def news_page(request, response, background, hours, source, force, region, q, ki
     q = phrase
     region = "" if region == "all" else region
     coverage = "" if coverage == "all" else coverage
-    language = "" if language == "all" else language
+    # No language means the English default; "all" asks for every source language.
+    language = "" if language == "all" else language or DEFAULT_LANGUAGE
     store = get_store()
     if force:
         admit_expensive(store, request, "force", 3, 300)
@@ -1433,7 +1436,7 @@ def news_page(request, response, background, hours, source, force, region, q, ki
             # Reuse common views. Arbitrary search terms and cursors stay out of shared Redis.
             cacheable = not q and not cursor
             edge_cacheable = (cacheable and not force and source == "all" and kind == "all" and not publisher
-                              and not region and not coverage and not language and not subject and sort == "latest"
+                              and not region and not coverage and not subject and sort == "latest"
                               and limit in (12, 24, 50)
                               and not request.headers.get("authorization"))
             # The home page and the command center ask for these; GitHub stores them after each run.
@@ -1500,9 +1503,9 @@ NEWS_SNAPSHOT_LIMITS = (12, 24, 50)
 
 
 def home_news_filters(limit):
-    """The unfiltered latest-24-hours page, exactly as the news handler builds its filters."""
+    """The default latest-24-hours page (English sources), exactly as the news handler builds its filters."""
     return dict(hours=TimeWindow.day, source="all", query="", kind="all", publisher="", limit=limit, cursor=None,
-                topic="all", region="", sort="latest", coverage="", language="", subject="")
+                topic="all", region="", sort="latest", coverage="", language=DEFAULT_LANGUAGE, subject="")
 
 
 def build_home_news(store, limit, *, catalog=None):
@@ -1635,7 +1638,9 @@ def prepare_digest(body, store, name, focus, world, progress):
     if not world and not focus:
         focus = ", ".join(scope)
     if store:
-        filters = {"topic": body.topic, "region": body.region, "language": body.language, "coverage": body.coverage,
+        # The Global Top 5 reads English sources; a personal brief follows its "Source language" choice.
+        language = body.language or (DEFAULT_LANGUAGE if world else "")
+        filters = {"topic": body.topic, "region": body.region, "language": language, "coverage": body.coverage,
                    "subject": body.subject}
         available = (store.world_candidates(body.hours, body.sources, **filters) if world else
                      store.candidates(body.hours, body.sources, search_terms(focus), **filters))
@@ -1651,7 +1656,8 @@ def prepare_digest(body, store, name, focus, world, progress):
                      and (body.topic == "all" or topic_for(article) == body.topic)
                      and (not body.subject or body.subject in subjects_for(article))
                      and region_matches(article, body.region)
-                     and (not body.language or BY_ID.get(article.get("source_id"))
+                     and (not body.language and not (world and not english_source(article))
+                          or body.language and BY_ID.get(article.get("source_id"))
                           and BY_ID[article["source_id"]].language == body.language)
                      and (not body.coverage or (source := article_source(article)) and source.coverage == body.coverage)]
         pins = [article for article in archive if article["id"] in body.pinned_ids]

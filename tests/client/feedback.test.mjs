@@ -61,7 +61,7 @@ test('pages without a footer get the button in the header tools; "Was this usefu
 
 test('missing coverage opens the reporting category and catch-up votes are distinct', async () => {
   const { dom, module, calls, fetcher, cleanup } = await setup(
-    '<button data-feedback-open data-feedback-kind="coverage">Missing coverage?</button><div data-useful="update"></div>');
+    '<button data-feedback-open data-feedback-kind="coverage">Suggest a source</button><div data-useful="update"></div>');
   try {
     module.mountFeedback({ fetcher });
     const doc = dom.window.document;

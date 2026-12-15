@@ -346,7 +346,7 @@ function renderCard(document, card, options, pinnedIds, scheduledIds) {
   const actions = element(document, "div", "curiosity-card-actions");
   const pinned = pinnedIds.has(card.id);
   const pin = element(document, "button", "button secondary curiosity-action",
-    pinned ? "Remove from Brief Builder" : "Add to Brief Builder");
+    pinned ? "Remove from your email" : "Add to your email");
   pin.type = "button";
   pin.dataset.curiosityPin = "";
   pin.setAttribute("aria-pressed", String(pinned));

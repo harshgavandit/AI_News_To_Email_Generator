@@ -41,7 +41,7 @@ function renderAgentPush(data) {
   const support = alertSupport();
   if (data.agent_push || !support.supported) {
     button.hidden = true;
-    status.textContent = data.agent_push ? "Watch agent push is on for this device." :
+    status.textContent = data.agent_push ? "Alert notifications are on for this device." :
       support.reason === "ios-home-screen" ? "Add Informa to your Home Screen to use push." : "This browser cannot receive push.";
     return;
   }
@@ -72,7 +72,7 @@ function renderWatches(data) {
   byId("inbox-manage-watches").hidden = !data.active || !data.watches.length;
   byId("inbox-watch-status").textContent = !data.available ? "Background monitoring is unavailable." :
     !data.active || !data.watches.length ? "Pick a topic to receive matching stories here." :
-    `${data.unread} unread watch alerts`;
+    `${data.unread} unread alerts`;
   for (const alert of data.alerts) {
     const item = node("li");
     const sources = alert.sources || [];
@@ -94,11 +94,11 @@ function renderWatches(data) {
     if (explanation) item.append(explanation);
     if (alert.unread) item.append(action("Mark seen", async () => {
       renderWatches(await monitorInbox(`/read/${alert.id}`, { method: "POST" }));
-      feedback.textContent = "Watch alert marked seen.";
+      feedback.textContent = "Alert marked seen.";
     }));
     list.append(item);
   }
-  if (data.active && data.watches.length && !list.children.length) list.append(node("li", "No alerts in the current watch selection."));
+  if (data.active && data.watches.length && !list.children.length) list.append(node("li", "No new alerts for what you follow."));
   for (const watch of data.watches) {
     const item = node("li");
     const actions = node("div", null, "reader-actions");

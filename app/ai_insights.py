@@ -15,6 +15,7 @@ from app.coverage import TOPICS
 from app.discovery import search_terms, search_text
 from app.intelligence import subjects_for
 from app.reader_signals import ReaderFeedback, company_matches
+from app.sources import english_source
 from app.web_digest import digest_markdown, safe_email_html
 from app.world_edition import build_world
 
@@ -298,6 +299,8 @@ def catchup(store, profile, seen, *, hours=168, pool=None, since=None, followed_
         items = [*items, *(event for event in followed if datetime.fromisoformat(event["updated_at"]).timestamp() >= cutoff)]
     if since is not None:
         items = [event for event in items if datetime.fromisoformat(event["updated_at"]).timestamp() > since]
+    # Catch-up leads with English reporting, like the rest of the front page.
+    items = [event for event in items if not event.get("articles") or english_source(event["articles"][0])]
     liked = store.pinned_articles(profile.feedback.liked_ids) if profile.feedback.liked_ids else []
     related_subjects = {subject for article in liked for subject in subjects_for(article)}
     selected = rank_events(items, profile, seen, related_subjects=related_subjects, followed_only=followed_only)

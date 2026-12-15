@@ -66,7 +66,11 @@ def test_facets_filter_relevance_and_counts_agree_across_storage_modes(with_arch
     else:
         monkeypatch.setattr(server, "collect_news", lambda: {"articles": articles, "sources": []})
     client = TestClient(server.app)
-    params = {"q": "SAO PAULO zero-day", "topic": "security", "region": "LatAm", "sort": "relevance", "limit": 1}
+    # Without a language the page shows English sources only; "all" includes every source language.
+    english = client.get("/api/news", params={"q": "SAO PAULO zero-day", "sort": "relevance"}).json()
+    assert [article["id"] for article in english["articles"]] == ["eu-advisory"]
+    params = {"q": "SAO PAULO zero-day", "topic": "security", "region": "LatAm", "sort": "relevance", "limit": 1,
+              "language": "all"}
     response = client.get("/api/news", params=params)
     assert response.status_code == 200
     page = response.json()
@@ -350,3 +354,12 @@ def test_source_scope_upgrade_hides_old_out_of_section_stories(legacy_archive):
     with store.engine.connect() as conn:
         assert conn.scalar(text("SELECT COUNT(*) FROM brief_articles")) == 2
     store.engine.dispose()
+
+
+def test_front_page_surfaces_default_to_english_sources():
+    from app.sources import english_source
+    assert english_source({"source_id": "tecnoblog"}) is False
+    assert english_source({"source_id": "cert-eu"}) is True
+    assert english_source({"source_id": "not-in-catalog"}) is True
+    assert server.home_news_filters(50)["language"] == "en"
+    assert server.discovery_filters()["language"] == "en"

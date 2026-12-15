@@ -690,6 +690,19 @@ DEFAULT_SOURCES += (
 BY_ID = {source.id: source for source in DEFAULT_SOURCES}
 GROUPS = tuple(dict.fromkeys(s.group for s in DEFAULT_SOURCES))
 KINDS = ("all", "news", "research", "engineering", "video", "podcast", "status")
+# The front page, the email briefs and catch-up read English sources by default. Other languages stay in the
+# archive and appear when a reader picks them under "Source language". "und" feeds publish in English.
+DEFAULT_LANGUAGE = "en"
+ENGLISH_SOURCE_IDS = frozenset(source.id for source in DEFAULT_SOURCES
+                               if source.language.split("-", 1)[0] in ("en", "und"))
+
+
+def english_source(row):
+    """True when the row's source publishes in English (rows from unknown sources are kept)."""
+    source_id = row.get("source_id") if isinstance(row, dict) else None
+    return source_id not in BY_ID or source_id in ENGLISH_SOURCE_IDS
+
+
 LANGUAGES = {code: label for code, label in (
     ("en", "English"), ("fr", "French"), ("de", "German"), ("ja", "Japanese"), ("ko", "Korean"),
     ("pt-BR", "Portuguese (Brazil)"), ("es-MX", "Spanish (Mexico)"), ("es-ES", "Spanish (Spain)"),

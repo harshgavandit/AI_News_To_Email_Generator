@@ -95,7 +95,7 @@ FOOTER = """<footer class="site-footer wrap">
       <div class="footer-brand-col"><a class="footer-brand" href="/">Informa AI</a></div>
       <nav class="footer-nav" aria-label="Footer">
         <a href="/curiosity.html">Curiosity Cards</a><a href="/research.html">Research Desk</a><a href="/trackers.html">Trackers</a><a href="/recap.html">Weekly recap</a>
-        <a href="/sources.html">Source Directory</a><a href="/privacy.html">Privacy &amp; controls</a><a href="/trust.html">Source standards</a>
+        <a href="/sources.html">Sources</a><a href="/privacy.html">Privacy &amp; controls</a><a href="/trust.html">Source standards</a>
         <a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a>
         <a class="footer-support" href="/coffee.html">Buy me a coffee</a>
       </nav>

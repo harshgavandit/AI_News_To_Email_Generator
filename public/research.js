@@ -28,6 +28,32 @@ const watchList = byId("watch-list");
 const watchStatus = byId("watch-status");
 initImpactSettings(byId("impact-settings"));
 if (location.hash === "#impact-settings") byId("impact-settings").open = true;
+// Two tabs: "Search & briefings" and "Follows & alerts". A link to any section opens the tab that holds it.
+const researchLayout = document.querySelector(".research-layout");
+const researchTabs = document.querySelectorAll("a[data-research-tab]");
+function researchTabFor(hash) {
+  const id = decodeURIComponent(hash.slice(1));
+  if (id === "search" || id === "follows") return { tab: id };
+  const target = id ? document.getElementById(id) : null;
+  const panel = target?.closest("[data-research-panel]");
+  if (panel) return { tab: panel.dataset.researchPanel, target };
+  return { tab: new URLSearchParams(location.search).has("watch-tech") ? "follows" : "search" };
+}
+function showResearchTab({ tab, target }) {
+  researchLayout.dataset.researchTab = tab;
+  for (const link of researchTabs) {
+    if (link.dataset.researchTab === tab) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  target?.scrollIntoView({ block: "start" });
+}
+showResearchTab(researchTabFor(location.hash));
+addEventListener("hashchange", () => showResearchTab(researchTabFor(location.hash)));
+for (const link of researchTabs) link.addEventListener("click", (event) => {
+  event.preventDefault();
+  history.replaceState(null, "", `#${link.dataset.researchTab}`);
+  showResearchTab({ tab: link.dataset.researchTab });
+});
 const alertKey = readingGroups.alerts.key;
 let currentRequest;
 let daily;
@@ -708,7 +734,7 @@ function renderWatches() {
     const title = element("h3", watch.query);
     const remove = element("button", "Remove", "text-button");
     remove.type = "button";
-    remove.setAttribute("aria-label", `Remove watch for ${watch.query}`);
+    remove.setAttribute("aria-label", `Remove alert for ${watch.query}`);
     remove.addEventListener("click", async () => {
       if (await replaceWatches(watches.filter((item) => item.id !== watch.id))) byId("watch-query").focus();
     });
@@ -724,10 +750,10 @@ function renderWatches() {
         const pause = element("button", paused ? "Resume" : "Pause", "text-button");
         pause.type = "button";
         pause.addEventListener("click", () => writeInbox("/watches/" + encodeURIComponent(watch.id) + "/delivery",
-          { method: "PUT", body: { action: paused ? "resume" : "mute" } }, paused ? "Watch resumed." : "Watch paused."));
+          { method: "PUT", body: { action: paused ? "resume" : "mute" } }, paused ? "Alert resumed." : "Alert paused."));
         header.append(pause);
       }
-      const agentStatus = paused ? "Paused" : watch.agent_status === "ai_unavailable" ? "AI unavailable · will retry" : "Watch agent";
+      const agentStatus = paused ? "Paused" : watch.agent_status === "ai_unavailable" ? "AI unavailable · will retry" : "AI alert";
       article.append(element("p", agentStatus + " · " + watchPrecision(watch), "research-meta"));
     }
     article.append(header);
@@ -790,10 +816,10 @@ byId("watch-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const input = byId("watch-query");
   const query = input.value.trim();
-  if (query.length < 2 || !/[\p{L}\p{N}]/u.test(query)) { watchStatus.textContent = "Enter keywords to watch."; return; }
+  if (query.length < 2 || !/[\p{L}\p{N}]/u.test(query)) { watchStatus.textContent = "Enter keywords for your alert."; return; }
   const watchTopic = byId("watch-topic").value;
   if (watches.some((watch) => watch.query.toLowerCase() === query.toLowerCase() && (watch.topic || "all") === watchTopic)) {
-    watchStatus.textContent = "You already watch these keywords in this topic.";
+    watchStatus.textContent = "You already have an alert for these keywords in this topic.";
     return;
   }
   if (watches.length >= 6) { watchStatus.textContent = "Remove an alert before adding another."; return; }
@@ -808,8 +834,8 @@ function syncInbox(data) {
   byId("monitor-opt-in").hidden = !data.available || data.active;
   byId("monitor-results").hidden = !data.active;
   byId("watch-description").textContent = data.active
-    ? "New alerts appear here after the archive updates and your watches are checked."
-    : "Save up to six watches. Plain-language watches are checked in the background.";
+    ? "New alerts appear here after the archive updates and your alerts are checked."
+    : "Save up to six alerts. Alerts written in your own words are checked in the background.";
   watches = data.active ? data.watches : loadWatches();
   renderWatches();
   if (!data.active) return;
@@ -817,7 +843,7 @@ function syncInbox(data) {
   byId("monitor-read").hidden = !data.unread;
   const list = byId("monitor-alerts");
   list.replaceChildren();
-  if (!data.alerts.length) list.append(element("li", "New developments from your watches will appear here.", "monitor-empty"));
+  if (!data.alerts.length) list.append(element("li", "New developments for your alerts will appear here.", "monitor-empty"));
   const terms = new Map(watches.map((watch) => [watch.id, watch.query]));
   for (const alert of data.alerts) {
     const [lead, ...supporting] = alert.sources;
@@ -888,7 +914,7 @@ async function writeInbox(path, options, feedback) {
 
 async function replaceWatches(next) {
   if (inbox?.active) return writeInbox("/watches", { method: "PUT",
-    body: { watches: settings(next), revision: inbox.revision } }, "Background watches saved.");
+    body: { watches: settings(next), revision: inbox.revision } }, "Background alerts saved.");
   watchGeneration++;
   watches = next;
   saveWatches();
@@ -916,12 +942,12 @@ window.addEventListener("storage", ({ key }) => {
 });
 const agentEditor = initWatchAgent(byId("watch-agent"), async (watch) => {
   if (!watches.some((item) => item.id === watch.id) && watches.length >= 6) {
-    throw new Error("You can save up to six watches. Remove one before adding another.");
+    throw new Error("You can save up to six alerts. Remove one before adding another.");
   }
   const next = [...watches.filter((item) => item.id !== watch.id), watch];
   if (!inbox?.active) {
     if (!inbox?.available) throw new Error("Background monitoring is temporarily unavailable.");
-    return writeInbox("/enable", { method: "POST", body: { watches: settings(next) } }, "Watch agent enabled.");
+    return writeInbox("/enable", { method: "POST", body: { watches: settings(next) } }, "AI alert enabled.");
   }
   return replaceWatches(next);
 });

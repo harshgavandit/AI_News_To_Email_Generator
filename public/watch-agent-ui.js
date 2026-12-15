@@ -61,7 +61,7 @@ export function initWatchAgent(root, save, draft = (sentence) => monitorInbox("/
     busy = true;
     draftButton.disabled = saveButton.disabled = cancel.disabled = true;
     try { await operation(); }
-    catch (error) { status.textContent = error.message || "The watch could not be saved. Try again."; }
+    catch (error) { status.textContent = error.message || "The alert could not be saved. Try again."; }
     finally {
       busy = false;
       draftButton.disabled = saveButton.disabled = cancel.disabled = false;
@@ -76,7 +76,7 @@ export function initWatchAgent(root, save, draft = (sentence) => monitorInbox("/
   input.addEventListener("submit", (event) => {
     event.preventDefault();
     perform(draftButton, async () => {
-      status.textContent = "Drafting the watch…";
+      status.textContent = "Drafting your alert…";
       confirm.hidden = true;
       const requested = sentence.value;
       const result = await draft(requested);
@@ -104,11 +104,11 @@ export function initWatchAgent(root, save, draft = (sentence) => monitorInbox("/
         throw new Error("Add a search phrase, entity or required condition.");
       }
       const result = await save({ id: activeId || crypto.randomUUID(), query: agent.summary, topic: "all", agent });
-      if (!result) throw new Error("The watch could not be saved. Check the watch list status below.");
+      if (!result) throw new Error("The alert could not be saved. Check the alert list below.");
       confirm.hidden = true;
       sentence.value = "";
       activeId = null;
-      status.textContent = "Watch saved. New matches will appear in the alerts inbox.";
+      status.textContent = "Alert saved. New matches will appear in your Inbox.";
       sentence.focus();
     });
   });
