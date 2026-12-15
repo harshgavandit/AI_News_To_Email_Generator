@@ -3905,7 +3905,7 @@ function openFeedCommand(configure) {
 function listCommands() {
   const actions = [
     { label: "Open Research Desk", run: () => { location.href = "/research.html"; } },
-    { label: "Build a personalized brief", run: () => $("nav-builder").click() },
+    { label: "Email me the news (build a brief)", run: () => $("nav-builder").click() },
     { label: "Read the daily briefing", run: () => $("view-briefing").click() },
     { label: "Catch up since your last visit", run: () => {
       $("view-catchup").click();
