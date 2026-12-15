@@ -40,11 +40,11 @@
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Built from scripts/web-bundles.json by `npm run build:bundles`; edit the source files, not the bundle. -->
-    <link rel="stylesheet" href="/bundles/home.css?v=0559388e76b7" />
+    <link rel="stylesheet" href="/bundles/home.css?v=eb38985a64ad" />
     <!-- The first data requests start here, in parallel with the script (docs/VERCEL-CPU-BUDGET.md). -->
     <link rel="preload" href="/api/home/overview" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="/api/news?hours=24&amp;source=all&amp;topic=all&amp;region=&amp;publisher=&amp;q=&amp;kind=all&amp;sort=latest&amp;limit=12&amp;catalog=0" as="fetch" crossorigin="anonymous" />
-    <script type="module" src="/bundles/home.js?v=a8d5ac26e902"></script>
+    <script type="module" src="/bundles/home.js?v=b3c0a1710dcc"></script>
   <script defer src="/system.js"></script>
   <script defer src="/ambient.js"></script>
 </head>
@@ -122,14 +122,15 @@
         <section id="command-deck" class="desk-masthead command-deck" aria-labelledby="hero-title">
           <div class="deck-copy"><time id="edition-date" class="edition-date"></time>
             <h1 id="hero-title">The technology desk.</h1>
+            <p class="deck-purpose">Tech news, research and releases from 2,200+ sources, each linked to the original. Read it here, or get the top stories in your inbox every morning.</p>
             <div id="edition-coverage" class="edition-coverage" aria-busy="true">
               <span class="edition-coverage-label">Developing story</span>
               <p>Checking the latest coverage…</p>
             </div>
-            <p>Global technology news, research, and releases, with the sources behind each story.</p>
             <div class="edition-entry" aria-label="Start reading">
               <a id="edition-start" class="button primary" href="/#reading-room?view=briefing" data-edition-view="briefing">Read today’s brief</a>
-              <a class="button secondary" href="/#reading-room?view=feed" data-edition-view="feed">Browse all stories</a>
+              <a id="edition-email" class="button secondary" href="#composer">Email me the news</a>
+              <a class="text-button" href="/#reading-room?view=feed" data-edition-view="feed">Browse all stories</a>
               <a id="edition-followed" class="text-button" href="/#reading-room?view=for-you" data-edition-view="for-you" hidden>Updates you follow</a>
             </div>
             <details id="edition-interests" class="edition-interests">
@@ -516,18 +517,18 @@
           <div class="builder-heading">
             <div>
               <h2 id="composer-title" tabindex="-1">Email me the news</h2>
-              <p>Pick topics or pin stories, preview your brief, then send it to your inbox now or every morning at 8 AM.</p>
+              <p>Get the top tech stories in your inbox now, and every morning at 8 AM if you like. Free, with a link to every source.</p>
             </div>
             <button
               id="close-builder"
               type="button"
               class="text-button"
-              aria-label="Close brief builder"
+              aria-label="Close Email me the news"
             >
               ✕
             </button>
           </div>
-          <div class="builder-tabs" role="tablist" aria-label="Brief builder">
+          <div class="builder-tabs" role="tablist" aria-label="Email me the news">
             <button
               id="build-tab"
               type="button"
@@ -551,15 +552,40 @@
           <div class="builder-grid">
             <div id="build-panel" role="tabpanel" aria-labelledby="build-tab">
               <form id="digest-form" class="digest-form">
-                <fieldset class="brief-settings-group">
-                <legend>Coverage</legend>
-                <div class="form-row">
+                <fieldset class="brief-settings-group brief-send-first">
+                  <legend>Where should we send it?</legend>
                   <div>
-                    <label for="digest-topic">Topic</label>
-                    <select id="digest-topic"><option value="">All topics</option></select>
+                    <label for="builder-email">Your email</label>
+                    <input id="builder-email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" aria-describedby="builder-email-help" />
                   </div>
-                  <div>
-                    <label for="digest-region">Publisher region</label>
+                  <label class="check-label">
+                    <input id="builder-subscribe" type="checkbox" checked />
+                    <span>Also email me every morning at 8 AM, my local time</span>
+                  </label>
+                  <p id="builder-email-help" class="small">We’ll send a 6-digit code to confirm it’s your inbox. Up to 3 emails a day, and every story links to its source.</p>
+                </fieldset>
+                <fieldset class="brief-settings-group">
+                  <legend>What should it cover?</legend>
+                  <div class="form-row">
+                    <div>
+                      <label for="digest-topic">Topic</label>
+                      <select id="digest-topic"><option value="">All topics</option></select>
+                    </div>
+                    <div>
+                      <label for="article-count">Stories</label
+                      ><select id="article-count">
+                        <option value="3">3 stories</option>
+                        <option value="5" selected>5 stories</option>
+                        <option value="10">10 stories</option>
+                      </select>
+                    </div>
+                  </div>
+                  <details id="more-options" class="brief-details">
+                  <summary>More options</summary>
+                  <div class="details-fields">
+                  <div class="form-row">
+                    <div>
+                      <label for="digest-region">Publisher region</label>
                     <select id="digest-region"><option value="">All regions</option></select>
                   </div>
                 </div>
@@ -583,7 +609,7 @@
                   </div>
                 </div>
                 <details id="coverage-options" class="brief-details">
-                  <summary>Interests and sources</summary>
+                  <summary>Add your own topics and sources</summary>
                   <div class="details-fields">
                     <div>
                       <label for="digest-coverage">Source type</label>
@@ -600,29 +626,12 @@
                     </div>
                   </div>
                 </details>
-                </fieldset>
-
-                <fieldset class="brief-settings-group">
-                <legend>Format</legend>
-                <div class="form-row">
-                  <div>
-                    <label for="article-count">Stories</label
-                    ><select id="article-count">
-                      <option value="3">3 stories</option>
-                      <option value="5" selected>5 stories</option>
-                      <option value="10">10 stories</option>
-                    </select>
+                <div>
+                    <label for="reader-name">First name for the greeting <span class="optional">Optional</span></label>
+                    <input id="reader-name" name="name" maxlength="60" autocomplete="given-name" />
                   </div>
-                </div>
-                <details class="brief-details">
-                  <summary>Your name</summary>
-                  <div class="details-fields">
-                    <div>
-                      <label for="reader-name">First name <span class="optional">Optional</span></label>
-                      <input id="reader-name" name="name" maxlength="60" autocomplete="given-name" />
-                    </div>
                   </div>
-                </details>
+                  </details>
                 </fieldset>
 
                 <section class="brief-pins" aria-labelledby="pinned-section-title">
@@ -635,10 +644,9 @@
                 </section>
 
                 <div class="build-actions">
-                  <button id="generate" class="button primary full" type="submit">
-                    Generate preview
-                  </button>
-                  <p id="config-note" class="small">The brief links to the original sources.</p>
+                  <button id="builder-send" class="button primary full" type="button">Email me this brief</button>
+                  <button id="generate" class="button secondary full" type="submit">Preview it first</button>
+                  <p id="config-note" class="small">You can change topics or stop the morning email at any time.</p>
                   <ol id="generation-stages" class="generation-stages" hidden aria-label="Brief preparation progress">
                     <li data-stage="1">Selecting stories</li>
                     <li data-stage="2">Summarizing and ranking</li>
@@ -655,15 +663,13 @@
             >
               <div id="preview-empty" class="preview-empty">
                 <span class="preview-document" aria-hidden="true"><span></span></span>
-                <h3>Your newsletter preview</h3>
-                <p>Generate a brief to review its stories before you copy, download, or send it.</p>
-                <button id="empty-build" type="button" class="button secondary">
-                  Choose coverage
-                </button>
+                <h3>Preview of your email</h3>
+                <p>Choose “Preview it first” to see the stories before they reach your inbox.</p>
+                <button id="empty-build" type="button" class="button secondary">Choose topics</button>
               </div>
               <div id="preview-content" hidden>
                 <header class="preview-heading">
-                  <h3 id="preview-title" tabindex="-1">Your newsletter preview</h3>
+                  <h3 id="preview-title" tabindex="-1">Preview of your email</h3>
                   <p id="preview-basis" class="preview-basis"></p>
                 </header>
                 <div class="preview-actions" role="group" aria-label="Export brief">
@@ -672,10 +678,10 @@
                   <button id="download-eml" type="button" class="button secondary">Download .eml</button>
                 </div>
                 <textarea id="copy-fallback" aria-label="Markdown for manual copying" rows="5" readonly hidden></textarea>
-                <details id="delivery-options" class="brief-details brief-delivery">
-                  <summary>Delivery options</summary>
+                <details id="delivery-options" class="brief-details brief-delivery" open>
+                  <summary>Send it to your inbox</summary>
                   <div class="delivery-body">
-                    <div class="segmented delivery-tabs" role="group" aria-label="Delivery method">
+                    <div class="segmented delivery-tabs" role="group" aria-label="Delivery method" hidden>
                       <button id="delivery-email" type="button" aria-controls="preview-send-form" aria-pressed="true">Email</button>
                       <button id="delivery-webhook" type="button" aria-controls="webhook-form" aria-pressed="false">Webhook</button>
                     </div>
@@ -686,7 +692,7 @@
                       </div>
                       <label class="check-label">
                         <input id="preview-subscribe" type="checkbox" />
-                        <span>Also send a daily brief at 8 AM in my local time</span>
+                        <span>Also email me every morning at 8 AM, my local time</span>
                       </label>
                       <button id="send" type="submit" class="button primary">Send to my inbox</button>
                     </form>
@@ -702,8 +708,9 @@
                       <button id="webhook-send" class="button primary" type="submit">Send to webhook</button>
                     </form>
                     <div class="delivery-help">
-                      <p class="small">Delivery requires inbox verification. Email is limited to three briefs per inbox per UTC day.</p>
-                      <button id="delivery-owner" class="text-button" type="button">Owner inbox</button>
+                      <p class="small">We’ll send a 6-digit code to confirm it’s your inbox. Up to 3 emails a day.</p>
+                      <button id="delivery-developer" class="text-button" type="button">Developers: send to a webhook</button>
+                      <button id="delivery-owner" class="text-button" type="button" hidden>Owner inbox</button>
                     </div>
                   </div>
                 </details>
@@ -719,7 +726,7 @@
                   </div>
                   <button id="preview-theme" type="button" class="button secondary" aria-pressed="false">Dark preview</button>
                 </div>
-                <article id="preview" class="email-preview" aria-label="Newsletter preview"></article>
+                <article id="preview" class="email-preview" aria-label="Email preview"></article>
               </div>
             </section>
           </div>

@@ -568,3 +568,23 @@
     transition: none;
   }
 }
+
+.build-actions #builder-send + #generate {
+  margin-top: 8px;
+}
+
+.composer .brief-send-first {
+  display: grid;
+  gap: 10px;
+}
+
+.composer .brief-send-first .small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.delivery-help #delivery-developer {
+  min-height: 36px;
+}

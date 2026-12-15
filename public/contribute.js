@@ -15,6 +15,8 @@ async function request(path, options = {}) {
 }
 const post = (path, body, headers = {}) => request(path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
 const ownerHeaders = () => ({ Authorization: `Bearer ${ownerKey}` });
+// The editorial review tools are for the site owner only: they appear with ?owner=1 in the address.
+byId("editor-workspace").hidden = !new URLSearchParams(location.search).has("owner");
 function link(url, text) {
   const anchor = node("a", text);
   try { const parsed = new URL(url); if (parsed.protocol === "https:" && !parsed.username && !parsed.password) anchor.href = parsed.href; } catch { /* No unsafe link. */ }

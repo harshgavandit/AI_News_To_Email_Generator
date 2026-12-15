@@ -29,6 +29,8 @@ import { briefContext, briefPlan, progressText, speechScript, whyLines } from ".
 import { briefPlaylist, loadBriefAudio, pickVoice, playClips, storyClips } from "./brief-audio.js";
 import { readHomeOverview } from "./home-overview.js";
 
+// The Reading Room and email briefs show English sources unless a reader picks another source language.
+const DEFAULT_LANGUAGE = "en";
 const $ = (id) => document.getElementById(id);
 const views = ["feed", "for-you", "saved", "briefing", "catchup"];
 const editions = ["saved", "briefing", "catchup"];
@@ -611,7 +613,7 @@ function readingFilters() {
     publisher: state.publisher,
     kind: $("kind").value,
     coverage: $("coverage").value,
-    language: $("language").value,
+    language: $("language").value === DEFAULT_LANGUAGE ? "" : $("language").value || "all",
     subject: $("subject").value,
     sort: $("sort").value === defaultSort(state.searching) ? "" : $("sort").value,
   };
@@ -622,7 +624,8 @@ function syncURL() {
   $("archive-search").hidden = !$("search").value.trim() || state.hours === 0 || state.view === "saved";
   const url = new URL(location.href);
   for (const [key, value] of Object.entries(readingFilters())) {
-    if (!value || value === "all") url.searchParams.delete(key);
+    if (key === "language" && value) url.searchParams.set(key, value);
+    else if (!value || value === "all") url.searchParams.delete(key);
     else url.searchParams.set(key, value);
   }
   if (implicitHome && ["briefing", "catchup"].includes(state.view)) {
@@ -651,7 +654,7 @@ function syncURL() {
     chip.setAttribute("aria-pressed", String(currentQuery && chip.dataset.query?.toLowerCase() === currentQuery));
   }
   const count = Number(state.source !== "all") + Number(Boolean(state.publisher)) +
-    Number($("kind").value !== "all") + Number(Boolean($("coverage").value)) + Number(Boolean($("language").value)) + Number(Boolean($("subject").value));
+    Number($("kind").value !== "all") + Number(Boolean($("coverage").value)) + Number($("language").value !== DEFAULT_LANGUAGE) + Number(Boolean($("subject").value));
   $("filter-count").hidden = !count;
   $("filter-count").textContent = count;
   $("filter-high-signal").setAttribute("aria-pressed", String($("coverage").value === "reporting"));
@@ -674,7 +677,7 @@ function renderActiveFilters() {
     [state.publisher && publisher, () => { state.publisher = $("publisher").value = ""; }],
     [$("kind").value !== "all" && selectLabel("kind"), () => { $("kind").value = "all"; }],
     [$("coverage").value && selectLabel("coverage"), () => { $("coverage").value = ""; }],
-    [$("language").value && selectLabel("language"), () => { $("language").value = ""; }],
+    [$("language").value !== DEFAULT_LANGUAGE && selectLabel("language"), () => { $("language").value = DEFAULT_LANGUAGE; }],
     [$("subject").value && selectLabel("subject"), () => { $("subject").value = ""; }],
   ].filter(([label]) => label);
   filters.replaceChildren();
@@ -713,11 +716,12 @@ function restoreURL() {
   $("region").value = params.get("region") || "";
   $("kind").value = params.get("kind") || "all";
   $("coverage").value = params.get("coverage") || "";
-  $("language").value = params.get("language") || "";
+  const language = params.get("language");
+  $("language").value = language === "all" ? "" : language || DEFAULT_LANGUAGE;
   $("subject").value = params.get("subject") || "";
   if ($("kind").selectedIndex === -1) $("kind").value = "all";
   if ($("coverage").selectedIndex === -1) $("coverage").value = "";
-  if ($("language").selectedIndex === -1) $("language").value = "";
+  if ($("language").selectedIndex === -1) $("language").value = DEFAULT_LANGUAGE;
   $("sort").value = params.get("sort") || defaultSort(state.searching);
   if ($("sort").selectedIndex === -1) $("sort").value = defaultSort(state.searching);
   if ($("region").selectedIndex === -1) $("region").value = "";
@@ -904,7 +908,9 @@ function renderCoverageControls(data = {}) {
   fillOptions($("topic-mobile"), state.topics, "All topics", counts, state.topic);
   fillOptions($("region"), state.regions, "All regions", state.facets.regions);
   fillOptions($("language"), state.languages, "All languages", state.facets.languages);
-  fillOptions($("digest-language"), state.languages, "All languages");
+  fillOptions($("digest-language"), state.languages, "All languages", undefined,
+    state.digestLanguageReady ? $("digest-language").value : DEFAULT_LANGUAGE);
+  state.digestLanguageReady = true;
   fillOptions($("coverage"), state.coverageTypes, "All source types");
   fillOptions($("digest-coverage"), state.coverageTypes, "All source types");
   fillOptions($("digest-topic"), state.topics, "All topics");
@@ -1267,11 +1273,11 @@ function renderStories() {
   }
   $("show-more").hidden = state.view !== "feed" || !state.cursor;
   $("brief-from-view").hidden = state.view !== "feed" || !state.articles.length || !(state.topic !== "all" ||
-    $("region").value || $("language").value || $("coverage").value || $("subject").value || state.publisher || state.source !== "all" || state.hours !== 24 || state.searching);
+    $("region").value || $("language").value !== DEFAULT_LANGUAGE || $("coverage").value || $("subject").value || state.publisher || state.source !== "all" || state.hours !== 24 || state.searching);
   const context = [
     state.topics[state.topic],
     $("region").value && state.regions[$("region").value],
-    $("language").value && state.languages[$("language").value],
+    $("language").value !== DEFAULT_LANGUAGE && state.languages[$("language").value],
   ].filter(Boolean);
   if (isBriefing) {
     $("briefing-context").textContent = briefContext(articles.length, state.briefPlan, { hideRead, hiddenByMutes });
@@ -1430,7 +1436,7 @@ function renderHealth(freshness, catalog = state.sources) {
     (state.view === "briefing" || (state.source === "all" || state.source === source.source || state.source === source.id) &&
     (!state.publisher || state.publisher === source.id) &&
     (!$("region").value || $("region").value === regionId(source)) &&
-    (!$("language").value || $("language").value === source.language) &&
+    (!$("language").value || !source.language || $("language").value === source.language) &&
     ($("kind").value === "all" || $("kind").value === source.kind) &&
     (!$("coverage").value || $("coverage").value === source.coverage)));
   $("updated").textContent = freshness?.checked_at
@@ -1465,7 +1471,7 @@ function newsParams() {
     limit: "12",
   });
   if ($("coverage").value) params.set("coverage", $("coverage").value);
-  if ($("language").value) params.set("language", $("language").value);
+  params.set("language", $("language").value || "all");
   if ($("subject").value) params.set("subject", $("subject").value);
   return params;
 }
@@ -2065,7 +2071,8 @@ $("reset-filters").addEventListener("click", () => {
   state.publisher = "";
   state.hours = state.view === "for-you" ? 168 : 24;
   state.searching = false;
-  for (const id of ["search", "region", "publisher", "coverage", "language", "subject"]) $(id).value = "";
+  for (const id of ["search", "region", "publisher", "coverage", "subject"]) $(id).value = "";
+  $("language").value = DEFAULT_LANGUAGE;
   $("kind").value = "all";
   $("sort").value = "latest";
   reflectFilters();
@@ -2161,7 +2168,10 @@ $("brief-from-view").addEventListener("click", () => {
   renderDigestSources();
   const query = $("search").value.trim();
   if (query) $("focus").value = query;
-  if (source || query || $("language").value || $("coverage").value) $("coverage-options").open = true;
+  const custom = Boolean(source || query || $("coverage").value);
+  if (custom) $("coverage-options").open = true;
+  if (custom || $("region").value || $("subject").value || $("language").value !== DEFAULT_LANGUAGE ||
+      $("digest-window").value !== "24") $("more-options").open = true;
   openBuilder();
 });
 $("show-updates").addEventListener("click", async () => {
@@ -2573,8 +2583,7 @@ async function composeBrief(body, isWorld) {
     button.removeAttribute("aria-busy");
   }
 }
-$("digest-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
+function personalBriefBody() {
   const body = {
     edition: "personal",
     name: $("reader-name").value.trim() || "Reader",
@@ -2596,11 +2605,58 @@ $("digest-form").addEventListener("submit", async (event) => {
       true,
     );
     $("article-count").focus();
-    return;
+    return null;
   }
+  return body;
+}
+$("digest-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const body = personalBriefBody();
+  if (!body) return;
   const brief = await composeBrief(body, false);
   if (brief) focusPreview();
 });
+// The email box sits at the top of the panel: one click prepares the brief and starts inbox verification.
+function syncBuilderEmail() {
+  $("preview-email").value = $("builder-email").value.trim();
+  $("preview-subscribe").checked = $("builder-subscribe").checked;
+}
+$("builder-email").addEventListener("input", syncBuilderEmail);
+$("builder-subscribe").addEventListener("change", syncBuilderEmail);
+$("preview-email").addEventListener("input", () => { $("builder-email").value = $("preview-email").value; });
+$("preview-subscribe").addEventListener("change", () => { $("builder-subscribe").checked = $("preview-subscribe").checked; });
+syncBuilderEmail();
+$("builder-send").addEventListener("click", async (event) => {
+  const field = $("builder-email");
+  const email = field.value.trim();
+  if (!email || !field.checkValidity()) {
+    status("digest-status", email ? "Enter a valid email address." : "Enter your email address first.", true);
+    field.focus();
+    return;
+  }
+  const body = personalBriefBody();
+  if (!body) return;
+  const trigger = event.currentTarget;
+  const brief = await composeBrief(body, false);
+  if (!brief) return;
+  syncBuilderEmail();
+  await beginDelivery({
+    kind: "email",
+    email,
+    subscribe: $("builder-subscribe").checked,
+    statusId: "digest-status",
+    preview: brief,
+    trigger,
+  });
+});
+$("delivery-developer").addEventListener("click", () => {
+  $("delivery-developer").hidden = true;
+  $("delivery-email").closest(".delivery-tabs").hidden = false;
+  $("delivery-webhook").click();
+  $("webhook-url").focus();
+});
+// The owner shortcut is for the site owner only: it appears with ?owner=1 in the address.
+$("delivery-owner").hidden = !new URLSearchParams(location.search).has("owner");
 function composeWorldBrief() {
   return composeBrief(
     {
@@ -2707,7 +2763,7 @@ let captchaLoader;
 let mailVerification;
 let mailBusy = false;
 let mailOpener;
-const deliveryButtons = ["send", "webhook-send", "delivery-owner"];
+const deliveryButtons = ["send", "webhook-send", "delivery-owner", "builder-send"];
 function toggleDeliveryButtons(disabled) {
   for (const id of deliveryButtons) $(id).disabled = disabled;
 }
@@ -3075,7 +3131,7 @@ initSavedViews($("saved-views"), {
     $("sidebar-save-view").textContent = views.length ? "+ Save current view" : "+ Create a monitoring view";
   },
   readView() {
-    return new URLSearchParams(Object.entries(readingFilters()).filter(([, value]) => value && value !== "all"));
+    return new URLSearchParams(Object.entries(readingFilters()).filter(([key, value]) => value && (value !== "all" || key === "language")));
   },
   applyView(params) {
     clearTimeout(searchTimer);

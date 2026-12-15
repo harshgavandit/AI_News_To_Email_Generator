@@ -12,7 +12,7 @@ from app.coverage import public_article
 from app.intelligence import story_identity
 from app.launch_store import articles
 from app.news_signals import MATERIAL_TERMS, impact_score, news_score
-from app.sources import BY_ID
+from app.sources import BY_ID, ENGLISH_SOURCE_IDS
 from app.story_coverage import coverage_match, headline
 
 MAX_WINDOW = timedelta(days=7)
@@ -21,7 +21,7 @@ EVIDENCE_LIMIT = 8
 CANDIDATE_LIMIT = 160
 ELIGIBLE_SOURCES = tuple(source.id for source in BY_ID.values() if source.coverage in {
     "advisory", "journal", "preprint", "publisher", "release", "reporting", "status",
-})
+} and source.id in ENGLISH_SOURCE_IDS)
 NOTICE = "Stories are ordered by publication time. Some publishers may not have posted their latest updates yet."
 
 
