@@ -347,7 +347,7 @@ async function loadHeadlines() {
       const title = node("h2", "", lead.title);
       title.dir = "auto";
       edition.replaceChildren(node("span", "edition-coverage-label", "Developing story"), title,
-        coverageAction(lead, "edition-coverage-button", `Compare ${lead.sources.length} sources`));
+        coverageAction(lead, "edition-coverage-button", `See how ${lead.sources.length} outlets covered it`));
       edition.setAttribute("aria-busy", "false");
     } else {
       showEditionFallback(edition);
@@ -362,7 +362,7 @@ async function loadHeadlines() {
       search.setAttribute("aria-label", `Browse coverage: ${story.title}`);
       search.href = `/?${new URLSearchParams({ q: story.query, window: "7d", sort: "relevance" })}#reading-room`;
       const actions = node("div", "coverage-actions");
-      actions.append(coverageAction(story, "button secondary", `Compare ${story.sources.length} sources`), search);
+      actions.append(coverageAction(story, "button secondary", `See how ${story.sources.length} outlets covered it`), search);
       feature.append(meta, node("h3", "", story.title), node("p", "", story.summary), actions);
       container.append(feature);
     }
@@ -1157,7 +1157,7 @@ function renderStories() {
     save.setAttribute("aria-label", `${isBookmarked ? "Remove saved story" : "Save story"}: ${article.title}`);
     save.title = isBookmarked ? "Remove from saved stories" : "Save in this browser";
     save.addEventListener("click", () => toggleSaved(article));
-    pin.title = "Include in your next brief";
+    pin.title = "Add this story to your email (up to 10)";
 
     const dossierBtn = node("button", "card-dossier-btn", "Details");
     dossierBtn.type = "button";
@@ -1312,7 +1312,7 @@ function togglePin(article) {
   renderPins();
   const restorePinFocus = document.activeElement?.dataset.pinId === id;
   renderStories();
-  status("story-action-status", state.pins.has(id) ? `Story pinned. ${state.pins.size} in this brief.` : `Story unpinned. ${state.pins.size} in this brief.`);
+  status("story-action-status", state.pins.has(id) ? `Story pinned for your email. ${state.pins.size} of 10.` : `Story unpinned. ${state.pins.size} of 10 pinned.`);
   if (restorePinFocus) $("stories").querySelector(`[data-pin-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
 function renderPins() {
@@ -1321,7 +1321,7 @@ function renderPins() {
   $("mobile-pin-count").textContent = `${count} pinned`;
   $("mobile-builder").hidden = !count;
   $("pinned-bar-count").textContent =
-    `${count} ${count === 1 ? "story" : "stories"} pinned`;
+    `${count} of 10 ${count === 1 ? "story" : "stories"} pinned for your email`;
   $("pinned-bar").hidden = !count;
   $("clear-pins").hidden = !count;
   $("selected-stories").replaceChildren();
@@ -1863,7 +1863,7 @@ async function loadHomeCatchup() {
   browse.hidden = true;
   const since = lastCatchup || Date.parse(readingVisit.previousVisit);
   if (!since) {
-    status("home-catchup-status", "Read today’s briefing to start tracking new developments in this browser.");
+    status("home-catchup-status", "Next time you visit, this shows what changed since now. For today, start with the daily briefing.");
     browse.hidden = false;
     return;
   }
@@ -3542,7 +3542,7 @@ function syncDossierActions() {
   const isSaved = saved.has(String(dossier.article.id));
   $("dossier-pin-btn").setAttribute("aria-pressed", String(isPinned));
   $("dossier-save-btn").setAttribute("aria-pressed", String(isSaved));
-  $("dossier-pin-btn").textContent = isPinned ? "Pinned" : "Pin to brief";
+  $("dossier-pin-btn").textContent = isPinned ? "Pinned" : "Pin to my email";
   $("dossier-save-btn").textContent = isSaved ? "Saved" : "Save story";
   syncDossierAudio();
 }
@@ -3673,7 +3673,7 @@ $("dossier-coverage-brief").addEventListener("click", () => {
   renderStories();
   $("dossier-drawer").close();
   openBuilder("build", $("nav-builder"));
-  status("pin-status", `${state.pins.size} stories pinned to your brief.`);
+  status("pin-status", `${state.pins.size} stories pinned for your email.`);
 });
 $("dossier-pin-btn").addEventListener("click", () => {
   if (!state.pins.has(String(dossier.article.id)) && state.pins.size >= 10) {

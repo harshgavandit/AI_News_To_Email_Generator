@@ -44,7 +44,7 @@
     <!-- The first data requests start here, in parallel with the script (docs/VERCEL-CPU-BUDGET.md). -->
     <link rel="preload" href="/api/home/overview" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="/api/news?hours=24&amp;source=all&amp;topic=all&amp;region=&amp;publisher=&amp;q=&amp;kind=all&amp;sort=latest&amp;limit=12&amp;catalog=0" as="fetch" crossorigin="anonymous" />
-    <script type="module" src="/bundles/home.js?v=b3c0a1710dcc"></script>
+    <script type="module" src="/bundles/home.js?v=81264838bb07"></script>
   <script defer src="/system.js"></script>
   <script defer src="/ambient.js"></script>
 </head>
@@ -92,14 +92,16 @@
         <details class="sidebar-more">
         <summary>More from Informa</summary>
         <div class="sidebar-section">
-          <a class="sidebar-secondary" href="/inbox.html">Inbox</a>
+          <a class="sidebar-secondary" href="/ask.html">Ask Informa</a>
+          <a class="sidebar-secondary" href="/inbox.html">Inbox: your alerts and follows</a>
           <a class="sidebar-secondary" href="/research.html">Research Desk</a>
           <a class="sidebar-secondary" href="/trackers.html">Trackers</a>
           <a class="sidebar-secondary" href="/recap.html">This week in tech</a>
-          <a class="sidebar-secondary" href="/technologies">Technology trackers</a>
+          <a class="sidebar-secondary" href="/technologies">Technology pages</a>
           <a class="sidebar-secondary" href="/curiosity.html#curiosity-media">Podcasts &amp; videos</a>
           <a class="sidebar-secondary" href="/explore.html">Explore technology coverage</a>
           <a class="sidebar-secondary" href="/projects.html">Research projects</a>
+          <a class="sidebar-secondary" href="/connect.html">Use Informa in your AI assistant</a>
           <h2>Explore topics</h2>
           <div id="sidebar-topics" class="workspace-links" role="group" aria-label="Explore topics"></div>
         </div>
@@ -110,7 +112,7 @@
         </div>
         </details>
         <div class="sidebar-footer">
-          <a href="/sources.html">Source directory</a>
+          <a href="/sources.html">Sources</a>
           <a href="/feeds.html">RSS feeds</a>
           <a href="/contribute.html">For authors</a>
           <a href="/privacy.html">Privacy &amp; controls</a>
@@ -168,7 +170,7 @@
         >
           <div class="section-top">
             <h2 id="reading-title" tabindex="-1">Reading Room</h2>
-            <button type="button" class="text-button" data-feedback-open data-feedback-kind="coverage">Missing coverage?</button>
+            <button type="button" class="text-button" data-feedback-open data-feedback-kind="coverage">Suggest a source</button>
             <div class="source-health">
               <button
                 id="source-health-button"
@@ -271,7 +273,7 @@
             <div class="briefing-overview">
               <p id="home-catchup-status" role="status"></p>
               <div class="briefing-actions">
-                <button type="button" id="home-catchup-mark" class="text-button" hidden>Mark these seen</button>
+                <button type="button" id="home-catchup-mark" class="text-button" hidden>Hide stories I’ve seen</button>
                 <button type="button" id="home-catchup-browse" class="button secondary" hidden>Browse all stories</button>
                 <a href="/research.html#radar-title" class="text-button">Edit interests</a>
               </div>
@@ -758,7 +760,7 @@
       <aside class="intelligence-rail" aria-label="Intelligence and daily delivery">
       <div class="rail-updates" role="region" aria-label="Current coverage" tabindex="0">
       <section id="priority-signals" class="priority-signals" aria-labelledby="signals-title" hidden>
-        <h2 id="signals-title">Priority signals</h2>
+        <h2 id="signals-title">Most important now</h2>
         <p class="muted">Material developments from the last 24 hours</p>
         <div id="signals-content"></div>
         <p class="signal-notice">Selected from publisher headlines and excerpts. Open each source to assess its evidence.</p>
@@ -892,11 +894,11 @@
       <nav class="footer-nav" aria-label="Footer">
         <a href="#reading-room">Reading Room</a>
         <a href="/curiosity.html">Curiosity Cards</a>
-        <a href="/sources.html">Source Directory</a><a href="/feeds.html">RSS feeds</a>
-        <a href="#composer">Brief Builder</a>
+        <a href="/sources.html">Sources</a><a href="/feeds.html">RSS feeds</a>
+        <a href="#composer">Email me the news</a>
         <a href="https://github.com/harshgavandit/AI_News_To_Email_Generator" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         <a href="/about.html">About</a>
-        <a href="/technologies">Technology trackers</a>
+        <a href="/technologies">Technology pages</a>
         <a href="/privacy.html">Privacy &amp; controls</a>
         <a href="/trust.html">Source standards</a><a href="/trackers.html">Trackers</a><a href="/recap.html">Weekly recap</a>
         <a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a>

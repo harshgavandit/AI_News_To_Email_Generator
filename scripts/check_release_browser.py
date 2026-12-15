@@ -163,7 +163,7 @@ def exercise_homepage_stability(browser: Browser, url: str) -> None:
                 route.fulfill(response=response, json=data)
             else:
                 route.continue_()
-        expect(page.locator("#edition-coverage")).to_contain_text("Compare 2 sources")
+        expect(page.locator("#edition-coverage")).to_contain_text("See how 2 outlets covered it")
         expect(page.locator("#deck-wire a").first).to_be_visible()
         expect(page.locator("#priority-signals button").first).to_be_visible()
         assert paths.count(f"{url}/api/home/overview") == 1
@@ -470,7 +470,7 @@ def main() -> None:
                             "localStorage.setItem('informa-catchup-checkpoint', String(Date.now() - 3600000))"
                         )
                         expect(page.locator("#edition-coverage")).to_contain_text(
-                            "Compare 2 sources"
+                            "See how 2 outlets covered it"
                         )
                         rail_copies = page.locator(
                             "#headlines-content, #signals-content"
@@ -479,7 +479,7 @@ def main() -> None:
                         exercise_live_news(page)
                         exercise_install_button(page)
                         exercise_mobile_reading(page)
-                        page.get_by_role("button", name="Missing coverage?").click()
+                        page.get_by_role("button", name="Suggest a source").click()
                         expect(
                             page.get_by_role("radio", name="Missing story or source")
                         ).to_be_checked()
