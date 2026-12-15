@@ -29,6 +29,53 @@ export function deckStatus({ stories, publishers, regions } = {}) {
   return `${format.format(stories)} stories${from}${across} in the last 24 hours.`;
 }
 
+// Counts the numbers in a sentence up from zero, once, then leaves the final text in place.
+// `latest` can supply newer text that arrived during the count; it is shown when the count ends.
+export function rollUpNumbers(element, text, { duration = 1100, view = window, latest = () => text } = {}) {
+  const parts = text.split(/(\d[\d,]*)/);
+  // Counts roll; a time span such as "24 hours" stays as it is.
+  const targets = parts.map((part, index) =>
+    index % 2 && !/^\s*(hour|day|min)/.test(parts[index + 1] || "") ? Number(part.replace(/,/g, "")) : null);
+  if (!targets.some((value) => value > 0) || !view.requestAnimationFrame) {
+    element.textContent = text;
+    return () => {};
+  }
+  let stopped = false;
+  const format = new Intl.NumberFormat("en");
+  const start = view.performance.now();
+  const step = (now) => {
+    if (stopped) return;
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
+    const k = 1 - Math.pow(1 - t, 3);
+    element.textContent = t >= 1 ? latest() : parts.map((part, index) =>
+      targets[index] === null ? part : format.format(Math.round(targets[index] * k))).join("");
+    if (t < 1) view.requestAnimationFrame(step);
+  };
+  view.requestAnimationFrame(step);
+  return () => { stopped = true; };
+}
+
+// A soft light follows the pointer across the dark front-page panel (mouse and trackpad only).
+export function mountDeckSpotlight(deck, view = window) {
+  if (!deck || !view.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
+  let frame = 0;
+  let point = null;
+  const paint = () => {
+    frame = 0;
+    if (!point) return;
+    deck.style.setProperty("--spot-x", `${point.x}px`);
+    deck.style.setProperty("--spot-y", `${point.y}px`);
+  };
+  deck.addEventListener("pointermove", (event) => {
+    if (view.informaMotion && !view.informaMotion.allowed()) return;
+    const box = deck.getBoundingClientRect();
+    point = { x: event.clientX - box.left, y: event.clientY - box.top };
+    deck.classList.add("is-spotlit");
+    frame ||= view.requestAnimationFrame(paint);
+  });
+  deck.addEventListener("pointerleave", () => deck.classList.remove("is-spotlit"));
+}
+
 export function pickWireStories(articles) {
   const seenLinks = new Set();
   const seenPublishers = new Set();
@@ -125,10 +172,27 @@ export function mountCommandDeck(doc = document) {
   syncMotion();
   const status = doc.getElementById("deck-status");
   const counts = { stories: NaN, publishers: NaN, regions: NaN };
+  let rolled = false;
+  let rolling = false;
+  let current = "";
   const render = () => {
     if (!status) return;
-    status.textContent = deckStatus(counts);
+    const text = deckStatus(counts);
+    current = text;
+    if (rolling) return;
+    // The first real count rolls up from zero; later updates (like the region count) just replace it.
+    const reduce = view.matchMedia?.("(prefers-reduced-motion: reduce)").matches || (motion && !motion.allowed());
+    if (!rolled && text && !reduce) {
+      rolled = true;
+      rolling = true;
+      rollUpNumbers(status, text, { view, latest: () => current });
+      view.setTimeout(() => { rolling = false; }, 1200);
+      return;
+    }
+    if (text) rolled = true;
+    status.textContent = text;
   };
+  mountDeckSpotlight(deck, view);
 
   const select = doc.getElementById("region");
   const readRegions = () => {

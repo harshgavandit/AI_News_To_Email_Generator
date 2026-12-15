@@ -733,3 +733,17 @@
 .dossier-highlights[open] > summary {
   margin-bottom: 0.5rem;
 }
+
+/* Stories published since the last visit: a "New" tag, and a one-time glow when first seen (app.js). */
+.story-new-tag {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, #38bdf8 16%, transparent); color: var(--green); font-size: 13px; font-weight: 650;
+}
+#stories .story.story-glow { animation: story-new-glow 1800ms ease-out 1; }
+@keyframes story-new-glow {
+  0% { box-shadow: 0 0 0 0 rgb(56 189 248 / 0); }
+  25% { box-shadow: 0 0 0 3px rgb(56 189 248 / 0.45), 0 0 28px rgb(56 189 248 / 0.35); }
+  100% { box-shadow: 0 0 0 0 rgb(56 189 248 / 0); }
+}
+@media (prefers-reduced-motion: reduce) { #stories .story.story-glow { animation: none; } }
+html[data-motion="off"] #stories .story.story-glow { animation: none; }

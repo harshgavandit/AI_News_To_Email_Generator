@@ -204,3 +204,13 @@
   .deck-live { display: none !important; }
   .story, .priority-signals, .curiosity-card { animation: none !important; opacity: 1 !important; translate: none !important; rotate: none !important; scale: none !important; }
 }
+
+/* A soft light follows the pointer across the front-page panel (command-center.js sets --spot-x/--spot-y). */
+.command-deck::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(460px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(125 200 255 / 0.16), rgb(125 200 255 / 0.05) 40%, transparent 70%);
+  transition: opacity 360ms ease;
+}
+.command-deck.is-spotlit::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .command-deck::after { display: none; } }
+html[data-motion="off"] .command-deck::after { display: none; }
