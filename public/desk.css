@@ -300,7 +300,7 @@ body.sheet-open { overflow: hidden; }
 @media (max-width: 350px) {
   .site-header .topbar:has(.install-app:not([hidden])) .site-tools { gap: 3px; }
   .topbar:has(.install-app:not([hidden])) .theme-select { width: 54px; }
-  .topbar:has(.install-app:not([hidden])) #nav-builder { padding-inline: 7px; }
+  .topbar:has(.install-app:not([hidden])) #nav-builder { padding-inline: 5px; }
   .site-tools .install-app { padding-inline: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
