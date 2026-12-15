@@ -34,6 +34,29 @@ def display_tag(tag, spellings=None):
         return best
     return " ".join(word.upper() if word in ACRONYMS else word[:1].upper() + word[1:] for word in best.split())
 
+# First-party and primary sources: company newsrooms, security advisories, release notes, status pages and research.
+OFFICIAL_COVERAGE = frozenset({"publisher", "advisory", "release", "status", "journal", "preprint"})
+
+
+def provenance(matching):
+    """Who reported a trend: official and primary sources, independent newsrooms, and everything else."""
+    families = {"official": set(), "reporting": set(), "other": set()}
+    official_labels = Counter()
+    for article in matching:
+        source = BY_ID.get(article.get("source_id"))
+        family = publisher_family(article)
+        if not family:
+            continue
+        coverage = source.coverage if source else ""
+        kind = "official" if coverage in OFFICIAL_COVERAGE else "reporting" if coverage == "reporting" else "other"
+        families[kind].add(family)
+        if kind == "official":
+            official_labels[source.label] += 1
+    return {"official_source_count": len(families["official"]), "reporting_source_count": len(families["reporting"]),
+            "other_source_count": len(families["other"]),
+            "official_publishers": [label for label, _ in official_labels.most_common(3)]}
+
+
 def publisher_family(article):
     source = BY_ID.get(article.get("source_id"))
     return source.publisher_family if source else article.get("source") or article.get("source_id")
@@ -122,6 +145,7 @@ def extract_trending(articles, *, hours=48, limit=10):
                 "source_count": len({publisher_family(a) for a in matching}),
                 "basis": "recent_mentions",
                 **momentum(matching),
+                **provenance(matching),
             })
 
     advisory_mentions = defaultdict(list)
@@ -134,7 +158,7 @@ def extract_trending(articles, *, hours=48, limit=10):
             continue
         results.append({"tag": identifier, "category": "security", "count": len(mentions),
                         "query": search_text(identifier), "source_count": len(publishers), "basis": "shared_advisory",
-                        **momentum(mentions)})
+                        **momentum(mentions), **provenance(mentions)})
 
     observed = defaultdict(list)
     spellings = defaultdict(Counter)
@@ -153,7 +177,8 @@ def extract_trending(articles, *, hours=48, limit=10):
         if len(publishers) >= 3:
             category = Counter(topic_for(article) for article in mentions).most_common(1)[0][0]
             results.append({"tag": display_tag(tag, spellings[tag]), "category": category, "count": len(mentions), "query": tag,
-                            "source_count": len(publishers), "basis": "publisher_tags", **momentum(mentions)})
+                            "source_count": len(publishers), "basis": "publisher_tags", **momentum(mentions),
+                            **provenance(mentions)})
 
     results.sort(key=lambda row: (row["momentum"] != "rising", -row["source_count"], -row["count"], row["query"]))
     return {

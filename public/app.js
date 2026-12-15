@@ -2190,13 +2190,29 @@ async function loadTrending({ refresh = false } = {}) {
     const container = $("trending-chips");
     container.replaceChildren();
     for (const item of items) {
-      const chip = node("button", "trending-chip", item.tag);
+      const chip = node("button", "trending-chip");
       chip.type = "button";
       chip.dataset.query = item.query || item.tag;
       chip.dataset.topic = item.category || "";
       chip.setAttribute("aria-pressed", String($("search").value.toLowerCase() === (item.query || item.tag).toLowerCase()));
-      const countSpan = node("span", "trending-count", String(item.count));
-      chip.append(countSpan);
+      // Show where the coverage comes from: official sites first, then independent newsrooms.
+      const official = Number(item.official_source_count) || 0;
+      const outlets = Number(item.source_count) || 0;
+      const officialNames = (item.official_publishers || []).slice(0, 2);
+      const name = node("span", "trending-name", item.tag);
+      if (item.momentum === "rising") name.append(node("span", "trending-rising", "Rising"));
+      const meta = node("span", "trending-meta");
+      if (official) meta.append(node("span", "official-mark", `${official} official`));
+      if (outlets) meta.append(node("span", "", `${outlets} ${outlets === 1 ? "publisher" : "publishers"}`));
+      meta.append(node("span", "", `${item.count} ${item.count === 1 ? "story" : "stories"}`));
+      const text = node("span", "trending-text");
+      text.append(name, meta);
+      if (officialNames.length) text.append(node("span", "trending-official-names", `From ${officialNames.join(" and ")}`));
+      chip.append(text);
+      chip.setAttribute("aria-label", `${item.tag}: ${item.count} ${item.count === 1 ? "story" : "stories"} from ${outlets} ${outlets === 1 ? "publisher" : "publishers"}` +
+        (official ? `, including ${official} official ${official === 1 ? "source" : "sources"}${officialNames.length ? ` such as ${officialNames.join(" and ")}` : ""}` : "") +
+        ". Show these stories.");
+      chip.title = official ? "Includes reports published on official sites" : "Reported by independent publishers";
       chip.addEventListener("click", () => {
         const query = item.query || item.tag;
         const isActive = $("search").value.toLowerCase() === query.toLowerCase();
@@ -2211,8 +2227,9 @@ async function loadTrending({ refresh = false } = {}) {
           chip.setAttribute("aria-pressed", "true");
         }
         state.searching = Boolean($("search").value.trim());
-        if (state.view === "saved") $("view-feed").click();
-        loadNews();
+        if (state.view !== "feed") $("view-feed").click();
+        // Show the matching stories in the Reading Room once they load.
+        Promise.resolve(loadNews()).finally(() => $("reading-room")?.scrollIntoView({ block: "start" }));
       });
       container.append(chip);
     }
