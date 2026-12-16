@@ -534,9 +534,14 @@ def send(body: SendBody, request: Request):
     if body.email is not None:
         if normalize(body.email) != recipient:
             raise HTTPException(422, "Email address does not match your verified inbox.")
+    schedule = None
     if body.subscribe:
-        if not body.timezone or body.timezone not in zoneinfo.available_timezones():
+        from app.mail_schedule import canonical_mail_timezone, next_morning
+
+        timezone_str = canonical_mail_timezone(body.timezone or "")
+        if timezone_str not in zoneinfo.available_timezones():
             raise HTTPException(422, "Provide a valid IANA timezone to enable scheduled delivery.")
+        schedule = (timezone_str, next_morning(timezone_str))
     payload = store.get_preview(body.preview_id)
     if not payload:
         raise HTTPException(404, "This preview expired. Generate a new brief.")
@@ -557,9 +562,8 @@ def send(body: SendBody, request: Request):
         raise limited("This inbox or IP address has reached its hourly or daily sending limit. Please wait a bit before requesting another brief.")
     if accepted:
         res = {"status": "accepted", "message": "Your brief was accepted for delivery."}
-        if body.subscribe:
-            from app.mail_schedule import next_morning
-            store.subscribe(mailbox, recipient, body.timezone, next_morning(body.timezone))
+        if schedule is not None:
+            store.subscribe(mailbox, recipient, *schedule)
             res["subscribed"] = True
         return res
     if state != "new":
@@ -581,9 +585,8 @@ def send(body: SendBody, request: Request):
         raise HTTPException(502, "Delivery could not be confirmed. Check your inbox before trying another brief.") from None
     store.record_delivery(identity, provider_id)
     res = {"status": "accepted", "message": "Your brief was accepted for delivery."}
-    if body.subscribe:
-        from app.mail_schedule import next_morning
-        store.subscribe(mailbox, recipient, body.timezone, next_morning(body.timezone))
+    if schedule is not None:
+        store.subscribe(mailbox, recipient, *schedule)
         res["subscribed"] = True
     return res
 
