@@ -47,6 +47,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "requests" },
     { name = "sqlalchemy" },
+    { name = "tzdata" },
     { name = "uvicorn" },
     { name = "youtube-transcript-api" },
 ]
@@ -86,6 +87,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.1" },
     { name = "requests", specifier = ">=2.32.5" },
     { name = "sqlalchemy", specifier = ">=2.0.44" },
+    { name = "tzdata", specifier = ">=2026.2" },
     { name = "uvicorn", specifier = ">=0.34,<1" },
     { name = "youtube-transcript-api", specifier = ">=1.2.3" },
 ]

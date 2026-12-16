@@ -16,9 +16,14 @@ from app.web_digest import markdown_text, public_site, safe_email_html, safe_hre
 logger = logging.getLogger(__name__)
 
 
+def canonical_mail_timezone(timezone_str: str) -> str:
+    """Keep legacy browser time zones working on runners without their aliases."""
+    return "Asia/Kolkata" if timezone_str == "Asia/Calcutta" else timezone_str
+
+
 def next_morning(timezone_str: str, dt: datetime | None = None) -> float:
     """Calculate the UTC timestamp for 8:00 AM in the given local timezone."""
-    tz = zoneinfo.ZoneInfo(timezone_str)
+    tz = UTC if timezone_str == "UTC" else zoneinfo.ZoneInfo(canonical_mail_timezone(timezone_str))
     if dt is None:
         dt = datetime.now(UTC)
     elif dt.tzinfo is None:
@@ -34,6 +39,18 @@ def next_morning(timezone_str: str, dt: datetime | None = None) -> float:
     next_day = local_dt.date() + timedelta(days=1)
     next_eight = datetime(next_day.year, next_day.month, next_day.day, 8, 0, 0, tzinfo=tz)
     return next_eight.astimezone(UTC).timestamp()
+
+
+def next_subscription_morning(timezone_str: str, moment: datetime) -> tuple[str, float]:
+    """Resolve a saved zone and advance a due subscription to its next morning."""
+    timezone_str = canonical_mail_timezone(timezone_str)
+    try:
+        return timezone_str, next_morning(timezone_str, moment)
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        logger.warning("morning_mail_timezone_fallback timezone=UTC")
+        # This brief is already due. Avoid a second send at 8 a.m. UTC today.
+        tomorrow = moment.astimezone(UTC).date() + timedelta(days=1)
+        return "UTC", datetime(tomorrow.year, tomorrow.month, tomorrow.day, 8, tzinfo=UTC).timestamp()
 
 
 def unsubscribe_token_for(mailbox: str) -> str:
@@ -221,7 +238,7 @@ def weekly_postmortem_for(moment=None, timezone_str=None):
     from app.curiosity import postmortem_of_the_week
     moment = moment or datetime.now(UTC)
     try:
-        local = moment.astimezone(zoneinfo.ZoneInfo(timezone_str or "UTC"))
+        local = moment.astimezone(zoneinfo.ZoneInfo(canonical_mail_timezone(timezone_str or "UTC")))
     except (zoneinfo.ZoneInfoNotFoundError, ValueError):
         local = moment.astimezone(UTC)
     if local.weekday() != 0:
@@ -238,7 +255,7 @@ def weekly_recap_for(store, moment=None, timezone_str=None):
     from app import weekly_recap
     moment = moment or datetime.now(UTC)
     try:
-        local = moment.astimezone(zoneinfo.ZoneInfo(timezone_str or "UTC"))
+        local = moment.astimezone(zoneinfo.ZoneInfo(canonical_mail_timezone(timezone_str or "UTC")))
     except (zoneinfo.ZoneInfoNotFoundError, ValueError):
         local = moment.astimezone(UTC)
     if local.weekday() != 0:
@@ -344,8 +361,7 @@ def run_due_subscriptions(generate_fn):
             continue
 
         email = sub["email"]
-        tz_str = sub["timezone"]
-        next_run = next_morning(tz_str, datetime.now(UTC))
+        tz_str, next_run = next_subscription_morning(sub["timezone"], datetime.now(UTC))
         unsub_url = build_unsubscribe_url(mailbox)
 
         ident = public_mail.digest_key(f"daily:{mailbox}:{sub['next_run']}")

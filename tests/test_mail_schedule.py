@@ -157,7 +157,7 @@ def test_subscription_requires_explicit_opt_in_and_timezone(mail):
     assert store.subscription(mailbox) is None
     assert client.post('/api/mail/send', json=dict(payload, subscribe=True)).status_code == 422
     assert client.post('/api/mail/send', json=dict(payload, subscribe=True, timezone='Mars/Base')).status_code == 422
-    response = client.post('/api/mail/send', json=dict(payload, subscribe=True, timezone='Asia/Kolkata'))
+    response = client.post('/api/mail/send', json=dict(payload, subscribe=True, timezone='Asia/Calcutta'))
     assert response.status_code == 200
     assert response.json()['subscribed'] is True
     subscription = store.subscription(mailbox)
@@ -170,6 +170,68 @@ def test_morning_schedule_uses_local_eight_and_dst():
     # New York switches to daylight time on March 8, 2026.
     assert next_morning('America/New_York', datetime(2026, 3, 7, 14, tzinfo=UTC)) == datetime(2026, 3, 8, 12, tzinfo=UTC).timestamp()
     assert next_morning('Asia/Kolkata', datetime(2026, 11, 14, 1, tzinfo=UTC)) == datetime(2026, 11, 14, 2, 30, tzinfo=UTC).timestamp()
+
+
+@pytest.mark.parametrize("batch", [False, True], ids=["individual", "batch"])
+def test_saved_timezone_errors_do_not_interrupt_morning_delivery(mail, monkeypatch, caplog, batch):
+    import zoneinfo
+
+    import httpx
+
+    from app import mail_batches, mail_schedule
+
+    store, _, inbox = mail
+    moment = datetime(2026, 12, 16, 3, tzinfo=UTC)
+    monkeypatch.setattr(mail_schedule.time, "time", lambda: moment.timestamp())
+    monkeypatch.setattr(public_mail, "day", lambda: moment.date().isoformat())
+    monkeypatch.setattr(mail_schedule, "get_store", lambda: store)
+    monkeypatch.delenv("RESEND_API_KEY", raising=False)
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return moment.astimezone(tz)
+
+    monkeypatch.setattr(mail_schedule, "datetime", FrozenDateTime)
+    original_zoneinfo = zoneinfo.ZoneInfo
+
+    def without_calcutta_alias(key):
+        if key == "Asia/Calcutta":
+            raise zoneinfo.ZoneInfoNotFoundError(key)
+        return original_zoneinfo(key)
+
+    monkeypatch.setattr(zoneinfo, "ZoneInfo", without_calcutta_alias)
+    subscriptions = [
+        ("invalid", "Mars/Base", datetime(2026, 12, 17, 8, tzinfo=UTC)),
+        ("legacy", "Asia/Calcutta", datetime(2026, 12, 17, 2, 30, tzinfo=UTC)),
+        ("valid", "Europe/Paris", datetime(2026, 12, 16, 7, tzinfo=UTC)),
+    ]
+    for index, (mailbox, zone, _) in enumerate(subscriptions):
+        store.subscribe(mailbox, f"{mailbox}@example.org", zone, moment.timestamp() - 60 + index)
+
+    if batch:
+        monkeypatch.setenv("RESEND_API_KEY", "fake")
+        monkeypatch.setenv("MAIL_FROM", "brief@example.org")
+
+        def post(url, *, json, **kwargs):
+            inbox.extend({"recipient": message["to"][0]} for message in json)
+            return httpx.Response(200, json={"data": [{"id": f"accepted-{i}"} for i in range(len(json))]})
+
+        monkeypatch.setattr(mail_batches.httpx, "post", post)
+
+    def brief():
+        return {"markdown": "Daily", "html": "<p>Daily</p>"}
+
+    result = mail_schedule.run_due_subscriptions(brief)
+    assert result["sent"] == 3 and result["unconfirmed"] == 0
+    assert [message["recipient"] for message in inbox] == [f"{mailbox}@example.org" for mailbox, _, _ in subscriptions]
+    for mailbox, _, next_run in subscriptions:
+        saved = store.subscription(mailbox)
+        assert saved["next_run"] == next_run.timestamp()
+        assert saved["claimed"] == 0
+    assert "morning_mail_timezone_fallback timezone=UTC" in caplog.text
+    assert "Mars/Base" not in caplog.text and "invalid@example.org" not in caplog.text
+    assert mail_schedule.run_due_subscriptions(brief)["sent"] == 0
 
 
 def test_scheduler_claim_is_atomic_and_unsubscribe_stops_future_deliveries(mail, monkeypatch):

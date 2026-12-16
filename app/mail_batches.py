@@ -70,7 +70,7 @@ def dispatch_batch(store, row):
 
 
 def run_batch_worker(store, generate_fn, *, maximum=MAX_BATCHES_PER_TICK):
-    from app.mail_schedule import (morning_curiosity, next_morning, with_unsubscribe,
+    from app.mail_schedule import (morning_curiosity, next_subscription_morning, with_unsubscribe,
                                    build_unsubscribe_url, log_morning_mail_skips, morning_event_loader,
                                    personalized_morning_brief)
 
@@ -101,13 +101,13 @@ def run_batch_worker(store, generate_fn, *, maximum=MAX_BATCHES_PER_TICK):
                 def message_for(subscription):
                     url = build_unsubscribe_url(subscription["mailbox"])
                     content, reason = personalized_morning_brief(store, subscription["mailbox"], brief, load_events)
-                    next_run = next_morning(subscription["timezone"], moment)
+                    timezone_str, next_run = next_subscription_morning(subscription["timezone"], moment)
                     if content is None:
                         skipped[reason or "brief_unavailable"] += 1
                         return None, next_run
                     history = content.get("_catchup")
                     content = with_unsubscribe(content, url, scheduled=True)
-                    content = morning_curiosity(store, subscription["mailbox"], content, moment, subscription["timezone"])
+                    content = morning_curiosity(store, subscription["mailbox"], content, moment, timezone_str)
                     message = {"from": sender, "to": [subscription["email"]], "subject": DAILY_SUBJECT,
                             "text": content["markdown"], "html": content["html"], "headers": {
                                 "List-Unsubscribe": f"<{url}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",

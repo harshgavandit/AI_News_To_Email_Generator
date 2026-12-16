@@ -198,6 +198,11 @@ Vercel builds the latest commit and serves pages and API requests. It starts no 
 | Due morning briefs, watches and alerts, optional semantic index, device alerts | `7 *` (hourly) | `scripts.run_site_jobs hourly` |
 | Weekly recap | `47 0` (06:17 IST) | `scripts.run_site_jobs recap` |
 
+Morning briefs follow the reader's saved time zone for 8 a.m. delivery. The scheduler treats the legacy
+`Asia/Calcutta` name as `Asia/Kolkata`. If an existing subscription's zone cannot be resolved, the scheduler
+uses 8 a.m. UTC the following day and records `morning_mail_timezone_fallback` without logging the reader
+or the saved value. New subscriptions require a valid IANA time zone.
+
 - The jobs connect to `NEWS_DATABASE_URL` and use the site's own code, leases and limits, so a subscription is still sent once a day and the AI budget is shared. A job fails with a named error when a required setting is missing.
 - `POST /api/jobs/feed-sweep`, `POST /api/jobs/morning-brief`, the GitHub dispatch (`GITHUB_SWEEP_TOKEN`) and the `VERCEL_FETCHED` list are removed. GitHub now tries every publisher; the nine that refused GitHub's network (Substack, The Indian Express, Gizmodo, Tech.eu, The Bridge, Moneycontrol) back off when they refuse. The `GET /api/jobs/*` endpoints remain for manual owner recovery only; nothing schedules them.
 
