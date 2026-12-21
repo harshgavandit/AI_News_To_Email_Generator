@@ -12,9 +12,9 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.3.0"
   },
   "dependencies": {
-    "botid": "1.5.15"
+    "botid": "1.5.16"
   }
 }
